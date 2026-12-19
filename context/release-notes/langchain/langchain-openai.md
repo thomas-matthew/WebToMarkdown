@@ -3,6 +3,43 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langchain/releases
 
+## 1.8.11 — 2026-12-17
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.11)
+
+- feat(openai): stream Responses API custom tool call input deltas (#42388)
+- feat(openai): support persistent reasoning output items (#42490)
+
+## 1.8.10 — 2026-12-14
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.10)
+
+- feat(openai): add `OpenAIPromptCachingMiddleware` (#42415)
+
+## 1.8.9 — 2026-12-12
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.9)
+
+- feat(openai): require a finish signal by default on OpenAI's own API (#42351)
+
+## 1.8.8 — 2026-12-07
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.8)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.8.7 — 2026-12-04
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.7)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.8.6 — 2026-12-03
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.6)
+
+- feat(core): expose prompt-cache policies in model profiles (#42204)
+
 ## 1.8.5 — 2026-11-19
 
 [Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-openai%3D%3D1.8.5)

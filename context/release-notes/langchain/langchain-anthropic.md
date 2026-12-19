@@ -3,6 +3,32 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langchain/releases
 
+## 1.9.1 — 2026-12-11
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-anthropic%3D%3D1.9.1)
+
+- feat(anthropic): require a finish signal by default on Anthropic's own API (#42365)
+
+## 1.9.0 — 2026-12-04
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-anthropic%3D%3D1.9.0)
+
+- feat(anthropic): add `stream_chunk_timeout` to `ChatAnthropic` (#42254)
+- feat(anthropic): forward credentials and auth_token to the anthropic client (#40338)
+
+## 1.8.0 — 2026-12-03
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-anthropic%3D%3D1.8.0)
+
+- feat(anthropic): add `AnthropicPauseTurnMiddleware` to finish paused turns (#41639)
+- feat(core): expose prompt-cache policies in model profiles (#42204)
+
+## 1.7.13 — 2026-11-25
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-anthropic%3D%3D1.7.13)
+
+- feat(anthropic): accept custom HTTP and SDK clients (#42101)
+
 ## 1.7.12 — 2026-11-19
 
 [Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-anthropic%3D%3D1.7.12)

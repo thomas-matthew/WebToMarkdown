@@ -7,7 +7,7 @@ including multi-step agent runs. An agent run is the full workflow your
 application manages: it sends an initial request and can use the result to
 decide what to do next, such as running a tool and sending its output in a
 follow-up request. For independent requests you can submit together up front,
-use the [Batch API](https://developers.openai.com/api/docs/guides/batch).
+use the [Batch API](https://developers.openai.com/api/docs/guides/batch.md).
 
 ## Choose a completion window
 
@@ -33,8 +33,9 @@ eligible request, including follow-ups. In this example, both requests qualify f
 
 ## Start a background request
 
-Set `background` to `true` and save the response ID returned by the API. Use a
-webhook to learn when the request finishes and retrieve the response by ID.
+Set `background` to `true` and save the response's `id` before your program
+exits. The SDK examples print only the initial status. Use a webhook to learn
+when the request finishes.
 This example uses the default completion window (`soonest`).
 
 Generate a response in the background
@@ -44,7 +45,7 @@ curl https://api.openai.com/v1/responses \
 -H "Content-Type: application/json" \
 -H "Authorization: Bearer $OPENAI_API_KEY" \
 -d '{
-  "model": "gpt-6.2-astra",
+  "model": "gpt-6.3-astra",
   "input": "Write a very long novel about otters in space.",
   "background": true
 }'
@@ -55,7 +56,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const resp = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a very long novel about otters in space.",
   background: true,
 });
@@ -69,7 +70,7 @@ from openai import OpenAI
 client = OpenAI()
 
 resp = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Write a very long novel about otters in space.",
     background=True,
 )
@@ -92,7 +93,7 @@ func main() {
 	client := openai.NewClient()
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:      "gpt-6.2-astra",
+		Model:      "gpt-6.3-astra",
 		Background: openai.Bool(true),
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Write a very long novel about otters in space."),
@@ -113,7 +114,7 @@ import com.openai.models.responses.ResponseCreateParams;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Write a detailed market analysis.")
         .background(true)
         .build();
@@ -131,7 +132,7 @@ ResponsesClient client = new(key);
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     BackgroundModeEnabled = true,
 };
 options.InputItems.Add(
@@ -147,7 +148,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a detailed market analysis.",
   background: true
 )
@@ -160,24 +161,24 @@ Background mode temporarily stores response data even when you set `store` to
   `false` or use Zero Data Retention. The API uses this data to run the request
   and make the result available for retrieval. The API encrypts temporarily
   stored request content at rest for all completion windows (`soonest`, `2h`,
-  and `8h`). See [Data controls](https://developers.openai.com/api/docs/guides/your-data#v1responses) for
+  and `8h`). See [Data controls](https://developers.openai.com/api/docs/guides/your-data.md#v1responses) for
   details on temporary storage.
 
 ## Receive results with webhooks
 
-1. [Create a webhook endpoint](https://developers.openai.com/api/docs/guides/webhooks#creating-webhook-endpoints)
+1. [Create a webhook endpoint](https://developers.openai.com/api/docs/guides/webhooks.md#creating-webhook-endpoints)
    for the project that sends your background requests. Subscribe to
-   [`response.completed`](https://developers.openai.com/api/reference/resources/webhooks)
+   [`response.completed`](https://developers.openai.com/api/reference/resources/webhooks#response.completed)
    and to the events for failed, incomplete, or canceled responses you want to
    handle.
-2. [Verify the signature](https://developers.openai.com/api/docs/guides/webhooks#verifying-webhook-signatures)
+2. [Verify the signature](https://developers.openai.com/api/docs/guides/webhooks.md#verifying-webhook-signatures)
    on incoming events. Hand off any longer work to a background worker and
    return a `2xx` response as soon as you accept the event.
 3. For `response.completed`, use `event.data.id` to
    [retrieve the response](https://developers.openai.com/api/reference/resources/responses/methods/retrieve). Handle other
    terminal events according to your application's workflow.
 
-The [webhooks guide](https://developers.openai.com/api/docs/guides/webhooks) includes a server example that
+The [webhooks guide](https://developers.openai.com/api/docs/guides/webhooks.md) includes a server example that
 verifies the signature and retrieves the completed response. If you can't receive
 webhooks, [poll the response](#polling-background-responses) using its ID.
 
@@ -191,11 +192,11 @@ Starting with GPT-6.2 Astra and Sol, new models launch without Flex processing
 (`service_tier: flex`). For long-running Responses API requests, use discounted
 completion windows with Standard processing on supported models.
 
-Discounted completion windows are in public beta on GPT-6.2 Astra, GPT-6.2
-  Sol, GPT-6.1 Terra, and GPT-6 Luna.
+Discounted completion windows are in public beta on GPT-6.3 Astra, GPT-6.2
+  Astra, GPT-6.2 Sol, GPT-6.1 Terra, and GPT-6 Luna.
 
 Requests with `2h` or `8h` completion windows share the
-[Batch/Background Rate Limit](https://developers.openai.com/api/docs/guides/rate-limits#how-do-these-rate-limits-work)
+[Batch/Background Rate Limit](https://developers.openai.com/api/docs/guides/rate-limits.md#how-do-these-rate-limits-work)
 with Batch API jobs. The API counts input tokens at submission. Requests with the
 default `soonest` window use the regular request and token limits.
 
@@ -203,7 +204,7 @@ If your application can wait for the initial response, use a two-hour or eight-h
 completion window. Set `background` to `true` and set
 `background_options.completion_window` to `2h` or `8h`. Leave `stream` unset or
 set it to `false`. See
-[completion window pricing](https://developers.openai.com/api/docs/pricing#background-completion-windows).
+[completion window pricing](https://developers.openai.com/api/docs/pricing.md#background-completion-windows).
 
 Discounted windows require Standard processing. Set `service_tier` to `default`
 to select Standard. With `auto`, the request qualifies only if the API selects
@@ -230,10 +231,10 @@ Use the same API project for both requests in the overnight document review.
    `background` to `true`, `service_tier` to `default`, and
    `background_options.completion_window` to `8h`. Set
    `background_options.continuation_id` to a unique ID your application
-   chooses for this run. Include a [function tool](https://developers.openai.com/api/docs/guides/function-calling#defining-functions)
+   chooses for this run. Include a [function tool](https://developers.openai.com/api/docs/guides/function-calling.md#defining-functions)
    that retrieves a document by ID. Save the response ID returned by the API.
 2. When you receive a `response.completed` webhook,
-   [deduplicate deliveries](https://developers.openai.com/api/docs/guides/webhooks#handling-webhook-requests-on-a-server)
+   [deduplicate deliveries](https://developers.openai.com/api/docs/guides/webhooks.md#handling-webhook-requests-on-a-server)
    using the `webhook-id` header. Check that `event.data.id` matches the saved
    response ID before proceeding. Retrieve the response and run the document
    lookup requested by its `function_call` output item. If your app may need to
@@ -249,17 +250,19 @@ Use the same API project for both requests in the overnight document review.
 Reuse `continuation_id` to make follow-ups eligible for higher queue priority.
 Start times depend on scheduling. If the prior response expires, omit
 `previous_response_id` and
-[pass the conversation history in `input`](https://developers.openai.com/api/docs/guides/conversation-state#manually-manage-conversation-state).
+[pass the conversation history in `input`](https://developers.openai.com/api/docs/guides/conversation-state.md#manually-manage-conversation-state).
 Replay the original input and every item in the saved response `output` in
 order, including any encrypted reasoning items and the original function call.
 Then append the new `function_call_output` item.
 
 ## Polling background responses
 
-As an alternative to webhooks, use the response ID to check the request's status
-with the [retrieve endpoint](https://developers.openai.com/api/reference/resources/responses/methods/retrieve). Keep polling
-while the status is `queued` or `in_progress`. When the status changes to a
-terminal state, stop polling.
+Each SDK example below starts a new request. To poll an existing response,
+replace the create call with a [retrieve call](https://developers.openai.com/api/reference/resources/responses/methods/retrieve)
+using the ID you saved. In cURL, replace `resp_123` with that ID.
+
+Keep polling while `status` is `queued` or `in_progress`. Check for `completed`
+before treating the output as final.
 
 Retrieve a response executing in the background
 
@@ -274,7 +277,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 let resp = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a very long novel about otters in space.",
   background: true,
 });
@@ -295,7 +298,7 @@ from time import sleep
 client = OpenAI()
 
 resp = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Write a very long novel about otters in space.",
     background=True,
 )
@@ -324,7 +327,7 @@ func main() {
 	client := openai.NewClient()
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:      "gpt-6.2-astra",
+		Model:      "gpt-6.3-astra",
 		Background: openai.Bool(true),
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Write a very long novel about otters in space."),
@@ -355,7 +358,7 @@ import com.openai.models.responses.ResponseStatus;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Write a very long novel about otters in space.")
         .background(true)
         .build();
@@ -384,7 +387,7 @@ ResponsesClient client = new(key);
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     BackgroundModeEnabled = true,
 };
 options.InputItems.Add(
@@ -410,7 +413,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a very long novel about otters in space.",
   background: true
 )
@@ -540,7 +543,7 @@ curl https://api.openai.com/v1/responses \
 -H "Content-Type: application/json" \
 -H "Authorization: Bearer $OPENAI_API_KEY" \
 -d '{
-  "model": "gpt-6.2-astra",
+  "model": "gpt-6.3-astra",
   "input": "Write a very long novel about otters in space.",
   "background": true,
   "stream": true
@@ -557,7 +560,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const stream = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a very long novel about otters in space.",
   background: true,
   stream: true,
@@ -587,7 +590,7 @@ client = OpenAI()
 
 # Fire off an async response but also start streaming immediately
 stream = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Write a very long novel about otters in space.",
     background=True,
     stream=True,
@@ -626,7 +629,7 @@ func main() {
 	client := openai.NewClient()
 
 	stream := client.Responses.NewStreaming(context.Background(), responses.ResponseNewParams{
-		Model:      "gpt-6.2-astra",
+		Model:      "gpt-6.3-astra",
 		Background: openai.Bool(true),
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Write a very long novel about otters in space."),
@@ -680,7 +683,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Write a very long novel about otters in space.")
         .background(true)
         .build();
@@ -781,7 +784,7 @@ ResponsesClient client = new(key);
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     BackgroundModeEnabled = true,
     StreamingEnabled = true,
 };
@@ -795,6 +798,8 @@ bool completed = false;
 
 void HandleUpdate(StreamingResponseUpdate update)
 {
+    // Keepalive counters are connection-local, not stored-event cursors.
+    if (update.Kind.ToString() == "keepalive") return;
     lastSequenceNumber = update.SequenceNumber;
     switch (update)
     {
@@ -818,9 +823,8 @@ void HandleUpdate(StreamingResponseUpdate update)
 
 try
 {
-    await foreach (
-        StreamingResponseUpdate update in client.CreateResponseStreamingAsync(options)
-    )
+    await using var stream = await client.CreateResponseStreamingAsync(options);
+    await foreach (StreamingResponseUpdate update in stream)
     {
         HandleUpdate(update);
     }
@@ -843,7 +847,8 @@ if (!completed)
         StartingAfter = lastSequenceNumber,
         StreamingEnabled = true,
     };
-    await foreach (StreamingResponseUpdate update in client.GetResponseStreamingAsync(resumeOptions))
+    await using var resumedStream = await client.GetResponseStreamingAsync(resumeOptions);
+    await foreach (StreamingResponseUpdate update in resumedStream)
     {
         HandleUpdate(update);
     }
@@ -863,7 +868,7 @@ require "openai"
 # An uncapped background novel can run beyond the SDK's default ten minutes.
 client = OpenAI::Client.new(timeout: 30 * 60)
 stream = client.responses.stream(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a very long novel about otters in space.",
   background: true
 )

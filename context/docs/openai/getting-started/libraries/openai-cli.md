@@ -12,13 +12,19 @@ Install the CLI with Homebrew:
 brew install openai/tools/openai
 ```
 
-Or install it with Go 1.25 or later:
+Or install it with Go 1.26 or later:
 
 ```bash
 go install 'github.com/openai/openai-cli/cmd/openai@latest'
 ```
 
-Older versions of the Python SDK also installed a legacy `openai` command. If you already had that package installed and the command you see does not match this guide, your shell may still be resolving the older binary. Fresh CLI installs are not affected.
+Run `go env GOBIN GOPATH` to find the installation directory.
+Use `GOBIN` if it names a directory. Otherwise, use the `bin` directory under the first `GOPATH` entry.
+Put that directory on your `PATH` before any other directory that contains `openai`.
+Run `openai --version` to check which version your shell runs.
+
+Older versions of the Python SDK also installed a command named `openai`.
+If you see an unexpected version, check for another executable, alias, or shell function named `openai`.
 
 ## Explore commands
 
@@ -80,16 +86,18 @@ Use Responses for text generation, structured extraction, web search, file under
 
 ### Send your first request
 
-Command:
+[Install the CLI](#installation) if you haven't already.
+[Set your API key](#authentication) before you run this command.
 
 ```bash
 openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --input "Say hello in one sentence."
 ```
 
 
-Output:
+By default, the CLI prints readable text. Add `--format json` to get the full response as JSON.
+This excerpt shows selected fields from a response for a different model.
 
 ```json
 {
@@ -118,8 +126,6 @@ Output:
 }
 ```
 
-The CLI prints the full API response object by default. Examples on this page keep representative fields such as `id`, `status`, `model`, `output`, and `usage`, and omit the rest.
-
 Responses output can include non-message items, such as reasoning items, before the assistant message. When you need assistant text, select the message item by type instead of assuming it is always `output[0]`:
 
 ```bash
@@ -132,7 +138,7 @@ For a local file, build the prompt inline with command substitution:
 
 ```bash
 openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --input "Summarize this note in one sentence.
 
 <note>
@@ -161,7 +167,7 @@ Command:
 openai responses create \
   --format yaml \
   --transform 'output.#(type=="message").content.0.text' <<'YAML'
-model: gpt-5.5
+model: gpt-6-luna
 instructions: Return exactly one sentence.
 max_output_tokens: 120
 input: |
@@ -190,7 +196,7 @@ When the prompt itself needs shell assembly, build a YAML body and pipe it into 
   sed 's/^/  /' ./note.md
   printf '  </note>\n'
 } | openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --format yaml \
   --transform 'output.#(type=="message").content.0.text'
 ```
@@ -223,7 +229,7 @@ Command:
 
 ```bash
 openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --instructions "Extract the person and topic from the input." \
   --input "Ada Lovelace wrote notes about the Analytical Engine." \
   --text.format "$(cat ./schema.json)" \
@@ -280,7 +286,7 @@ Command:
 for file in notes/*.md; do
   extracted="$(
     openai responses create \
-      --model gpt-5.5 \
+      --model gpt-6-luna \
       --text.format "$(cat ./records-schema.json)" \
       --raw-output \
       --transform 'output.#(type=="message").content.0.text' <<YAML
@@ -308,7 +314,7 @@ Command:
 
 ```bash
 openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --format yaml \
   --transform 'output.#(type=="message").content.0.text' <<'YAML'
 tools:
@@ -344,7 +350,7 @@ FILE_ID=$(
 )
 
 openai responses create \
-  --model gpt-5.5 \
+  --model gpt-6-luna \
   --format yaml \
   --transform 'output.#(type=="message").content.0.text' <<YAML
 input:
@@ -377,7 +383,7 @@ Command:
 
 ```bash
 openai images generate \
-  --model gpt-image-2 \
+  --model gpt-image-2.6-sunburst \
   --prompt "A simple product-style render of a translucent green cube on a neutral background." \
   --format yaml \
   --transform 'data.0.b64_json' | base64 --decode > hero.png
@@ -393,7 +399,7 @@ wrote hero.png
 
 Current limitation: image commands do not yet have native `--output` support, so image generation still requires extracting `b64_json` and decoding it yourself.
 
-For `gpt-image-2`, omit `--input-fidelity`; image inputs are always processed at high fidelity. Transparent backgrounds are available in preview; use `--background transparent` with `png` (the default) or `webp`. `jpeg` isn't supported with transparent backgrounds. The model also supports broader `--size` values than earlier GPT Image models, as long as the requested resolution satisfies the Image API size constraints.
+The examples use `gpt-image-2.6-sunburst`. See [Image generation](https://developers.openai.com/api/docs/guides/image-generation.md) for supported sizes, output formats, and transparency options.
 
 ### Edit an image
 
@@ -403,7 +409,7 @@ Command:
 
 ```bash
 openai images edit \
-  --model gpt-image-2 \
+  --model gpt-image-2.6-sunburst \
   --image ./hero.png \
   --prompt "Turn the cube bright green." \
   --format yaml \
@@ -424,13 +430,15 @@ If a local image edit upload fails with an `UploadFile` type error, update the C
 
 These Speech API examples use the deprecated `gpt-4o-mini-tts` model, which
   will shut down on **January 6, 2027**. Migrate to `gpt-realtime-2.1-mini`
-  using the [Realtime API](https://developers.openai.com/api/docs/guides/realtime). Changing only the model
+  using the [Realtime API](https://developers.openai.com/api/docs/guides/realtime.md). Changing only the model
   ID in `openai audio:speech create` isn't supported. See the [deprecation
-  notice](https://developers.openai.com/api/docs/deprecations#2026-10-01-text-to-speech-models).
+  notice](https://developers.openai.com/api/docs/deprecations.md#2026-10-01-text-to-speech-models).
 
 Create an MP3 locally with the speech API:
 
 Command:
+
+Legacy command
 
 ```bash
 openai audio:speech create \
@@ -454,6 +462,8 @@ afplay speech.mp3
 ```
 
 Use `--instructions` to shape delivery and `--input` for the words that should be spoken. Instructions work well for cues such as pace, energy, warmth, formality, emphasis, or audience:
+
+Legacy command
 
 ```bash
 openai audio:speech create \
@@ -486,13 +496,13 @@ Output:
 The OpenAI CLI can call the API from ordinary shell scripts.
 ```
 
-The example above uses the recommended [file transcription](https://developers.openai.com/api/docs/guides/speech-to-text) model. The following specialized examples remain available for existing integrations:
+The example above uses the recommended [file transcription](https://developers.openai.com/api/docs/guides/speech-to-text.md) model. The following specialized examples remain available for existing integrations:
 
 `whisper-1` and `gpt-4o-transcribe-diarize` are deprecated and will shut down
   on **February 26, 2027**. Changing to the recommended transcription model
   doesn't preserve every output format or metadata field. See the [deprecation
-  notice](https://developers.openai.com/api/docs/deprecations#2026-08-26-transcription-models) and
-  [transcription workflows](https://developers.openai.com/api/docs/guides/transcription).
+  notice](https://developers.openai.com/api/docs/deprecations.md#2026-08-26-transcription-models) and
+  [transcription workflows](https://developers.openai.com/api/docs/guides/transcription.md).
 
 | Need                        | Command shape                                                        |
 | --------------------------- | -------------------------------------------------------------------- |
@@ -503,6 +513,8 @@ The example above uses the recommended [file transcription](https://developers.o
 For word-level timing, request the verbose transcription shape:
 
 Command:
+
+Legacy command
 
 ```bash
 openai audio:transcriptions create \
@@ -533,6 +545,8 @@ Output:
 For speaker-labeled output, use the diarization model and request `diarized_json`:
 
 Command:
+
+Legacy command
 
 ```bash
 openai audio:transcriptions create \
@@ -612,4 +626,4 @@ Output:
 
 This writes the project response to `project.json`, parses its ID into the next command, writes the service-account response to `service-account.json`, and writes the returned credential to `.env` as `OPENAI_API_KEY=...`. Treat both JSON files as secrets, and add `project.json`, `service-account.json`, and `.env` to `.gitignore` before using this pattern in a repository.
 
-For the rest of the surface, see the [Admin APIs guide](https://developers.openai.com/api/docs/guides/admin-apis) and the current [Administration API reference](https://developers.openai.com/api/reference/administration/overview). Be careful about giving unvetted actors access to admin keys.
+For the rest of the surface, see the [Admin APIs guide](https://developers.openai.com/api/docs/guides/admin-apis.md) and the current [Administration API reference](https://developers.openai.com/api/reference/administration/overview). Be careful about giving unvetted actors access to admin keys.

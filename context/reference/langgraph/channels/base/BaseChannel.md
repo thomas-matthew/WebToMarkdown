@@ -1,4 +1,4 @@
-Classv1.2.24 (latest)●Since v1.2
+Classv1.3.5 (latest)●Since v1.3
 
 # BaseChannel
 
@@ -133,6 +133,6 @@ A channel can use this method to modify its state, preventing finish.
 
 Returns `True` if the channel was updated, `False` otherwise.
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/channels/base.py#L19)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/channels/base.py#L17)
 
 Version History

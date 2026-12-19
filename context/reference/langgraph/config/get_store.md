@@ -1,4 +1,4 @@
-Functionv1.2.24 (latest)●Since v1.2
+Functionv1.3.5 (latest)●Since v1.3
 
 # get_store
 
@@ -23,11 +23,6 @@ def workflow(inputs):
 ```
 
 Copy
-
-Async with Python < 3.11
-
-If you are using Python < 3.11 and are running LangGraph asynchronously,
-`get_store()` won't work since it uses [`contextvar`](https://docs.python.org/3/library/contextvars.html) propagation (only available in [Python >= 3.11](https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task)).
 
 ```
 get_store() -> BaseStore
@@ -101,6 +96,6 @@ Copy
 
 Copy
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/config.py#L32)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/config.py#L22)
 
 Version History

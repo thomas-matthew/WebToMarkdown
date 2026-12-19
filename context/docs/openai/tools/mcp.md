@@ -4,15 +4,15 @@
 
 [Model Context Protocol](https://modelcontextprotocol.io/introduction) (MCP) is an open protocol that's becoming the industry standard for extending AI models with additional tools and knowledge. Remote MCP servers can be used to connect models over the Internet to new data sources and capabilities.
 
-In this guide, we'll cover how to build a remote MCP server that reads data from a private data source (a [vector store](https://developers.openai.com/api/docs/guides/retrieval)) and makes it available through a plugin in ChatGPT and Codex, through ChatGPT deep research and company knowledge, and [through the API](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
+In this guide, we'll cover how to build a remote MCP server that reads data from a private data source (a [vector store](https://developers.openai.com/api/docs/guides/retrieval.md)) and makes it available through a plugin in ChatGPT and Codex, through ChatGPT deep research and company knowledge, and [through the API](https://developers.openai.com/api/docs/guides/tools-connectors-mcp.md).
 
 **Note**: To build a plugin with an MCP server, start with the plugin docs: [Quickstart](https://developers.openai.com/plugins/quickstart), [Build your MCP server](https://developers.openai.com/plugins/build/mcp-server), [Connect and test your plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt), and [Authentication](https://developers.openai.com/plugins/build/auth). If your MCP server doesn't need UI, you can expose tools without UI resources.
 
 ## Configure a data source
 
-You can use data from any source to power a remote MCP server, but for simplicity, we will use [vector stores](https://developers.openai.com/api/docs/guides/retrieval) in the OpenAI API. Begin by uploading a PDF document to a new vector store - [you can use this public domain 19th century book about cats](https://cdn.openai.com/API/docs/cats.pdf) for an example.
+You can use data from any source to power a remote MCP server, but for simplicity, we will use [vector stores](https://developers.openai.com/api/docs/guides/retrieval.md) in the OpenAI API. Begin by uploading a PDF document to a new vector store - [you can use this public domain 19th century book about cats](https://cdn.openai.com/API/docs/cats.pdf) for an example.
 
-You can upload files and create a vector store [in the dashboard here](https://platform.openai.com/storage/vector_stores), or you can create vector stores and upload files via API. [Follow the vector store guide](https://developers.openai.com/api/docs/guides/retrieval) to set up a vector store and upload a file to it.
+You can upload files and create a vector store [in the dashboard here](https://platform.openai.com/storage/vector_stores), or you can create vector stores and upload files via API. [Follow the vector store guide](https://developers.openai.com/api/docs/guides/retrieval.md) to set up a vector store and upload a file to it.
 
 Make a note of the vector store's unique ID to use in the example to follow.
 
@@ -167,7 +167,7 @@ Remix the server example on Replit to test live.
 
 
 
-The examples below implement both the `search` and `fetch` tools. The Python example uses FastMCP. The Java example uses `com.openai:openai-java:4.105.0`, `io.modelcontextprotocol.sdk:mcp-core:1.1.5`, `io.modelcontextprotocol.sdk:mcp-json-jackson2:1.1.5`, and `org.eclipse.jetty.ee10:jetty-ee10-servlet:12.0.41`. Put the Java setup inside the `main` method of a server class, set `OPENAI_API_KEY`, and replace `vs_123` with your vector store ID. The Java server exposes its SSE endpoint at `/sse`.
+The examples below implement both the `search` and `fetch` tools. The Python example uses FastMCP. The Java example uses `com.openai:openai-java:4.116.0`, `io.modelcontextprotocol.sdk:mcp-core:1.1.5`, `io.modelcontextprotocol.sdk:mcp-json-jackson2:1.1.5`, and `org.eclipse.jetty.ee10:jetty-ee10-servlet:12.0.41`. Put the Java setup inside the `main` method of a server class, set `OPENAI_API_KEY`, and replace `vs_123` with your vector store ID. The Java server exposes its SSE endpoint at `/sse`.
 
 
 
@@ -646,7 +646,7 @@ import org.eclipse.jetty.server.*;
 
 
 
-var client = OpenAIOkHttpClient.fromEnv();
+    var client = OpenAIOkHttpClient.fromEnv();
     String vectorStoreId = "vs_123";
     var mapper = new JacksonMcpJsonMapper(JsonMapper.builder().build());
     var transport =
@@ -1053,7 +1053,7 @@ curl https://api.openai.com/v1/responses \
 
 As someone building a custom remote MCP server, authorization and authentication help you protect your data. We recommend using OAuth with [Client ID Metadata Documents](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization#client-id-metadata-documents) for client registration when your authorization server supports CIMD and the plugin creator chooses it. ChatGPT supports CIMD with public-client token exchange (`none`) or signed client assertion token exchange (`private_key_jwt`). Dynamic client registration remains supported when configured. For plugin authentication requirements, see [Authentication](https://developers.openai.com/plugins/build/auth). For protocol details, read the [MCP user guide](https://modelcontextprotocol.io/docs/concepts/transports#authentication-and-authorization) or the [authorization specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization).
 
-If you connect your custom remote MCP server through a plugin, users in your workspace will get an OAuth flow to your service.
+Users link their accounts when your plugin requires OAuth. For public servers and servers with both anonymous and protected tools, choose the appropriate [authentication option](https://developers.openai.com/api/docs/guides/custom-mcp-server.md#how-to-use) when connecting your server.
 
 ### Connect in ChatGPT
 

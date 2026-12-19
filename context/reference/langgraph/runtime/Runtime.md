@@ -1,4 +1,4 @@
-Classv1.2.24 (latest)●Since v1.2
+Classv1.3.5 (latest)●Since v1.3
 
 # Runtime
 
@@ -91,12 +91,12 @@ Runtime(
 ## Used in Docs
 
 * [A2A endpoint in Agent Server](https://docs.langchain.com/langsmith/server-a2a)
+* [Consolidate memory with dreaming](https://docs.langchain.com/langsmith/managed-agents-dreaming)
 * [Custom middleware](https://docs.langchain.com/oss/python/langchain/middleware/custom)
 * [Fault tolerance](https://docs.langchain.com/oss/python/langgraph/fault-tolerance)
-* [Going to production](https://docs.langchain.com/oss/python/deepagents/going-to-production)
 * [Guardrails](https://docs.langchain.com/oss/python/langchain/guardrails)
 
-+9 more
++11 more
 
 ## Constructors
 
@@ -210,6 +210,6 @@ patch_execution_info
 
 Return a new runtime with selected execution_info fields replaced.
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/runtime.py#L124)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/runtime.py#L124)
 
 Version History

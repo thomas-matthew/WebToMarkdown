@@ -1,4 +1,4 @@
-Classv1.2.24 (latest)●Since v1.2
+Classv1.3.5 (latest)●Since v1.3
 
 # entrypoint
 
@@ -251,6 +251,6 @@ A primitive that can be returned from an entrypoint.
 This primitive allows to save a value to the checkpointer distinct from the
 return value from the entrypoint.
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/func/__init__.py#L262)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/func/__init__.py#L262)
 
 Version History

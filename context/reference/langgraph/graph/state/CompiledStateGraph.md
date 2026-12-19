@@ -1,4 +1,4 @@
-Classv1.2.24 (latest)●Since v1.2
+Classv1.3.5 (latest)●Since v1.3
 
 # CompiledStateGraph
 
@@ -92,7 +92,7 @@ Astep_timeout: float | None
 
 —
 
-Maximum time to wait for a step to complete, in seconds.
+Maximum time for a step to complete, in seconds.
 
 Adebug: bool
 
@@ -136,7 +136,7 @@ Acontext_schema: type[ContextT] | None
 
 Specifies the schema for the context object that will be passed to the workflow.
 
-[Aconfig: RunnableConfig | None](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/config)[Aname: str](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/name)[Atrigger_to_nodes: Mapping[str, Sequence[str]]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/trigger_to_nodes)[Anode_error_handler_map: Mapping[str, str]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/node_error_handler_map)[Astream_transformers: tuple[Callable[[tuple[str, ...]], Any], ...]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/stream_transformers)[AInputType: Any](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/InputType)[AOutputType: Any](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/OutputType)[Astream_channels_list: Sequence[str]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/stream_channels_list)[Astream_channels_asis: str | Sequence[str]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/stream_channels_asis)
+[Aconfig: RunnableConfig | None](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/config)[Aname: str | None](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/name)[Atrigger_to_nodes: Mapping[str, Sequence[str]]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/trigger_to_nodes)[Anode_error_handler_map: Mapping[str, str]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/node_error_handler_map)[Astream_transformers: tuple[Callable[[tuple[str, ...]], Any], ...]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/stream_transformers)[AInputType: Any](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/InputType)[AOutputType: Any](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/OutputType)[Astream_channels_list: Sequence[str]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/stream_channels_list)[Astream_channels_asis: str | Sequence[str]](https://reference.langchain.com/python/langgraph/pregel/main/Pregel/stream_channels_asis)
 
 ### Methods
 
@@ -286,6 +286,6 @@ Asynchronously clear the cache for the given nodes.
 
 [Mget_name](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_name)[Mget_input_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_input_schema)[Mget_output_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_output_schema)[Mconfig_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/config_schema)[Mget_config_jsonschema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_config_jsonschema)[Mget_graph](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_graph)[Mget_prompts](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_prompts)[Mpipe](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pipe)[Mpick](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pick)[Massign](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/assign)[Minvoke](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/invoke)[Mainvoke](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/ainvoke)[Mbatch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch)[Mbatch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch_as_completed)[Mabatch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch)[Mabatch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch_as_completed)[Mstream](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/stream)[Mastream](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream)[Mastream_log](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_log)[Mastream_events](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_events)[Mstream_events](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/stream_events)[Mtransform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/transform)[Matransform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/atransform)[Mbind](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/bind)[Mwith_config](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_config)[Mwith_listeners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_listeners)[Mwith_alisteners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_alisteners)[Mwith_types](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_types)[Mwith_retry](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_retry)[Mmap](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/map)[Mwith_fallbacks](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_fallbacks)[Mas_tool](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/as_tool)
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/graph/state.py#L1404)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/graph/state.py#L1417)
 
 Version History

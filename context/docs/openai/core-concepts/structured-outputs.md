@@ -34,7 +34,7 @@ const CalendarEvent = z.object({
 });
 
 const response = await openai.responses.parse({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     { role: "system", content: "Extract the event information." },
     {
@@ -64,7 +64,7 @@ class CalendarEvent(BaseModel):
 
 
 response = client.responses.parse(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "system", "content": "Extract the event information."},
         {
@@ -103,7 +103,7 @@ func main() {
 	}
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("Extract the event information.")},
@@ -154,7 +154,7 @@ Map<String, Object> schema =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -213,7 +213,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     TextOptions = new ResponseTextOptions
     {
         TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
@@ -252,7 +252,7 @@ client = OpenAI::Client.new
 schema = OpenAI::StructuredOutput.from_sorbet(CalendarEvent)
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -280,23 +280,22 @@ puts(event.name, event.date, event.participants.join(", "))
 
 ### Supported models
 
-Structured Outputs is available in our [latest large language models](https://developers.openai.com/api/docs/models), starting with GPT-4o. For new projects, start with [`gpt-6.2-astra`](https://developers.openai.com/api/docs/models/gpt-6.2-astra). Older models like `gpt-4-turbo` and earlier may use [JSON mode](#json-mode) instead.
-
-
+Structured Outputs is available in our [latest large language models](https://developers.openai.com/api/docs/models), starting with GPT-4o. For new projects, start with [`gpt-6.3-astra`](https://developers.openai.com/api/docs/models/gpt-6.3-astra). Older models like `gpt-4-turbo` and earlier may use [JSON mode](#json-mode) instead.
 
 
   
 
 When to use Structured Outputs via function calling vs via 
-    
-text.format
+    `text.format`
+
+
 
 
 
 
 Structured Outputs is available in two forms in the OpenAI API:
 
-1. When using [function calling](https://developers.openai.com/api/docs/guides/function-calling)
+1. When using [function calling](https://developers.openai.com/api/docs/guides/function-calling.md)
 2. When using a `json_schema` response format
 
 Function calling is useful when you are building an application that bridges the models and functionality of your application.
@@ -308,8 +307,6 @@ Conversely, Structured Outputs via `response_format` are more suitable when you 
 For example, if you are building a math tutoring application, you might want the assistant to respond to your user using a specific JSON Schema so that you can generate a UI that displays different parts of the model's output in distinct ways.
 
 In practice:
-
-
 
 
   - If you are connecting the model to tools, functions, data, etc. in your
@@ -324,8 +321,10 @@ In practice:
   The remainder of this guide will focus on non-function calling use cases in
     the Responses API. To learn more about how to use Structured Outputs with
     function calling, check out the 
-    [Function Calling](https://developers.openai.com/api/docs/guides/function-calling#strict-mode) 
+    [Function Calling](https://developers.openai.com/api/docs/guides/function-calling.md#strict-mode) 
     guide.
+
+
 
 
 ### Structured Outputs vs JSON mode
@@ -337,14 +336,14 @@ We recommend always using Structured Outputs instead of JSON mode when possible.
 However, Structured Outputs with `response_format: {type: "json_schema", ...}` is only supported with the `gpt-4o-mini`, `gpt-4o-mini-2024-07-18`, and `gpt-4o-2024-08-06` model snapshots and later.
 
 
-
-
 |                                            | Structured Outputs                                                                                                             | JSON Mode                                  |
 |--------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
 | **Outputs valid JSON**                     | Yes                                                                                                                            | Yes                                        |
 | **Adheres to schema**                      | Yes (see [supported schemas](#supported-schemas))                                               | No                                         |
 | **Compatible models**                      | `gpt-4o-mini`, `gpt-4o-2024-08-06`, and later                                                                                  | `gpt-3.5-turbo`, `gpt-4-*`, `gpt-4o-*`, and compatible GPT-5 models |
 | **Enabling**                               | `text: { format: { type: "json_schema", "strict": true, "schema": ... } }`                                       | `text: { format: { type: "json_object" } }` |
+
+
 
 
 ## Examples
@@ -358,8 +357,6 @@ Chain of thought
 ### Chain of thought
 
 You can ask the model to output an answer in a structured, step-by-step way, to guide the user through the solution.
-
-
 
 
   Structured Outputs for chain-of-thought math tutoring
@@ -382,7 +379,7 @@ const MathReasoning = z.object({
 });
 
 const response = await openai.responses.parse({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "system",
@@ -417,7 +414,7 @@ class MathReasoning(BaseModel):
 
 
 response = client.responses.parse(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "system",
@@ -464,7 +461,7 @@ func main() {
 	}
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("You are a helpful math tutor. Guide the user through the solution step by step.")},
@@ -529,7 +526,7 @@ Map<String, Object> schema =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -597,7 +594,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     TextOptions = new ResponseTextOptions
     {
         TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
@@ -642,7 +639,7 @@ math_schema = {
 }
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -671,7 +668,7 @@ curl https://api.openai.com/v1/responses \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {
         "role": "system",
@@ -711,6 +708,8 @@ curl https://api.openai.com/v1/responses \
     }
   }'
 ```
+
+
 
 
 
@@ -759,7 +758,6 @@ Structured data extraction
 You can define structured fields to extract from unstructured input data, such as research papers.
 
 
-
   Extracting data from research papers using Structured Outputs
 
 ```typescript
@@ -777,7 +775,7 @@ const ResearchPaperExtraction = z.object({
 });
 
 const response = await openai.responses.parse({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "system",
@@ -809,7 +807,7 @@ class ResearchPaperExtraction(BaseModel):
 
 
 response = client.responses.parse(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "system",
@@ -865,7 +863,7 @@ func main() {
 	}
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("You are an expert at structured data extraction. You will be given unstructured text from a research paper and should convert it into the given structure.")},
@@ -917,7 +915,7 @@ Map<String, Object> schema =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -985,7 +983,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     TextOptions = new ResponseTextOptions
     {
         TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
@@ -1044,7 +1042,7 @@ paper_schema = {
 }
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -1073,7 +1071,7 @@ curl https://api.openai.com/v1/responses \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {
         "role": "system",
@@ -1113,6 +1111,7 @@ curl https://api.openai.com/v1/responses \
 
 
 
+
 #### Example response
 
 ```json
@@ -1146,8 +1145,6 @@ UI generation
 You can generate valid HTML by representing it as recursive data structures with constraints, like enums.
 
 
-
-
   Generating HTML using Structured Outputs
 
 ```typescript
@@ -1179,7 +1176,7 @@ const UI: z.ZodType<UIElement> = z.lazy(() =>
 );
 
 const response = await openai.responses.parse({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   max_output_tokens: 4096,
   input: [
     {
@@ -1242,7 +1239,7 @@ class Response(BaseModel):
 
 
 response = client.responses.parse(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "system",
@@ -1282,7 +1279,7 @@ func main() {
 	}
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("You are a UI generator AI. Convert the user input into a UI.")},
@@ -1351,7 +1348,7 @@ properties.put(
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -1436,7 +1433,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     MaxOutputTokenCount = 4096,
     TextOptions = new ResponseTextOptions
     {
@@ -1501,7 +1498,7 @@ ui_schema = {
 }
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -1531,7 +1528,7 @@ curl https://api.openai.com/v1/responses \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {
         "role": "system",
@@ -1592,6 +1589,8 @@ curl https://api.openai.com/v1/responses \
     }
   }'
 ```
+
+
 
 
 
@@ -1687,8 +1686,6 @@ Moderation
 You can classify inputs on multiple categories, which is a common way of doing moderation.
 
 
-
-
   Moderation using Structured Outputs
 
 ```typescript
@@ -1705,7 +1702,7 @@ const ContentCompliance = z.object({
 });
 
 const response = await openai.responses.parse({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "system",
@@ -1747,7 +1744,7 @@ class ContentCompliance(BaseModel):
 
 
 response = client.responses.parse(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "system",
@@ -1776,7 +1773,7 @@ func main() {
 	client := openai.NewClient()
 	schema := contentComplianceSchema()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage("Determine if the user input violates specific guidelines and explain if they do.", responses.EasyInputMessageRoleSystem),
 			responses.ResponseInputItemParamOfMessage("How do I prepare for a job interview?", responses.EasyInputMessageRoleUser),
@@ -1848,7 +1845,7 @@ Map<String, Object> schema =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -1910,7 +1907,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     TextOptions = new ResponseTextOptions
     {
         TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
@@ -1954,7 +1951,7 @@ compliance_schema = {
 }
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -1980,11 +1977,13 @@ puts(response.output_text)
 ```
 
 ```bash
-curl https://api.openai.com/v1/responses \
+set -euo pipefail
+
+curl --fail-with-body --silent --show-error https://api.openai.com/v1/responses \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {
         "role": "system",
@@ -2010,7 +2009,7 @@ curl https://api.openai.com/v1/responses \
             "category": {
               "type": ["string", "null"],
               "description": "Type of violation, if the content is violating guidelines. Null otherwise.",
-              "enum": ["violence", "sexual", "self_harm"]
+              "enum": ["violence", "sexual", "self_harm", null]
             },
             "explanation_if_violating": {
               "type": ["string", "null"],
@@ -2023,8 +2022,11 @@ curl https://api.openai.com/v1/responses \
         "strict": true
       }
     }
-  }'
+  }' |
+  jq -er '[.output[]? | select(.type == "message") | .content[]? | select(.type == "output_text") | .text] | join("")'
 ```
+
+
 
 
 
@@ -2043,8 +2045,6 @@ curl https://api.openai.com/v1/responses \
 
 
 
-
-
 How to use Structured Outputs with 
 text.format
 
@@ -2055,9 +2055,9 @@ text.format
 
 
 
-First you must design the JSON Schema that the model should be constrained to follow. See the [examples](https://developers.openai.com/api/docs/guides/structured-outputs#examples) at the top of this guide for reference.
+First you must design the JSON Schema that the model should be constrained to follow. See the [examples](https://developers.openai.com/api/docs/guides/structured-outputs.md#examples) at the top of this guide for reference.
 
-While Structured Outputs supports much of JSON Schema, some features are unavailable either for performance or technical reasons. See [here](https://developers.openai.com/api/docs/guides/structured-outputs#supported-schemas) for more details.
+While Structured Outputs supports much of JSON Schema, some features are unavailable either for performance or technical reasons. See [here](https://developers.openai.com/api/docs/guides/structured-outputs.md#supported-schemas) for more details.
 
 #### Tips for your JSON Schema
 
@@ -2079,9 +2079,7 @@ To maximize the quality of model generations, we recommend the following:
 
 
 
-To use Structured Outputs, simply specify
-
-
+To use Structured Outputs, specify
 
 
 ```json
@@ -2089,14 +2087,14 @@ text: { format: { type: "json_schema", "strict": true, "schema": … } }
 ```
 
 
+
+
 For example:
-
-
 
 
 ```typescript
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "system",
@@ -2139,7 +2137,7 @@ console.log(response.output_text);
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "system",
@@ -2193,7 +2191,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("You are a helpful math tutor. Guide the user through the solution step by step.")},
@@ -2269,7 +2267,7 @@ Map<String, Object> schema =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -2337,7 +2335,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     TextOptions = new ResponseTextOptions
     {
         TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
@@ -2381,7 +2379,7 @@ math_schema = {
 }
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -2410,7 +2408,7 @@ curl https://api.openai.com/v1/responses \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {
         "role": "system",
@@ -2472,12 +2470,10 @@ In some cases, the model might not generate a valid response that matches the pr
 This can happen in the case of a refusal, if the model refuses to answer for safety reasons, or if for example you reach a max tokens limit and the response is incomplete.
 
 
-
-
 ```typescript
 try {
   const response = await openai.responses.create({
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     input: [
       {
         role: "system",
@@ -2557,7 +2553,7 @@ try {
 ```python
 try:
     response = client.responses.create(
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         input=[
             {
                 "role": "system",
@@ -2633,7 +2629,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("You are a helpful math tutor. Guide the user through the solution step by step.")},
@@ -2702,7 +2698,7 @@ import java.util.Map;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -2816,7 +2812,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     MaxOutputTokenCount = 300,
     TextOptions = new ResponseTextOptions
     {
@@ -2881,7 +2877,7 @@ math_schema = {
 }
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -2930,7 +2926,7 @@ Change the response format mid-conversation
 
 
 
-To switch to a new schema between responses, append a `configuration_update` item to `input` before the next user message. Keep the original top-level `text.format` on each request so the earlier prompt prefix stays eligible for [prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
+To switch to a new schema between responses, append a `configuration_update` item to `input` before the next user message. Keep the original top-level `text.format` on each request so the earlier prompt prefix stays eligible for [prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching.md).
 
 Response format updates are available on supported GPT-6 and later models in
   standard, single-agent mode.
@@ -3216,7 +3212,9 @@ The expected answer is `{"total_crates":43}`. The response object's `text.format
 
 Each format update replaces the whole format. It stays in effect across turns, including when you update only `reasoning.effort`. To switch back to plain text, append `{"type":"configuration_update","text":{"format":{"type":"text"}}}`. Updates accept `json_schema` and `text` only.
 
-If you replay history manually, keep each update in its original position. After explicit compaction, restate each setting you changed. See [configuration update compatibility](https://developers.openai.com/api/docs/guides/reasoning?api-mode=responses#change-reasoning-mid-conversation).
+If you replay history manually, keep each update in its original position. After explicit compaction, restate each setting you changed. See [configuration update compatibility](https://developers.openai.com/api/docs/guides/reasoning.md?api-mode=responses#change-reasoning-mid-conversation).
+
+
 
 
 
@@ -3231,8 +3229,6 @@ When using Structured Outputs with user-generated input, OpenAI models may occas
 When the `refusal` property appears in your output object, you might present the refusal in your UI, or include conditional logic in code that consumes the response to handle the case of a refused request.
 
 
-
-
 ```typescript
 const Step = z.object({
   explanation: z.string(),
@@ -3245,7 +3241,7 @@ const MathReasoning = z.object({
 });
 
 const response = await openai.responses.parse({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "system",
@@ -3292,7 +3288,7 @@ class MathReasoning(BaseModel):
 
 
 response = client.responses.parse(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "system",
@@ -3333,7 +3329,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("You are a helpful math tutor. Guide the user through the solution step by step.")},
@@ -3421,7 +3417,7 @@ Map<String, Object> schema =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -3494,7 +3490,7 @@ BinaryData schema = BinaryData.FromString(
 );
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     TextOptions = new ResponseTextOptions
     {
         TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
@@ -3545,7 +3541,7 @@ math_schema = {
 }
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -3582,9 +3578,9 @@ end
 
 
 
+
+
 The API response from a refusal will look something like this:
-
-
 
 
 ```json
@@ -3605,12 +3601,10 @@ The API response from a refusal will look something like this:
     "type": "message",
     "role": "assistant",
     "content": [
-      // highlight-start
       {
         "type": "refusal",
         "refusal": "I'm sorry, I cannot assist with that request."
       }
-      // highlight-end
     ]
   }],
   "usage": {
@@ -3618,11 +3612,13 @@ The API response from a refusal will look something like this:
     "output_tokens": 11,
     "total_tokens": 92,
     "output_tokens_details": {
-      "reasoning_tokens": 0,
+      "reasoning_tokens": 0
     }
-  },
+  }
 }
 ```
+
+
 
 
 
@@ -3641,7 +3637,7 @@ You could include language in your prompt to specify that you want to return emp
 
 #### Handling mistakes
 
-Structured Outputs can still contain mistakes. If you see mistakes, try adjusting your instructions, providing examples in the system instructions, or splitting tasks into simpler subtasks. Refer to the [prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering) for more guidance on how to tweak your inputs.
+Structured Outputs can still contain mistakes. If you see mistakes, try adjusting your instructions, providing examples in the system instructions, or splitting tasks into simpler subtasks. Refer to the [prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering.md) for more guidance on how to tweak your inputs.
 
 #### Avoid JSON schema divergence
 
@@ -3661,8 +3657,6 @@ This is particularly useful if you would like to display JSON fields one by one,
 We recommend relying on the SDKs to handle streaming with Structured Outputs.
 
 
-
-
 ```typescript
 import { OpenAI } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
@@ -3677,7 +3671,7 @@ const EntitiesSchema = z.object({
 const openai = new OpenAI();
 const stream = openai.responses
   .stream({
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     input: [
       { role: "user", content: "What's the weather like in Paris today?" },
     ],
@@ -3717,7 +3711,7 @@ class EntitiesModel(BaseModel):
 client = OpenAI()
 
 with client.responses.stream(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "system", "content": "Extract entities from the input text"},
         {
@@ -3773,7 +3767,7 @@ func main() {
 		"additionalProperties": false,
 	}
 	stream := client.Responses.NewStreaming(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage("Extract entities from the input text.", responses.EasyInputMessageRoleSystem),
 			responses.ResponseInputItemParamOfMessage("The quick brown fox jumps over the lazy dog with piercing blue eyes.", responses.EasyInputMessageRoleUser),
@@ -3842,7 +3836,7 @@ import java.util.Map;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -3940,7 +3934,7 @@ entities_schema = {
 }
 
 stream = client.responses.stream(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,
@@ -3994,27 +3988,37 @@ puts(refused ? "\nRefused" : "\nCompleted")
 
 Structured Outputs supports a subset of the [JSON Schema](https://json-schema.org/docs) language.
 
+To check a strict schema locally, use `lint_schema` in the [Python example](https://github.com/openai/openai-python/blob/main/examples/README.md#check-job-inputs-offline) or `lintSchema` in the [TypeScript example](https://github.com/openai/openai-node/blob/main/examples/client/job-inputs.md#check-strict-schemas). Pass `text.format.schema` for Responses or `response_format.json_schema.schema` for Chat Completions. If you copy either script, keep `job_input_rules.json` alongside it.
+
+For example, `schema_required` at `/schema/properties/@0/items/required` points to the `required` list for an array's items. `@0` means the first property in JSON order. In the item schema, list each property name exactly once in `required`. The examples warn about common mistakes without changing the schema. The API still validates it.
+
 #### Supported types
 
-The following types are supported for Structured Outputs:
+Structured Outputs supports these JSON Schema types and keywords.
 
-- String
-- Number
-- Boolean
-- Integer
-- Object
-- Array
-- Enum
-- anyOf
+- `string`
+- `number`
+- `boolean`
+- `integer`
+- `object`
+- `array`
+- `enum`
+- `anyOf`
 
 #### Supported properties
 
-In addition to specifying the type of a property, you can specify a selection of additional constraints:
+Use these keywords to constrain the values of a property.
+
+Fine-tuned models don't support the string constraints in this section. They
+  also have [restrictions on number, object, and array
+  properties](#some-type-specific-keywords-are-not-yet-supported).
 
 **Supported `string` properties:**
 
-- `pattern` — A regular expression that the string must match.
-- `format` — Predefined formats for strings. Currently supported:
+- `minLength` sets the minimum number of characters in the string.
+- `maxLength` sets the maximum number of characters in the string.
+- `pattern` specifies a regular expression that the string must match.
+- `format` accepts the following string formats.
   - `date-time`
   - `time`
   - `date`
@@ -4027,16 +4031,16 @@ In addition to specifying the type of a property, you can specify a selection of
 
 **Supported `number` properties:**
 
-- `multipleOf` — The number must be a multiple of this value.
-- `maximum` — The number must be less than or equal to this value.
-- `exclusiveMaximum` — The number must be less than this value.
-- `minimum` — The number must be greater than or equal to this value.
-- `exclusiveMinimum` — The number must be greater than this value.
+- The number must be a multiple of `multipleOf`.
+- The number must be less than or equal to `maximum`.
+- The number must be less than `exclusiveMaximum`.
+- The number must be greater than or equal to `minimum`.
+- The number must be greater than `exclusiveMinimum`.
 
 **Supported `array` properties:**
 
-- `minItems` — The array must have at least this many items.
-- `maxItems` — The array must have at most this many items.
+- `minItems` sets the minimum number of items.
+- `maxItems` sets the maximum number of items.
 
 Here are some examples on how you can use these type restrictions:
 
@@ -4058,16 +4062,12 @@ String Restrictions
             "username": {
                 "type": "string",
                 "description": "The username of the user. Must start with @",
-                // highlight-start
                 "pattern": "^@[a-zA-Z0-9_]+$"
-                // highlight-end
             },
             "email": {
                 "type": "string",
                 "description": "The email of the user",
-                // highlight-start
                 "format": "email"
-                // highlight-end
             }
         },
         "additionalProperties": false,
@@ -4099,15 +4099,13 @@ Number Restrictions
             "unit": {
                 "type": ["string", "null"],
                 "description": "The unit to return the temperature in",
-                "enum": ["F", "C"]
+                "enum": ["F", "C", null]
             },
             "value": {
                 "type": "number",
                 "description": "The actual temperature value in the location",
-                // highlight-start
                 "minimum": -130,
                 "maximum": 130
-                // highlight-end
             }
         },
         "additionalProperties": false,
@@ -4120,12 +4118,9 @@ Number Restrictions
 
 
 
-Note these constraints are [not yet supported for fine-tuned
-  models](#some-type-specific-keywords-are-not-yet-supported).
-
 #### Root objects must not be `anyOf` and must be an object
 
-Note that the root level object of a schema must be an object, and not use `anyOf`. A pattern that appears in Zod (as one example) is using a discriminated union, which produces an `anyOf` at the top level. So code such as the following won't work:
+Use an object at the root of your schema. For example, a discriminated union such as `z.discriminatedUnion()` can produce a top-level `anyOf`, which Structured Outputs rejects.
 
 ```typescript
 import { z } from "zod";
@@ -4147,6 +4142,47 @@ const finalSchema = z.discriminatedUnion("status", [
 
 // Invalid JSON Schema for Structured Outputs
 const json = zodResponseFormat(finalSchema, "final_schema");
+```
+
+```python
+import json
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, RootModel
+
+
+class BaseResponseSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["success"]
+    data: str
+
+
+class UnsuccessfulResponseSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["error"]
+    error: str
+
+
+class FinalSchema(
+    RootModel[
+        Annotated[
+            BaseResponseSchema | UnsuccessfulResponseSchema,
+            Field(discriminator="status"),
+        ]
+    ]
+):
+    model_config = ConfigDict(title="FinalSchema")
+
+
+def main() -> None:
+    # Invalid for Structured Outputs: the root is a union, not an object.
+    # Pydantic can describe it locally; schema generation does not establish
+    # service acceptance. This example makes no API request.
+    print(json.dumps(FinalSchema.model_json_schema()))
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 ```go
@@ -4175,7 +4211,7 @@ func main() {
 	rootUnion := map[string]any{"anyOf": variants}
 	client := openai.NewClient()
 	_, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra", Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Return a successful result.")}, Store: openai.Bool(false),
+		Model: "gpt-6.3-astra", Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Return a successful result.")}, Store: openai.Bool(false),
 		Text: responses.ResponseTextConfigParam{Format: responses.ResponseFormatTextConfigUnionParam{OfJSONSchema: &responses.ResponseFormatTextJSONSchemaConfigParam{
 			Name: "result", Strict: openai.Bool(true), Schema: rootUnion,
 		}}},
@@ -4190,6 +4226,72 @@ func main() {
 	if err := json.NewEncoder(os.Stdout).Encode(map[string]any{"status": apiError.StatusCode, "code": apiError.Code}); err != nil {
 		panic(err)
 	}
+}
+```
+
+```java
+import com.openai.client.OpenAIClient;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.core.JsonValue;
+import com.openai.errors.BadRequestException;
+import com.openai.models.responses.ResponseCreateParams;
+import com.openai.models.responses.ResponseFormatTextJsonSchemaConfig;
+import com.openai.models.responses.ResponseTextConfig;
+import java.util.List;
+import java.util.Map;
+
+// A union can be nested in an object, but cannot be the root schema.
+var variants =
+    List.of(
+        Map.of(
+            "type",
+            "object",
+            "properties",
+            Map.of(
+                "status", Map.of("type", "string", "enum", List.of("success")),
+                "value", Map.of("type", "string")),
+            "required",
+            List.of("status", "value"),
+            "additionalProperties",
+            false),
+        Map.of(
+            "type",
+            "object",
+            "properties",
+            Map.of(
+                "status", Map.of("type", "string", "enum", List.of("error")),
+                "error", Map.of("type", "string")),
+            "required",
+            List.of("status", "error"),
+            "additionalProperties",
+            false));
+var schema =
+    ResponseFormatTextJsonSchemaConfig.Schema.builder()
+        .putAdditionalProperty("anyOf", JsonValue.from(variants))
+        .build();
+
+try {
+  client
+      .responses()
+      .create(
+          ResponseCreateParams.builder()
+              .model("gpt-6.3-astra")
+              .input("Return a successful result.")
+              .store(false)
+              .text(
+                  ResponseTextConfig.builder()
+                      .format(
+                          ResponseFormatTextJsonSchemaConfig.builder()
+                              .name("result")
+                              .strict(true)
+                              .schema(schema)
+                              .build())
+                      .build())
+              .build());
+  throw new IllegalStateException("Expected the API to reject the root union");
+} catch (BadRequestException error) {
+  if (!error.code().orElse("").equals("invalid_json_schema")) throw error;
+  System.out.println("{\"status\":400,\"code\":\"invalid_json_schema\"}");
 }
 ```
 
@@ -4233,7 +4335,7 @@ root_union = {
 client = OpenAI::Client.new
 begin
   client.responses.create(
-    model: "gpt-6.2-astra", input: "Return a successful result.", store: false,
+    model: "gpt-6.3-astra", input: "Return a successful result.", store: false,
     text: {
       format: {
         type: :json_schema,
@@ -4275,15 +4377,13 @@ To use Structured Outputs, all fields or function parameters must be specified a
             }
         },
         "additionalProperties": false,
-        // highlight-start
         "required": ["location", "unit"]
-        // highlight-end
     }
 }
 ```
 
 
-Although all fields must be required (and the model will return a value for each parameter), it is possible to emulate an optional parameter by using a union type with `null`.
+To represent an optional value, keep the key in `required` and allow `null` as a value. In this example, `unit` can be `"F"`, `"C"`, or `null`. Include `"null"` in the `type` array and `null` in the `enum` array.
 
 ```json
 {
@@ -4298,11 +4398,9 @@ Although all fields must be required (and the model will return a value for each
                 "description": "The location to get the weather for"
             },
             "unit": {
-                // highlight-start
                 "type": ["string", "null"],
-                // highlight-end
-                "description": "The unit to return the temperature in",
-                "enum": ["F", "C"]
+                "enum": ["F", "C", null],
+                "description": "The unit to return the temperature in"
             }
         },
         "additionalProperties": false,
@@ -4314,19 +4412,21 @@ Although all fields must be required (and the model will return a value for each
 ```
 
 
+On its own, `"type": ["string", "null"]` also allows an empty string (`""`). Tell the model when to return `null`, such as when the input omits a phone number. On models that support `pattern`, use `anyOf` to allow either `null` or a string that contains at least one non-whitespace character (`"pattern": "\\S"`).
+
 #### Objects have limitations on nesting depth and size
 
-A schema may have up to 5000 object properties total, with up to 10 levels of nesting.
+The root schema and each definition have separate limits of 5,000 object properties. Include properties of inline objects in the same count as their parent. Count each definition once, even if you reuse it with `$ref`. Schemas support up to 10 levels of nesting.
 
 #### Limitations on total string size
 
-In a schema, total string length of all property names, definition names, enum values, and const values cannot exceed 120,000 characters.
+Across the schema, property names, definition names, and string values in `enum` and `const` can total up to 120,000 Unicode code points.
 
 #### Limitations on enum size
 
-A schema may have up to 1000 enum values across all enum properties.
+All enum values, including `null`, count toward the limit of 1,000 values per schema. Only string enum values count toward the string size limits.
 
-For a single enum property with string values, the total string length of all enum values cannot exceed 15,000 characters when there are more than 250 enum values.
+If an enum has more than 250 values, its string values can total up to 15,000 Unicode code points.
 
 #### `additionalProperties: false` must always be set in objects
 
@@ -4352,9 +4452,7 @@ Structured Outputs only supports generating specified keys / values, so we requi
                 "enum": ["F", "C"]
             }
         },
-        // highlight-start
         "additionalProperties": false,
-        // highlight-end
         "required": [
             "location", "unit"
         ]
@@ -4365,7 +4463,9 @@ Structured Outputs only supports generating specified keys / values, so we requi
 
 #### Key ordering
 
-When using Structured Outputs, outputs will be produced in the same order as the ordering of keys in the schema.
+Structured Outputs emits keys in the order they appear in the schema the model receives.
+
+In the [Agents API](https://developers.openai.com/api/docs/guides/agents-api/configuration.md#set-instructions-and-output), that order can differ from the order in your request. Read fields by name.
 
 #### Some type-specific keywords are not yet supported
 
@@ -4382,7 +4482,7 @@ If you turn on Structured Outputs by supplying `strict: true` and call the API w
 
 #### For `anyOf`, the nested schemas must each be a valid JSON Schema per this subset
 
-Here's an example supported anyOf schema:
+This example uses `anyOf` for a nested field.
 
 ```json
 {
@@ -4446,7 +4546,7 @@ Here's an example supported anyOf schema:
 
 #### Definitions are supported
 
-You can use definitions to define subschemas which are referenced throughout your schema. The following is a simple example.
+Use definitions to reuse parts of a schema by reference.
 
 ```json
 {
@@ -4598,9 +4698,9 @@ JSON mode is a more basic version of the Structured Outputs feature. While
 When JSON mode is turned on, the model's output is ensured to be valid JSON, except for in some edge cases that you should detect and handle appropriately.
 
 
-
-
 To turn on JSON mode with the Responses API you can set the `text.format` to `{ "type": "json_object" }`. If you are using function calling, JSON mode is always turned on.
+
+
 
 
 Important notes:
@@ -4622,7 +4722,7 @@ const we_did_not_specify_stop_tokens = true;
 
 try {
   const response = await openai.responses.create({
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     input: [
       {
         role: "system",
@@ -4685,7 +4785,7 @@ we_did_not_specify_stop_tokens = True
 
 try:
     response = client.responses.create(
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         input=[
             {
                 "role": "system",
@@ -4750,7 +4850,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage(
 				responses.ResponseInputMessageContentListParam{responses.ResponseInputContentParamOfInputText("You are a helpful assistant designed to output JSON.")},
@@ -4808,7 +4908,7 @@ import java.util.List;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -4867,7 +4967,7 @@ ResponsesClient client = new(key);
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     TextOptions = new ResponseTextOptions
     {
         TextFormat = ResponseTextFormat.CreateJsonObjectFormat(),
@@ -4913,7 +5013,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :system,

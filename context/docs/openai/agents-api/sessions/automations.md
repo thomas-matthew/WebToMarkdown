@@ -449,7 +449,7 @@ var invocations =
         .list(InvocationListParams.builder().automationId("auto_123").build());
 for (var invocation : invocations.autoPager()) {
   System.out.println(
-      invocation.id() + " " + invocation.status() + " " + invocation.sessionId());
+      invocation.id() + " " + invocation.status() + " " + invocation.sessionId().orElse(""));
 }
 ```
 
@@ -483,7 +483,7 @@ curl https://api.openai.com/v1/agents/automations/auto_123/invocations \
 
 
 
-[Agents](https://developers.openai.com/api/reference/resources/beta/subresources/agents)
+[Agents](https://developers.openai.com/api/reference/resources/beta/subresources/agents/methods/create)
 
 `/v1/agents`
 
@@ -499,7 +499,7 @@ Define the instructions and tools for the task.
 
 
 
-[Automations](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/automations)
+[Automations](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/automations/methods/create)
 
 `/v1/agents/automations`
 
@@ -515,7 +515,7 @@ Save when to run and which session to use.
 
 
 
-[Invocations](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/automations/subresources/invocations)
+[Invocations](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/automations/subresources/invocations/methods/list)
 
 `/v1/agents/automations/{automation_id}/invocations`
 
@@ -531,7 +531,7 @@ See when a task was sent and which session received it.
 
 
 
-[Sessions](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions)
+[Sessions](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/create)
 
 `/v1/agents/sessions`
 
@@ -547,7 +547,7 @@ Run the task with conversation history and tools.
 
 
 
-[Session events](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/events)
+[Session events](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/events/methods/stream)
 
 `/v1/agents/sessions/{session_id}/events`
 
@@ -1158,7 +1158,7 @@ Both schedule types work with either target. Creating an automation saves it wit
 
 ## Schedule daily suggestions
 
-Before creating the automation, create an agent with instructions and tools for the task, including access to the user's calendar, tasks, and messages. See [Reuse an agent across sessions](https://developers.openai.com/api/docs/guides/agents-api/configuration#reuse-an-agent-across-sessions).
+Before creating the automation, create an agent with instructions and tools for the task, including access to the user's calendar, tasks, and messages. See [Reuse an agent across sessions](https://developers.openai.com/api/docs/guides/agents-api/configuration.md#reuse-an-agent-across-sessions).
 
 The SDKs include the `OpenAI-Beta: agents=v1` header; include it when calling the API with cURL.
 
@@ -1373,7 +1373,7 @@ curl https://api.openai.com/v1/agents/automations \
 ```
 
 
-Save the returned automation `id` to inspect or manage the schedule later. Each invocation starts a new conversation. The environment configuration above provisions an [OpenAI-hosted sandbox](https://developers.openai.com/api/docs/guides/agents-api/environments/openai-hosted) for that session.
+Save the returned automation `id` to inspect or manage the schedule later. Each invocation starts a new conversation. The environment configuration above provisions an [OpenAI-hosted sandbox](https://developers.openai.com/api/docs/guides/agents-api/environments/openai-hosted.md) for that session.
 
 You can supply inline agent configuration in `target.agent` instead of a saved `target.agent_id`. Supply exactly one of these fields. Put the initial messages inside `target.input`, not at the top level of the request. Include at least one message with nonempty text or an image URL.
 
@@ -1759,7 +1759,7 @@ curl https://api.openai.com/v1/agents/automations \
 
 Each invocation delivers the saved instructions as an automation notification to the same session, using its current agent configuration and saved state. The notification is separate from a new user message.
 
-If the session is working, delivery waits for it to become available. A scheduled run doesn't interrupt the active turn or supply a missing tool result or approval. Your application must still [handle required actions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#handle-required-actions).
+If the session is working, delivery waits for it to become available. A scheduled run doesn't interrupt the active turn or supply a missing tool result or approval. Your application must still [handle required actions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage.md#handle-required-actions).
 
 ### Schedule one check
 
@@ -2067,7 +2067,7 @@ The tool is absent by default. Your application can schedule work without enabli
 
 ### Keep repeated work out of the main context
 
-For ongoing goals, [enable multi-agent orchestration](https://developers.openai.com/api/docs/guides/agents-api/multi-agent#enable-multi-agent-orchestration) with `agent.multi_agent.enabled: true`. Ask the main agent to keep the goal and schedule, delegate each task to a subagent, and retain a short result. This keeps detailed tool output from repeated checks out of the main session's context window.
+For ongoing goals, [enable multi-agent orchestration](https://developers.openai.com/api/docs/guides/agents-api/multi-agent.md#enable-multi-agent-orchestration) with `agent.multi_agent.enabled: true`. Ask the main agent to keep the goal and schedule, delegate each task to a subagent, and retain a short result. This keeps detailed tool output from repeated checks out of the main session's context window.
 
 For example, include this in the main agent's instructions:
 
@@ -2296,7 +2296,7 @@ var invocations =
         .list(InvocationListParams.builder().automationId("auto_123").build());
 for (var invocation : invocations.autoPager()) {
   System.out.println(
-      invocation.id() + " " + invocation.status() + " " + invocation.sessionId());
+      invocation.id() + " " + invocation.status() + " " + invocation.sessionId().orElse(""));
 }
 ```
 
@@ -2317,18 +2317,22 @@ curl https://api.openai.com/v1/agents/automations/auto_123/invocations \
 ```
 
 
-The history contains invocations already created, but it does not include every future occurrence. Inspect these fields:
+The history contains invocations already created, but it does not include every future occurrence. Find the expected scheduled occurrence by `scheduled_at`, then inspect these fields:
 
-| Field          | What to check                                                                                              |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `status`       | Starts as `queued`; becomes `completed` when delivery succeeds.                                            |
-| `session_id`   | The value identifies the session to follow after delivery and can be `null` before a session is available. |
-| `source.type`  | `manual` for a manual invocation or `automation` for a scheduled run.                                      |
-| `scheduled_at` | The intended scheduled time, or `null` for a manual invocation.                                            |
+| Field          | What to check                                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`       | `queued` means delivery is pending. `completed` means delivery succeeded. For `skipped`, inspect `skip_reason`; for `failed`, inspect `error`. |
+| `session_id`   | The value identifies the session to follow after delivery and can be `null` before a session is available.                                     |
+| `source.type`  | `manual` for a manual invocation or `automation` for a scheduled run.                                                                          |
+| `scheduled_at` | The intended scheduled time, or `null` for a manual invocation.                                                                                |
+| `skip_reason`  | Why the occurrence was skipped, or `null` if it was not skipped.                                                                               |
+| `error`        | For a failed delivery, inspect `error.code` and `error.message`. The value is `null` when no delivery failure occurred.                        |
 
 **A completed delivery doesn't mean the agent has completed its work.** For a new session, it means the session accepted its initial input. For an existing session, it means the session accepted the notification and the request to start work.
 
-Use the invocation's `session_id` to [follow session events](https://developers.openai.com/api/docs/guides/agents-api/sessions/events) and inspect the turn's outcome.
+Use the invocation's `session_id` to [follow session events](https://developers.openai.com/api/docs/guides/agents-api/sessions/events.md) and inspect the turn's outcome.
+
+Before retrying a transient failure or replacing a session, [check saved work](https://developers.openai.com/api/docs/guides/agents-api/errors.md#retry-transient-failures).
 
 The automation schedules the work. Your application displays session output and sends any notifications to the user.
 
@@ -2434,6 +2438,6 @@ Use the following operations without a request body:
 | Resume scheduled work. | `POST /v1/agents/automations/auto_123/resume` | Reactivates the saved schedule.                                          |
 | Remove the schedule.   | `DELETE /v1/agents/automations/auto_123`      | Prevents future scheduled and manual invocations.                        |
 
-Pausing or deleting an automation doesn't stop work already accepted by a session or delete the session. A delivery already in progress may still reach its session. To stop current work, [cancel its active turn](https://developers.openai.com/api/docs/guides/agents-api/sessions#cancel-an-active-turn).
+Pausing or deleting an automation doesn't stop work already accepted by a session or delete the session. A delivery already in progress may still reach its session. To stop current work, [cancel its active turn](https://developers.openai.com/api/docs/guides/agents-api/sessions.md#cancel-an-active-turn).
 
 If a one-time automation's scheduled time passes while it is paused, set a new future `run_at` before resuming. A completed one-time automation can't be paused or resumed; create another automation for another scheduled follow-up.

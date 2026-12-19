@@ -1,4 +1,4 @@
-Attributev1.2.24 (latest)●Since v1.2
+Attributev1.3.5 (latest)●Since v1.3
 
 # TAG_HIDDEN
 
@@ -8,6 +8,6 @@ Tag to hide a node/edge from certain tracing/streaming environments.
 TAG_HIDDEN = sys.intern('langsmith:hidden')
 ```
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/constants.py#L26)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/constants.py#L26)
 
 Version History

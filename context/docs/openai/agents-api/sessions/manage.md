@@ -104,6 +104,8 @@ fi
 ```
 
 
+To find sessions after a create request times out, tag each request with a unique value in `metadata`. For example, if you set `request_id` to `job_42`, send `GET /v1/agents/sessions?metadata[request_id]=job_42`. Each filter must match its string value exactly. Check all pages for duplicates. New sessions and metadata changes can take time to appear, so an empty list doesn't rule out a successful create.
+
 
 
 
@@ -165,15 +167,15 @@ See the [Retrieve session reference](https://developers.openai.com/api/reference
 
 A session with status `requires_action` needs your application to act before work can continue. When you receive `agent.session.requires_action`, retrieve the session and inspect each entry in `required_actions`:
 
-- **`function_call`:** Run the function identified by `name` with its `arguments`. Return the result on the same session using the action's `turn_id` and `call_id`. See [Function tools](https://developers.openai.com/api/docs/guides/agents-api/tools/functions#return-the-result).
-- **`environment_connection`:** Connect the environment identified by `environment_id`. See [Connect an environment](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted).
+- **`function_call`:** Run the function identified by `name` with its `arguments`. Return the result on the same session using the action's `turn_id` and `call_id`. See [Function tools](https://developers.openai.com/api/docs/guides/agents-api/tools/functions.md#return-the-result).
+- **`environment_connection`:** Connect the environment identified by `environment_id`. See [Connect an environment](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted.md).
 
 The event tells your application when to check. The retrieved session tells it what to do. After a restart or stream disconnect, retrieve the session to find pending actions. After handling them, continue following events for the turn's outcome.
 
 
 
 
-For saved messages, tool calls, and turn outcomes, see [Fetch items and turns](https://developers.openai.com/api/docs/guides/agents-api/sessions/events#fetch-items-and-turns). To identify which agent ran a command, see [Observe delegation](https://developers.openai.com/api/docs/guides/agents-api/multi-agent#observe-delegation).
+For saved messages, tool calls, and turn outcomes, see [Fetch items and turns](https://developers.openai.com/api/docs/guides/agents-api/sessions/events.md#fetch-items-and-turns). To identify which agent ran a command, see [Observe delegation](https://developers.openai.com/api/docs/guides/agents-api/multi-agent.md#observe-delegation).
 
 ## Set a session budget
 
@@ -213,6 +215,8 @@ Send a `GET` request to `/v1/agents/sessions/{session_id}`. Replace `{session_id
 
 `limit` is the total session limit, or `null` if no limit is set. `consumed` is the best-effort recorded spend, rounded down to whole USD cents. It is `null` if no usable reading is available. If budget control is unavailable for the project, both values are `null`.
 
+A reading of `0` can include charges below one cent. Accounting can lag, so use [turn token counts](https://developers.openai.com/api/docs/guides/agents-api/observability.md#understand-token-usage) to compare small requests.
+
 This unlimited session has recorded $1.23.
 
 ```json snippet=output reason="Session response excerpt with no limit and $1.23 in recorded spend"
@@ -250,9 +254,33 @@ Watch for session status `budget_reached` or the `agent.session.budget_reached` 
 
 Increase or remove the total limit to continue. Work stopped by the budget can resume automatically. Follow session events before sending more input.
 
+## Limit session retention
+
+Use limited retention to control how long OpenAI keeps sensitive session data. For example, you can set a customer support session to expire automatically after 15 minutes of inactivity.
+
+The session records its last activity in `last_active_at`, a Unix timestamp in seconds. To calculate when an inactive session expires, use `last_active_at + expires_after.minutes * 60`.
+
+Each of these actions resets the timer.
+
+- You send a message or submit a tool result.
+- An agent or subagent starts, finishes, or fails a turn.
+- You update the session or add a file to its hosted environment.
+
+Set `expires_after` when you create or update a session. For a 15-minute timeout, send this request body to `POST /v1/agents/sessions/{session_id}`.
+
+```json snippet=reference reason="Session update request body with a 15-minute inactivity timeout"
+{
+  "expires_after": { "anchor": "last_active_at", "minutes": 15 }
+}
+```
+
+Set `minutes` to an integer from 1 to 43,200 (30 days). To remove the timeout, set `expires_after` to `null` in an update.
+
 ## Delete a session
 
-Delete a session when your application no longer needs it. Deletion removes the session from the API. Physical cleanup may continue asynchronously.
+Before you delete a session, save any outputs and [turn usage](https://developers.openai.com/api/docs/guides/agents-api/observability.md#save-usage-before-deleting-a-session) you need. After deletion, you can no longer retrieve the session or its turns through the API. Physical cleanup can continue in the background.
+
+Deletion can interrupt active work. If an active turn prevents deletion, cancel it or wait for it to finish, then retry.
 
 Delete a session
 
@@ -350,4 +378,4 @@ curl -X DELETE \
 ```
 
 
-To stop current work and keep the conversation, [cancel the active turn](https://developers.openai.com/api/docs/guides/agents-api/sessions#cancel-an-active-turn). See the [Delete session reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/delete) for the deletion response.
+To stop current work and keep the conversation, [cancel the active turn](https://developers.openai.com/api/docs/guides/agents-api/sessions.md#cancel-an-active-turn). See the [Delete session reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/delete) for the deletion response.

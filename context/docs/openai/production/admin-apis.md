@@ -4,9 +4,9 @@
 
 Admin APIs let you automate organization management workflows such as user invitations, audit log review, project administration, API key management, spend limits and alerts, data retention, and rate limit operations. Use them for back-office automation, security workflows, and operational tooling that should run outside the dashboard.
 
-For the distinction between an administrative credential, a user-owned project key, and a workload's service account, see [API keys and service accounts](https://developers.openai.com/api/docs/guides/api-keys).
+For the distinction between an administrative credential, a user-owned project key, and a workload's service account, see [API keys and service accounts](https://developers.openai.com/api/docs/guides/api-keys.md).
 
-For endpoint details, see the [Administration API reference](https://developers.openai.com/api/reference/administration/overview), including [Admin API keys](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys), [Invites](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/invites), [Users](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/users), [Projects](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects), [Spend limits](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit), and [Audit logs](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/audit_logs).
+Use the Administration API to [create an additional Admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys/methods/create), [invite a user](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/invites/methods/create), [list users](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/users/methods/list), [create a project](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/methods/create), [retrieve a spend limit](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit/methods/retrieve), or [list audit logs](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/audit_logs/methods/list).
 
 ## Use an Admin API key with the SDK
 
@@ -74,6 +74,10 @@ openai = OpenAI::Client.new(
 ```
 
 
+## Manage health alerts
+
+Use the [Health alerts guide](https://developers.openai.com/api/docs/guides/health-alerts.md#use-the-admin-api) to manage custom rules and retrieve details for the notifications identified by health alert webhooks. For endpoint details, see rule management for [organizations](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/health/subresources/alert_rules/methods/create) and [projects](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/health/subresources/alert_rules/methods/create), and notification retrieval for [organizations](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/health/subresources/alerts/methods/retrieve) and [projects](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/health/subresources/alerts/methods/retrieve). Organization-owned and project-owned health alert operations both require an organization Admin API key.
+
 ## Restrict model access for projects
 
 Use project model permissions to set an allowlist or deny list for a project. Set `mode` to `allow_list` to allow only the listed models, or set `mode` to `deny_list` to block the listed models while allowing other available models. Model IDs must be visible to the organization, including visible fine-tuned model snapshots.
@@ -84,7 +88,7 @@ Set a project model allowlist/denylist
 const modelPermissions =
   await client.admin.organization.projects.modelPermissions.update("proj_abc", {
     mode: "allow_list",
-    model_ids: ["gpt-4.1", "o3"],
+    model_ids: ["gpt-6-luna", "gpt-6.2-sol"],
   });
 
 console.log(modelPermissions.mode);
@@ -94,7 +98,7 @@ console.log(modelPermissions.mode);
 model_permissions = client.admin.organization.projects.model_permissions.update(
     "proj_abc",
     mode="allow_list",
-    model_ids=["gpt-4.1", "o3"],
+    model_ids=["gpt-6-luna", "gpt-6.2-sol"],
 )
 
 print(model_permissions.mode)
@@ -108,7 +112,7 @@ modelPermissions, err := client.Admin.Organization.Projects.ModelPermissions.Upd
 	"proj_abc",
 	openai.AdminOrganizationProjectModelPermissionUpdateParams{
 		Mode:     openai.AdminOrganizationProjectModelPermissionUpdateParamsModeAllowList,
-		ModelIDs: []string{"gpt-4.1", "o3"},
+		ModelIDs: []string{"gpt-6-luna", "gpt-6.2-sol"},
 	},
 )
 if err != nil {
@@ -133,7 +137,7 @@ ProjectModelPermissions modelPermissions =
             "proj_abc",
             ModelPermissionUpdateParams.builder()
                 .mode(ModelPermissionUpdateParams.Mode.ALLOW_LIST)
-                .modelIds(List.of("gpt-4.1", "o3"))
+                .modelIds(List.of("gpt-6-luna", "gpt-6.2-sol"))
                 .build());
 
 System.out.println(modelPermissions.mode());
@@ -143,7 +147,7 @@ System.out.println(modelPermissions.mode());
 model_permissions = openai.admin.organization.projects.model_permissions.update(
   "proj_abc",
   mode: :allow_list,
-  model_ids: ["gpt-4.1", "o3"]
+  model_ids: ["gpt-6-luna", "gpt-6.2-sol"]
 )
 
 puts(model_permissions.mode)
@@ -152,7 +156,7 @@ puts(model_permissions.mode)
 
 ## Set an organization spend limit
 
-Use the [Spend Limits endpoint](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit) to create or replace your organization's monthly hard spend limit. Set `threshold_amount` in cents. The following example sets a $100 monthly limit:
+Use the [Spend Limits endpoint](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit/methods/update) to create or replace your organization's monthly hard spend limit. Set `threshold_amount` in cents. The following example sets a $100 monthly limit:
 
 ```bash
 curl -X POST https://api.openai.com/v1/organization/spend_limit \
@@ -165,7 +169,7 @@ curl -X POST https://api.openai.com/v1/organization/spend_limit \
   }'
 ```
 
-When tracked spend reaches a hard limit, affected API requests return a `429` error. For details, see the [spend limits guide](https://developers.openai.com/api/docs/guides/spend-limits).
+When tracked spend reaches a hard limit, affected API requests return a `429` error. For details, see the [spend limits guide](https://developers.openai.com/api/docs/guides/spend-limits.md).
 
 ## Manage spend limit alerts
 

@@ -83,14 +83,16 @@ You can set session parameters, such as QUERY_TAG, in multiple ways when using t
   ```
   con.cursor().execute("ALTER SESSION SET QUERY_TAG = 'EndOfMonthFinancials'")
   ```
-* `execute()` can override `TIMEZONE` or `QUERY_TAG` for one statement. Pass them in `_statement_params`. The values are sent with that query and do not change the session.
+* `execute()` can override `TIMEZONE` or `QUERY_TAG` for one statement. Pass them in `statement_parameters`. The values are sent with that query and do not change the session.
 
   ```
   cur.execute(
       "SELECT CURRENT_TIMESTAMP()",
-      _statement_params={"TIMEZONE": "America/Los_Angeles"},
+      statement_parameters={"TIMEZONE": "America/Los_Angeles"},
   )
   ```
+
+  Before version 5.3.0, the argument was named `_statement_params`. That name still works, but it emits a `DeprecationWarning`.
 
 For more information about session parameters, see the descriptions of individual parameters on the general
 [Parameters](https://docs.snowflake.com/sql-reference/parameters) page.
@@ -244,6 +246,20 @@ If you choose to rely on a default connection, you cannot override connection pa
 
 If you have [configured Snowflake to use single sign-on (SSO)](https://docs.snowflake.com/user-guide/admin-security-fed-auth-overview), you can configure
 your client application to use SSO for authentication. See [Using SSO with client applications that connect to Snowflake](https://docs.snowflake.com/user-guide/admin-security-fed-auth-use#label-sso-with-command-line-clients) for details.
+
+Version 5.3.0 and later: with the `EXTERNALBROWSER` or `OAUTH_AUTHORIZATION_CODE` authenticator, set `open_external_browser_callback` to a callable that receives the login URL. The connector then doesn’t open the system browser. This is useful on a host that has no browser, or when the application shows the URL itself. The connector keeps listening for the identity provider redirect while the callback runs. A synchronous connection calls the callback on the thread that calls `connect()`, and an exception that it raises fails the login. You can’t combine the parameter with `mfa_callback`.
+
+```
+def show_login_url(url):
+    print(f"Open this URL to sign in: {url}")
+
+conn = snowflake.connector.connect(
+    account='<snowflake_account>',
+    user='<user>',
+    authenticator='externalbrowser',
+    open_external_browser_callback=show_login_url,
+)
+```
 
 ## Using multi-factor authentication (MFA)
 
@@ -452,6 +468,23 @@ Note
 
 Before version 5.0, MFA caching used `client_request_mfa_token` and defaulted to `False`. On Linux, versions before 5.0 also needed the `secure-local-storage` extra (the keyring package).
 
+### Storing cached tokens in a custom backend
+
+Version 5.3.0 and later. By default, the connector stores cached SSO, MFA, and OAuth tokens in the credential store of the operating system. To store them somewhere else, call `snowflake.connector.token_cache.set_token_cache_backend()` before you connect. The function takes any object that has the `keyring` backend methods `get_password`, `set_password`, and `delete_password`, such as a `keyring.backend.KeyringBackend`. It applies to every connection in the process, on every operating system.
+
+```
+from snowflake.connector.token_cache import set_token_cache_backend
+
+set_token_cache_backend(my_keyring_backend)
+```
+
+* The connector doesn’t consult `keyring.set_keyring()`, which 4.x used. Call `set_token_cache_backend()` instead.
+* Only connections with `client_store_temporary_credential` enabled read or write the cache.
+* The backend receives the tokens as plain strings. It must not log or expose them.
+* The backend methods must be ordinary synchronous functions, because an `async def` method fails. They run on driver threads, possibly at the same time, so the backend must be thread-safe. They must not call back into the connector.
+* A call that doesn’t return within 30 seconds counts as failed. At most 32 calls can run at the same time; further calls fail until one returns. A failed call is logged as a warning that names only its type, and the login continues without the cached token.
+* Pass `None` to return to the default cache. `set_token_cache_backend()` raises `ProgrammingError` when the backend lacks one of the three methods.
+
 ## Using key-pair authentication and key-pair rotation
 
 The Python connector supports key pair authentication and key rotation.
@@ -470,7 +503,7 @@ For more information on how to configure key pair authentication and key rotatio
 >   + `path`: Specifies the local path to the private key file you created.
 > * Update the connection parameters:
 >
->   + `user`: Specifies your Snowflake login name.
+>   + `user`: Specifies your Snowflake login name (the user’s `LOGIN_NAME` property). See [CREATE USER](https://docs.snowflake.com/sql-reference/sql/create-user).
 >   + `account_identifier`: Specifies your [account identifier](https://docs.snowflake.com/user-guide/gen-conn-config).
 >
 >     For more details, see [Usage notes for the `account` parameter (for the `connect` method)](https://docs.snowflake.com/developer-guide/python-connector/python-connector-api#label-account-format-info).
@@ -635,23 +668,53 @@ For more information about PATs, see [Using programmatic access tokens for authe
 
 Pass the token in `token`, or pass `token_file_path` for a file that contains the token. A path that starts with `~`, such as `~/.snowflake/pat.token`, is read from the home directory. The same path form works for an OAuth or OIDC bearer token file. When both `token` and `token_file_path` are set, the file contents are used.
 
+## Binding a session to a DPoP key
+
+Version 5.3.0 and later. Set `enable_dpop_bound_session=True` to bind the session to a DPoP (Demonstrating Proof of Possession, RFC 9449) key. The connector generates the key at login, and every request carries a proof signed with it, so a copied session token can’t be used without the key. The option works only with key-pair authentication (`SNOWFLAKE_JWT`) and the `WORKLOAD_IDENTITY` authenticator; `connect()` fails with another authenticator. The account must support DPoP-bound sessions. The default is `False`.
+
+```
+conn = snowflake.connector.connect(
+    account='<snowflake_account>',
+    user='<user>',
+    private_key_file='<path_to_private_key>',
+    enable_dpop_bound_session=True,
+)
+```
+
 ## Managing connection timeouts
 
-Calling `snowflake.connector.connect` submits a login request. If a login request fails, the connector can resend the connection request. The following parameters set the time limits:
+Calling `snowflake.connector.connect` submits a login request. If a login request fails, the connector can resend the connection request. The following parameters set the time limits. The defaults and behavior that this section describes apply to version 5.4.0 and later, and the notes describe earlier versions.
 
-* `login_timeout`: How long, in seconds, to keep retrying the login. The default is 120. When the budget is exhausted, the connector fails after the current attempt finishes. The property returns `120` when unset.
+* `login_timeout`: How long, in seconds, the login can take, including all retries. The default is 120. When the time runs out, the login fails, even during an attempt. Login retries have no attempt limit unless you set `retry_max_attempts`. The property returns `120` when unset.
 
   Note
 
-  Before version 5.0, the connector also used a 120-second budget, but `conn.login_timeout` returned `None` when you did not set the parameter.
-* `query_timeout`: Wall-clock timeout, in seconds, for query execution including retries. The default is `0`, which means no timeout.
-* `request_timeout`: Wall-clock timeout, in seconds, for other operations, such as closing the session and heartbeats, including retries. The default is 120. `0` means no timeout.
-* `connect_timeout`: Timeout, in seconds, for establishing a single HTTP connection. There is no default cap.
-* `retry_timeout`: Hard wall-clock cap, in seconds, on one HTTP attempt, including the response body. There is no default cap. A slow but active download counts against this cap.
+  Before version 5.4.0, the login also stopped after six attempts by default. Before version 5.0, the connector also used a 120-second budget, but `conn.login_timeout` returned `None` when you did not set the parameter.
+* `query_timeout`: Client-side wall-clock timeout, in seconds, for running a query, including its submission, the retries, and the status checks while it runs. When the time runs out, the connector cancels the query and raises an error. The default is `0`, which means no timeout. When you pass `timeout` to `execute()`, the connector stops waiting 60 seconds after that timeout, or at `query_timeout` if that comes first. `query_timeout` doesn’t apply to a result that you fetch by query ID.
+
+  Note
+
+  Before version 5.4.0, the `timeout` argument of `execute()` didn’t set a client-side timeout.
+* `request_timeout`: Wall-clock timeout, in seconds, for other requests to Snowflake, such as heartbeats, including retries. The default is 120. `0` means no timeout. For a result that you fetch by query ID, retries can start only within this time, and an attempt that has started isn’t cut off when this time runs out.
+* `connect_timeout`: Timeout, in seconds, for establishing a single HTTP connection, including name resolution, the TCP connection, and the TLS handshake. The default is 60. `0` means no timeout. To make each attempt fail sooner when Snowflake can’t be reached, lower `connect_timeout`, not `retry_timeout`.
+
+  Note
+
+  Before version 5.2.0, there was no default timeout.
+* `retry_timeout`: Timeout, in seconds, for one HTTP attempt to Snowflake, including the response body. `0` removes the limit. When you leave it unset, requests to Snowflake are limited to 300 seconds per attempt, except an attempt to submit a query, check its status, or fetch its result by query ID, which has no total time limit while response data keeps arriving. A value that you set applies to all of them. Whether or not you set it, those query attempts end, and are retried, when no response headers or body data arrive for 60 seconds or when the response is cut off. Snowflake can hold a query or status request for about 45 seconds before it responds, so a value below about 45 can end an attempt before the response arrives. Leave `retry_timeout` unset or set it to 60 or more. PUT and GET file transfers and result chunk downloads don’t use this limit.
+
+  Note
+
+  Before version 5.4.0, the 300-second default applied to all requests to Snowflake, including query and status requests, there was no limit for gaps in the response, and a query or status response that was cut off wasn’t retried. Before version 5.2.0, there was no default limit.
+* `chunk_download_read_timeout`: Seconds a result chunk download can receive no data, while waiting for the response or between body reads, before the connector retries the download. The default is 30. `0` or a negative value disables the timer. When you leave it unset and set `retry_timeout`, the `retry_timeout` value is used.
+
+  Note
+
+  Before version 5.3.0, a stalled chunk download could hang a fetch indefinitely.
 
 `network_timeout` and `socket_timeout` are deprecated names. Passing either one emits a `DeprecationWarning`.
 
-The `network_timeout` value is copied to both `query_timeout` and `request_timeout` unless you set one of those yourself. `conn.network_timeout` returns `request_timeout`. The `socket_timeout` value is copied to both `connect_timeout` and `retry_timeout`. Because `retry_timeout` caps the whole attempt, a value you previously used to detect a stalled socket can now abort an active chunk download.
+The `network_timeout` value is copied to `query_timeout` and `request_timeout`, except to a parameter that you set yourself. `conn.network_timeout` returns `request_timeout`. The `socket_timeout` value is copied to `connect_timeout` in the same way. `conn.socket_timeout` returns the `connect_timeout` value that was set. When neither parameter is set, it returns `None`, not the 60-second default.
 
 Note
 
@@ -659,41 +722,57 @@ Before version 5.0, `network_timeout` was a single wall-clock budget for non-log
 
 Note
 
-Before version 5.0, `socket_timeout` was a per-attempt read-inactivity timeout that reset whenever bytes arrived, so an active download did not trip it.
+In versions 5.0 to 5.3.0, the `socket_timeout` value was also copied to `retry_timeout`, and `conn.socket_timeout` returned `retry_timeout`. A `socket_timeout` value below about 45 could end query and status requests before Snowflake responded. In version 5.3.0, result chunk downloads also used the value as an inactivity timeout unless you set `chunk_download_read_timeout`. Before version 5.0, `socket_timeout` was a per-attempt timeout for connecting and for read inactivity, and it defaulted to 60 seconds. The read timeout reset whenever bytes arrived, so an active download did not trip it.
 
 ```
 conn = snowflake.connector.connect(
     login_timeout=60,
-    query_timeout=30,
-    request_timeout=30,
-    retry_timeout=10,
+    query_timeout=600,
+    request_timeout=60,
+    connect_timeout=10,
 )
 ```
 
 ## Managing retry backoff
 
-The connector waits between retries using four connection parameters:
+The defaults and behavior that this section describes apply to version 5.4.0 and later, and the notes describe earlier versions.
 
-* `retry_backoff_base_ms`: Initial delay in milliseconds. The default is 250.
+`retry_max_attempts` sets the maximum total attempts, including the first one, for a request to Snowflake or a result chunk download. `1` means no retry, and a value less than 1 uses the default. When you leave it unset, query submission, including `execute_async()`, login, and the status checks of a query that Snowflake has accepted have no attempt limit. They retry until they succeed, or until `query_timeout`, the `timeout` of `execute()`, `login_timeout`, or cancellation stops them. Other requests to Snowflake are limited to 16 attempts, and result chunk downloads to 6. PUT and GET file transfers use `put_get_max_attempts`, which defaults to 6.
+
+Note
+
+Before version 5.4.0, `retry_max_attempts` defaulted to 6 for requests to Snowflake, including query submission and login. With the default backoff settings, a query request that Snowflake kept rejecting, for example with HTTP 503 responses during throttling, failed after at most about 42 seconds of waits. To retry for longer in those versions, raise `retry_max_attempts`. In version 5.4.0 and later, a value that you set also limits query submission and login, so remove it to use the default. Before version 5.3.0, result chunk download retries ignored `retry_max_attempts` and the `retry_backoff_*` parameters.
+
+The connector retries responses with HTTP status 307, 308, 408, 429, and 5xx, and the codes that you list in `retry_extra_status_codes`. It waits between attempts according to four connection parameters:
+
+* `retry_backoff_base_ms`: Initial wait in milliseconds. The default is 1000 for requests to Snowflake, and 250 for result chunk downloads and PUT and GET file transfers.
 
   Note
 
-  Before version 5.0, the default initial delay was 1 second.
-* `retry_backoff_factor`: Multiplier applied after each retry. The default is 2.
+  Before version 5.4.0, the default was 250 for all requests. Before version 5.0, the default initial delay was 1 second.
+* `retry_backoff_factor`: Multiplier applied to the wait after each attempt. The default is 2. The `decorrelated` jitter strategy doesn’t use it.
 
   Note
 
   Before version 5.0, the default multiplier was also 2.
-* `retry_backoff_cap_ms`: Maximum delay in milliseconds. The default is 16000.
+* `retry_backoff_cap_ms`: Maximum computed wait in milliseconds. The default is 60000 for requests to Snowflake, and 16000 for result chunk downloads and PUT and GET file transfers.
 
   Note
 
-  Before version 5.0, the default maximum delay was also 16000 milliseconds.
-* `retry_backoff_jitter`: `none`, `full`, or `decorrelated`. The default is `decorrelated`.
+  Before version 5.4.0, the default was 16000 for all requests. Before version 5.0, the default maximum delay was also 16000 milliseconds.
+* `retry_backoff_jitter`: `symmetric`, `none`, `full`, or `decorrelated`. The default is `symmetric` for requests to Snowflake, which varies each wait by up to 50% in either direction, and `decorrelated` for result chunk downloads.
 
   Note
 
-  Before version 5.0, the default jitter was full jitter.
+  Before version 5.4.0, the default was `decorrelated` for all requests, and `symmetric` wasn’t available. Before version 5.0, the default jitter was full jitter.
+
+With the defaults, the waits between attempts of a request to Snowflake start at about 1 second and double after each attempt, up to 60 seconds. Values that you set replace the defaults for requests to Snowflake and for result chunk downloads. PUT and GET file transfers use the base and the cap that you set. When a response includes a `Retry-After` header, the connector waits at least the number of seconds in that header.
+
+Note
+
+Before version 5.4.0, a `Retry-After` header replaced the computed wait.
+
+The `retry_backoff_base_ms`, `retry_backoff_factor`, and `retry_backoff_cap_ms` values that you set also pace the status checks of a running query. When you leave them unset, the wait between those checks grows, after a few quick checks, from 250 milliseconds to at most 16 seconds.
 
 `backoff_policy` is not used. Passing it emits a `DeprecationWarning` and has no effect. The typed parameters cannot express an arbitrary generator.
 
@@ -701,12 +780,15 @@ Note
 
 Before version 5.0, you passed a generator such as `exponential_backoff()` or your own generator, and that function computed the delay for every retry loop.
 
+The following example also sets `retry_max_attempts`, so query submission and login stop after 20 attempts instead of retrying without an attempt limit:
+
 ```
 conn = snowflake.connector.connect(
-    retry_backoff_base_ms=250,
+    retry_max_attempts=20,
+    retry_backoff_base_ms=1000,
     retry_backoff_factor=2,
-    retry_backoff_cap_ms=16000,
-    retry_backoff_jitter="decorrelated",
+    retry_backoff_cap_ms=30000,
+    retry_backoff_jitter="symmetric",
 )
 ```
 
@@ -763,6 +845,35 @@ Note
 Asynchronous connections (`snowflake.connector.aio`) don’t use this setting.
 
 The JDBC Driver supports a similar setting. See [MIN_TLS_VERSION](https://docs.snowflake.com/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-tls-min). The Go Driver also supports the `SNOWFLAKE_MIN_TLS_VERSION` environment variable.
+
+## Choosing the TLS key exchange group
+
+Version 5.3.0 and later. By default, the connector sends a classical key share (X25519) first in the TLS handshake, so that the ClientHello fits in one packet. Set `tls_prefer_post_quantum=True` to list the post-quantum `X25519MLKEM768` group first. A server that honors the client’s order then negotiates it; other servers choose their own group. The setting applies to the connection’s login, query, and stage transfer requests. The default is `False`.
+
+```
+conn = snowflake.connector.connect(
+    account='<snowflake_account>',
+    user='<user>',
+    password='<password>',
+    tls_prefer_post_quantum=True,
+)
+```
+
+If the first connection of a process retransmits TCP data on Linux or macOS, the connector logs a warning that points to packet loss on the network path. It also sends a `client_tcp_retransmits` telemetry event.
+
+## Using the connector with fork and gunicorn
+
+* **Fork.** `fork()` has to happen before the connector is used for the first time. A connection or cursor that a forked child process inherits raises `ProgrammingError` when you use it, instead of hanging. Open connections after the fork, for example in a gunicorn `post_fork` hook, or start the child process with the `spawn` method. Importing `snowflake.connector` alone doesn’t start native threads, so a gunicorn worker with `preload_app=True` can import it before the fork. Before version 5.3.0, `connect()` in a forked process could hang.
+* **Gevent.** In a gunicorn gevent worker, queries and result fetches run on a separate thread pool, so they don’t block other requests. The pool has 32 threads. Set the `SNOWFLAKE_GEVENT_THREADPOOL_SIZE` environment variable to at least the number of concurrent Snowflake calls per worker. Calls beyond the limit wait for a free thread.
+* **Signals.** Starting with version 5.3.0, `Ctrl-C` and exceptions that signal handlers raise, such as a `SIGALRM` timeout or the soft time limit of Celery, interrupt `cursor.execute()` while it waits for a query. The connector raises the exception promptly and cancels the running query on the server.
+
+## Environment variables for connection behavior
+
+Version 5.3.0 and later.
+
+* `SNOWFLAKE_DISABLE_HTTP_CLIENT_CACHE`: A new connection reuses the most recent REST HTTP client of the process, and its idle sockets, when the TLS, proxy, and connect-timeout settings are unchanged. This makes reconnecting within 30 seconds faster. Set the variable to `true` or `1` to build a new client for every connection. A change of the macOS or Windows system proxy applies once the settings of a connection differ from those of the cached client, or when the process restarts.
+* `SNOWFLAKE_PLATFORM_DETECTION_TIMEOUT_MS`: Time limit, in milliseconds, for each platform detection probe. The default is 2000. `0` skips the cloud metadata and AWS STS probes and keeps the checks of environment variables. A value that isn’t an integer is ignored. A negative value counts as `0`, and a value above 5000 counts as 5000.
+* `SNOWFLAKE_GEVENT_THREADPOOL_SIZE`: Size of the thread pool for gevent workers. The default is 32. See [Using the connector with fork and gunicorn](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-connect#label-python-fork-gunicorn).
 
 ## Running connectivity tests and diagnostics
 

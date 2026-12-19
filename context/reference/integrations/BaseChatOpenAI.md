@@ -1,4 +1,4 @@
-Classv1.8.5 (latest)●Since v1.3
+Classv1.8.11 (latest)●Since v1.3
 
 # BaseChatOpenAI
 
@@ -289,6 +289,41 @@ reasoning={
 
 Copy
 
+Persistent reasoning
+
+Models that support
+[persistent reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning)
+(beta) can keep working on a task until a deadline instead of using a
+fixed effort. Leave `effort` unset and bind the hosted `clock` tool:
+
+```
+model = ChatOpenAI(
+    model="gpt-6.3-astra",
+    reasoning={"experimental": {"persistent": {"deadline": "24h"}}},
+).bind_tools([{"type": "clock"}, ...])
+```
+
+Copy
+
+Responses include `reasoning_deadline`, `current_time_reminder`,
+`clock_call`, and `clock_call_output` content blocks. Keep them in the
+message history so they are sent back on later requests. To renew the
+deadline before the turn ends, follow the tool results with a
+`HumanMessage` that contains only a `configuration_update` block:
+
+```
+HumanMessage(
+    [
+        {
+            "type": "configuration_update",
+            "reasoning": {"experimental": {"persistent": {"deadline": "24h"}}},
+        }
+    ]
+)
+```
+
+Copy
+
 attribute
 
 verbosity: str | None
@@ -414,6 +449,13 @@ Per-chunk wall-clock timeout (seconds) on async streaming responses.
 
 Applies to async invocations only (`astream`, `ainvoke` with streaming,
 etc.). Sync streaming (`stream`) is not affected.
+
+Opening the stream (waiting for response headers) gets a single timeout
+that includes all SDK retries and delays between attempts. If that budget
+expires, even during a retry delay after a rate limit, the call raises
+`StreamChunkTimeoutError` with `chunks_received=0` rather than an SDK error
+such as `openai.RateLimitError`. The first chunk and each subsequent chunk
+get their own timeout once the stream is open.
 
 Fires between content chunks yielded by the openai SDK's streaming iterator
 (i.e., each call to `__anext__` on the response). Crucially, this is
@@ -693,7 +735,7 @@ Model wrapper that returns outputs formatted to match the given schema.
 
 ### Attributes
 
-[Arate_limiter](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/rate_limiter)[Adisable_streaming](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/disable_streaming)[Aprofile](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/profile)[AOutputType](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/OutputType)
+[Arate_limiter](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/rate_limiter)[Adisable_streaming](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/disable_streaming)[Arequire_finish_signal](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/require_finish_signal)[Aprofile](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/profile)[AOutputType](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/OutputType)
 
 ### Methods
 
@@ -739,6 +781,6 @@ Model wrapper that returns outputs formatted to match the given schema.
 
 [Mget_name](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_name)[Mget_input_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_input_schema)[Mget_input_jsonschema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_input_jsonschema)[Mget_output_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_output_schema)[Mget_output_jsonschema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_output_jsonschema)[Mconfig_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/config_schema)[Mget_config_jsonschema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_config_jsonschema)[Mget_graph](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_graph)[Mget_prompts](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_prompts)[Mpipe](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pipe)[Mpick](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pick)[Massign](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/assign)[Minvoke](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/invoke)[Mainvoke](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/ainvoke)[Mbatch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch)[Mbatch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch_as_completed)[Mabatch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch)[Mabatch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch_as_completed)[Mstream](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/stream)[Mastream](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream)[Mastream_log](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_log)[Mastream_events](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_events)[Mstream_events](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/stream_events)[Mtransform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/transform)[Matransform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/atransform)[Mbind](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/bind)[Mwith_config](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_config)[Mwith_listeners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_listeners)[Mwith_alisteners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_alisteners)[Mwith_types](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_types)[Mwith_retry](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_retry)[Mmap](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/map)[Mwith_fallbacks](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_fallbacks)[Mas_tool](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/as_tool)
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/71c30f2212abbf140b4b97d9c41184682db3696b/libs/partners/openai/langchain_openai/chat_models/base.py#L821)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b445d57f8171af0d5206035bc8ed8033009c39ae/libs/partners/openai/langchain_openai/chat_models/base.py#L828)
 
 Version History

@@ -2,27 +2,29 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-Function tools let an agent call your application code. You define the function and its arguments. The agent requests a call, your code returns a result, and the harness continues the turn.
+Use a function tool when the agent needs data your application can look up. For example, give the agent a `get_customer` function that returns one customer's plan and seat count. Your app can query the current record without sending the whole customer list in a message or copying it into every sandbox.
 
-Your handler can run in an application server, a worker, or an environment you control. Attaching an environment to a session does not automatically run function tools there.
+Run the handler on your server or in a worker. Check the arguments and the signed-in user's access to the record. Return only the fields the agent needs. Get the user's identity from your authenticated request. The agent supplies the customer ID to look up.
+
+Set `environment.type` to `none` if the agent only needs your functions or [remote MCP tools](https://developers.openai.com/api/docs/guides/agents-api/tools/mcp.md). Adding a sandbox lets the agent run commands and work with files. Your application still runs the function handler.
 
 
 
 
-If you use [function calling in the Responses API](https://developers.openai.com/api/docs/guides/function-calling), you can reuse your function implementation with the session flow described here.
+If you use [function calling in the Responses API](https://developers.openai.com/api/docs/guides/function-calling.md), you can reuse your function implementation with the session flow described here.
 
 
 
 
 ## Define a function
 
-Add a function definition to `agent.tools` when you [configure the agent](https://developers.openai.com/api/docs/guides/agents-api/configuration). Give it a name, a description, and a JSON Schema for its arguments:
+Add a function definition to `agent.tools` when you [configure the agent](https://developers.openai.com/api/docs/guides/agents-api/configuration.md). Give it a name, a description, and a JSON Schema for its arguments.
 
 ```json
 {
   "type": "function",
   "name": "get_customer",
-  "description": "Look up a customer by ID.",
+  "description": "Look up a customer's plan and seat count by ID.",
   "parameters": {
     "type": "object",
     "properties": { "customer_id": { "type": "string" } },
@@ -32,12 +34,18 @@ Add a function definition to `agent.tools` when you [configure the agent](https:
 }
 ```
 
+## Register a handler with the SDK
+
+Register your handler under the function name on the first stream and each follow-up stream. Use `tool_handlers` in Python or `toolHandlers` in TypeScript. The SDK runs matching handlers as it consumes the stream and sends their results to the agent. [Run the complete customer lookup](https://developers.openai.com/api/docs/guides/agents-api/quickstart.md#1-start-a-chat).
+
+The Node SDK dispatches the call when it receives `agent.session.turn.item.added`. If the SDK handles a call, don't run it again when you receive `agent.session.requires_action`. Doing so can repeat side effects.
+
 
 
 
 ## Handle required actions
 
-When the agent needs a function result, the session emits `agent.session.requires_action`. Read the pending calls from `event.session.required_actions`. You can also [retrieve the session](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/retrieve) and read `session.required_actions` without streaming.
+If you handle calls yourself, listen for `agent.session.requires_action` on the stream or subscribe to the [`agent.session.action_required` webhook](https://developers.openai.com/api/docs/guides/agents-api/sessions/webhooks.md#supported-events). The stream includes pending calls in `event.session.required_actions`. When the webhook reports `data.required_action.type` as `function_call`, [retrieve the session](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/retrieve) and read `session.required_actions` for the call IDs and arguments.
 
 A function entry in `required_actions` looks like this:
 
@@ -180,7 +188,7 @@ client.beta.agents.sessions.events.create(session.id, events: [result])
 ```
 
 
-The harness continues the turn after it receives the required results. Follow [session events and items](https://developers.openai.com/api/docs/guides/agents-api/sessions/events) to check the turn's outcome and retrieve its output.
+The harness continues the turn after it receives the required results. Follow [session events and items](https://developers.openai.com/api/docs/guides/agents-api/sessions/events.md) to check the turn's outcome and retrieve its output.
 
 ### Result size
 
@@ -197,4 +205,4 @@ For functions with side effects, store results durably by session, turn, and cal
 
 ## Load functions on demand
 
-Functions load eagerly by default. To defer a function, set `defer_loading: true` on its definition and include `{ "type": "tool_search" }` in `agent.tools`. See [Tool search](https://developers.openai.com/api/docs/guides/tools-tool-search#agents-api) for a complete example.
+Functions load eagerly by default. To defer a function, set `defer_loading: true` on its definition and include `{ "type": "tool_search" }` in `agent.tools`. See [Tool search](https://developers.openai.com/api/docs/guides/tools-tool-search.md#agents-api) for a complete example.

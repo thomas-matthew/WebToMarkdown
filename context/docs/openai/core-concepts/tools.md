@@ -17,7 +17,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [{ type: "web_search" }],
   input: "What was a positive news story from today?",
 });
@@ -31,7 +31,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[{"type": "web_search"}],
     input="What was a positive news story from today?",
 )
@@ -53,7 +53,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Tools: []responses.ToolUnionParam{
 			responses.ToolParamOfWebSearch(responses.WebSearchToolTypeWebSearch),
 		},
@@ -74,7 +74,7 @@ import com.openai.models.responses.WebSearchTool;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What was a positive news story from today?")
         .addTool(WebSearchTool.builder().type(WebSearchTool.Type.WEB_SEARCH).build())
         .build();
@@ -93,7 +93,7 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(ResponseTool.CreateWebSearchTool());
 options.InputItems.Add(
     ResponseItem.CreateUserMessageItem("What was a positive news story from today?")
@@ -110,7 +110,7 @@ require "openai"
 openai = OpenAI::Client.new
 
 response = openai.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [{ type: "web_search" }],
   input: "What was a positive news story from today?"
 )
@@ -123,7 +123,7 @@ curl "https://api.openai.com/v1/responses" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $OPENAI_API_KEY" \
     -d '{
-        "model": "gpt-6.2-astra",
+        "model": "gpt-6.3-astra",
         "tools": [{"type": "web_search"}],
         "input": "what was a positive news story from today?"
 }'
@@ -131,7 +131,7 @@ curl "https://api.openai.com/v1/responses" \
 
 ```bash
 openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --raw-output \
   --transform 'output.#(type=="message").content.0.text' <<'YAML'
 tools:
@@ -154,7 +154,7 @@ import OpenAI from "openai";
 const openai = new OpenAI();
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -172,7 +172,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="What is deep research by OpenAI?",
     tools=[{"type": "file_search", "vector_store_ids": ["<vector_store_id>"]}],
 )
@@ -193,7 +193,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("What is deep research by OpenAI?")},
 		Tools: []responses.ToolUnionParam{responses.ToolParamOfFileSearch([]string{"<vector_store_id>"})},
 	})
@@ -214,7 +214,7 @@ String vectorStoreId = "<vector_store_id>";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is deep research by OpenAI?")
         .addFileSearchTool(List.of(vectorStoreId))
         .build();
@@ -234,7 +234,7 @@ string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 string vectorStoreId = "<vector_store_id>";
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(
     ResponseTool.CreateFileSearchTool([vectorStoreId])
 );
@@ -253,7 +253,7 @@ require "openai"
 openai = OpenAI::Client.new
 
 response = openai.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -318,7 +318,7 @@ const crmNamespace: OpenAI.Responses.NamespaceTool = {
 };
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "List open orders for customer CUST-12345.",
   // highlight-start:subtle
   tools: [crmNamespace, { type: "tool_search" }],
@@ -372,7 +372,7 @@ crm_namespace = {
 }
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="List open orders for customer CUST-12345.",
     tools=[
         crm_namespace,
@@ -418,7 +418,7 @@ func main() {
 		},
 	)
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:             "gpt-6.2-astra",
+		Model:             "gpt-6.3-astra",
 		Input:             responses.ResponseNewParamsInputUnion{OfString: openai.String("List open orders for customer CUST-12345.")},
 		Tools:             []responses.ToolUnionParam{namespace, {OfToolSearch: &responses.ToolSearchToolParam{}}},
 		ParallelToolCalls: openai.Bool(false),
@@ -442,7 +442,7 @@ import java.util.Map;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("List open orders for customer CUST-12345.")
         .parallelToolCalls(false)
         .addTool(
@@ -502,7 +502,7 @@ parameters = {
   additionalProperties: false
 }
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "List open orders for customer CUST-12345.",
   parallel_tool_calls: false,
   tools: [
@@ -567,7 +567,7 @@ const tools: OpenAI.Responses.Tool[] = [
 ];
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     { role: "user", content: "What is the weather like in Paris today?" },
   ],
@@ -603,7 +603,7 @@ tools = [
 ]
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "user", "content": "What is the weather like in Paris today?"},
     ],
@@ -641,7 +641,7 @@ func main() {
 	tool.OfFunction.Description = openai.String("Get current temperature for a given location.")
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{
 			responses.ResponseInputItemParamOfMessage("What is the weather like in Paris today?", responses.EasyInputMessageRoleUser),
 		}},
@@ -665,7 +665,7 @@ import java.util.Map;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is the weather like in Paris today?")
         .addTool(
             FunctionTool.builder()
@@ -700,7 +700,7 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(
     ResponseTool.CreateFunctionTool(
         functionName: "get_weather",
@@ -779,7 +779,7 @@ tools = [
 ]
 
 response = openai.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "user",
@@ -797,7 +797,7 @@ curl -X POST https://api.openai.com/v1/responses \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {"role": "user", "content": "What is the weather like in Paris today?"}
     ],
@@ -837,7 +837,7 @@ curl https://api.openai.com/v1/responses \
 -H "Content-Type: application/json" \
 -H "Authorization: Bearer $OPENAI_API_KEY" \
 -d '{
-  "model": "gpt-6.2-astra",
+  "model": "gpt-6.3-astra",
     "tools": [
       {
         "type": "mcp",
@@ -856,7 +856,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const resp = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [
     {
       type: "mcp",
@@ -879,7 +879,7 @@ from openai import OpenAI
 client = OpenAI()
 
 resp = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[
         {
             "type": "mcp",
@@ -914,7 +914,7 @@ func main() {
 	tool.OfMcp.RequireApproval = responses.ToolMcpRequireApprovalUnionParam{OfMcpToolApprovalSetting: openai.String("never")}
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Tools: []responses.ToolUnionParam{tool},
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Search the OpenAI docs for Responses API streaming and return the relevant links.")},
 	})
@@ -933,7 +933,7 @@ import com.openai.models.responses.Tool;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input(
             "Search the OpenAI docs for Responses API streaming and return the relevant links.")
         .addTool(
@@ -959,7 +959,7 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(
     ResponseTool.CreateMcpTool(
         serverLabel: "openai_docs",
@@ -980,7 +980,7 @@ require "openai"
 openai = OpenAI::Client.new
 
 response = openai.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [
     {
       type: "mcp",
@@ -1002,61 +1002,67 @@ puts(response.output_text)
 
 Here's an overview of the tools available in the OpenAI platform—select one of them for further guidance on usage.
 
-[Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+[Function calling](https://developers.openai.com/api/docs/guides/function-calling.md)
 
 Call custom code to give the model access to additional data and capabilities.
 
 
 
-[Web search](https://developers.openai.com/api/docs/guides/tools-web-search)
+[Web search](https://developers.openai.com/api/docs/guides/tools-web-search.md)
 
 Include data from the Internet in model response generation.
 
 
 
-[Remote MCP servers](https://developers.openai.com/api/docs/guides/tools-connectors-mcp)
+[Remote MCP servers](https://developers.openai.com/api/docs/guides/tools-connectors-mcp.md)
 
 Give the model access to new capabilities via Model Context Protocol (MCP) servers.
 
 
 
-[Skills](https://developers.openai.com/api/docs/guides/tools-skills)
+[Skills](https://developers.openai.com/api/docs/guides/tools-skills.md)
 
 Upload and reuse versioned skill bundles in hosted shell environments.
 
 
 
-[Shell](https://developers.openai.com/api/docs/guides/tools-shell)
+[Shell](https://developers.openai.com/api/docs/guides/tools-shell.md)
 
 Run shell commands in hosted containers or in your own local runtime.
 
 
 
-[Computer use](https://developers.openai.com/api/docs/guides/tools-computer-use)
+[Computer use](https://developers.openai.com/api/docs/guides/tools-computer-use.md)
 
 Create agentic workflows that enable a model to control a computer interface.
 
 
 
-[Image generation](https://developers.openai.com/api/docs/guides/tools-image-generation)
+[Video understanding](https://developers.openai.com/api/docs/guides/tools-video-understanding.md)
+
+Find the action on screen that matches a spoken comment.
+
+
+
+[Image generation](https://developers.openai.com/api/docs/guides/tools-image-generation.md)
 
 Generate or edit images using GPT Image.
 
 
 
-[File search](https://developers.openai.com/api/docs/guides/tools-file-search)
+[File search](https://developers.openai.com/api/docs/guides/tools-file-search.md)
 
 Search the contents of uploaded files for context when generating a response.
 
 
 
-[Tool search](https://developers.openai.com/api/docs/guides/tools-tool-search)
+[Tool search](https://developers.openai.com/api/docs/guides/tools-tool-search.md)
 
 Dynamically load relevant tools into the model’s context to optimize token usage.
 
 
 
-[Programmatic Tool Calling](https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling)
+[Programmatic Tool Calling](https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling.md)
 
 Let models compose and run JavaScript that orchestrates tool calls.
 
@@ -1066,17 +1072,17 @@ Let models compose and run JavaScript that orchestrates tool calls.
 
 When making a request to generate a [model response](https://developers.openai.com/api/reference/resources/responses/methods/create), you usually enable tool access by specifying configurations in the `tools` parameter. Each tool has its own unique configuration requirements—see the [Available tools](#available-tools) section for detailed instructions.
 
-Based on the provided [prompt](https://developers.openai.com/api/docs/guides/text), the model automatically decides whether to use a configured tool. For instance, if your prompt requests information beyond the model's training cutoff date and web search is enabled, the model will typically invoke the web search tool to retrieve relevant, up-to-date information.
+Based on the provided [prompt](https://developers.openai.com/api/docs/guides/text.md), the model automatically decides whether to use a configured tool. For instance, if your prompt requests information beyond the model's training cutoff date and web search is enabled, the model will typically invoke the web search tool to retrieve relevant, up-to-date information.
 
-Some advanced workflows can also load more tool definitions during the interaction. For example, [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search) can defer function definitions until the model decides they're needed.
+Some advanced workflows can also load more tool definitions during the interaction. For example, [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search.md) can defer function definitions until the model decides they're needed.
 
 You can explicitly control or guide this behavior by setting the `tool_choice` parameter [in the API request](https://developers.openai.com/api/reference/resources/responses/methods/create).
 
 ## Agents API
 
-The [Agents API](https://developers.openai.com/api/docs/guides/agents-api/overview) runs the agent loop for you. Configure tools in `agent.tools`, handle function calls in your application, and connect a sandbox when the tools need an execution environment.
+The [Agents API](https://developers.openai.com/api/docs/guides/agents-api/overview.md) runs the agent loop for you. Configure tools in `agent.tools`, handle function calls in your application, and connect a sandbox when the tools need an execution environment.
 
-See [Functions](https://developers.openai.com/api/docs/guides/agents-api/tools/functions) to call application code, [MCP connections](https://developers.openai.com/api/docs/guides/agents-api/tools/mcp) to connect tool servers, and [sandbox configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration#environment-settings) for tools that need an execution environment. [Programmatic Tool Calling](https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling#agents-api) is enabled by default. [Skills](https://developers.openai.com/api/docs/guides/tools-skills#agents-api) are discovered through the sandbox's capability directories.
+See [Functions](https://developers.openai.com/api/docs/guides/agents-api/tools/functions.md) to call application code, [MCP connections](https://developers.openai.com/api/docs/guides/agents-api/tools/mcp.md) to connect tool servers, and [sandbox configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration.md#environment-settings) for tools that need an execution environment. [Programmatic Tool Calling](https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling.md#agents-api) is enabled by default. [Skills](https://developers.openai.com/api/docs/guides/tools-skills.md#agents-api) are discovered through the sandbox's capability directories.
 
 ## Usage in the Agents SDK
 
@@ -1154,4 +1160,4 @@ main_agent = Agent(
 ```
 
 
-Use [Agent definitions](https://developers.openai.com/api/docs/guides/agents/define-agents) when you are shaping a single specialist, [Orchestration and handoffs](https://developers.openai.com/api/docs/guides/agents/orchestration) when tools affect ownership, [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) when tools affect approvals, and [Integrations and observability](https://developers.openai.com/api/docs/guides/agents/integrations-observability#mcp) when the capability comes from MCP.
+Use [Agent definitions](https://developers.openai.com/api/docs/guides/agents/define-agents.md) when you are shaping a single specialist, [Orchestration and handoffs](https://developers.openai.com/api/docs/guides/agents/orchestration.md) when tools affect ownership, [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals.md) when tools affect approvals, and [Integrations and observability](https://developers.openai.com/api/docs/guides/agents/integrations-observability.md#mcp) when the capability comes from MCP.

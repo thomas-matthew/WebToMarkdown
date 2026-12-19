@@ -3,6 +3,51 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langchain/releases
 
+## 1.9.5 — 2026-12-14
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.5)
+
+- feat(core): deprecate v3 `stream_events` on chat models (#42404)
+
+## 1.9.4 — 2026-12-10
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.4)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.9.3 — 2026-12-09
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.3)
+
+- feat(core): raise `IncompleteStreamError` when a stream ends without a finish signal (#42321)
+- feat(core): accept a single message as model input (#42301)
+
+## 1.9.2 — 2026-12-07
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.2)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.9.1 — 2026-12-04
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.1)
+
+- feat(core): send explicit cancelled/interrupted run status from tracer (#41785)
+
+## 1.9.0 — 2026-12-03
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.0)
+
+- feat(core): give every `BaseMessage` an id by default (#42073)
+- feat(core): prepare message ids for an auto-generated default (#42069)
+- feat(core): expose prompt-cache policies in model profiles (#42204)
+
+## 1.8.5 — 2026-11-25
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.8.5)
+
+_Maintenance / bug-fix release — no feature changes._
+
 ## 1.8.4 — 2026-11-19
 
 [Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.8.4)

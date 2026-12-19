@@ -2,20 +2,11 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-Choose the Realtime model you are building with. For GPT-Live, use [Prompting GPT-Live](https://developers.openai.com/api/docs/guides/live-prompting).
+Choose a Realtime model based on how much reasoning your voice agent needs and your latency budget. For GPT-Live, use [Prompting GPT-Live](https://developers.openai.com/api/docs/guides/live-prompting.md).
 
-
-
-
-
-
-
-`gpt-realtime-2` is our state-of-the-art reasoning voice model for low-latency speech-to-speech applications. It can think before it speaks, follow instructions more reliably, use a larger context window, and call tools with greater precision than earlier realtime models.
-
-To take advantage of these gains, design prompts with more intent. Explicitly define the assistant's responsibilities, decision points, tool-calling behavior, and guardrails: what it should do, when it should do it, and what it should avoid.
-
-Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
-  evaluations, then add instructions only for behaviors that fail in testing.
+Start with a short prompt that defines the agent's job, when to call tools,
+  and when to ask for confirmation. Run evaluations and add instructions for the
+  behaviors that fail.
 
 ## Choose a model
 
@@ -29,12 +20,12 @@ Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
   </thead>
   <tbody>
     <tr>
-      <td style={{ whiteSpace: "nowrap" }}>
-        [`gpt-realtime-2`](https://developers.openai.com/api/docs/models/gpt-realtime-2)
+      <td>
+        [`gpt-realtime-2.1`](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)
       </td>
       <td>
-        You need the strongest realtime reasoning, tool use, and instruction
-        following.
+        Your agent needs to reason through complex requests and decide which
+        tools to call.
       </td>
       <td>
         Tune reasoning effort, preambles, tool policies, exact entity capture,
@@ -42,7 +33,20 @@ Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
       </td>
     </tr>
     <tr>
-      <td style={{ whiteSpace: "nowrap" }}>
+      <td>
+        [`gpt-realtime-2.1-mini`](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini)
+      </td>
+      <td>
+        You need faster, lower-cost voice interactions with reasoning and tool
+        use.
+      </td>
+      <td>
+        Keep replies short. Specify when to call a tool and which details to
+        confirm first.
+      </td>
+    </tr>
+    <tr>
+      <td>
         [`gpt-realtime-1.5`](https://developers.openai.com/api/docs/models/gpt-realtime-1.5)
       </td>
       <td>You need a fast, reliable non-reasoning speech-to-speech model.</td>
@@ -53,6 +57,8 @@ Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
     </tr>
   </tbody>
 </table>
+
+
 
 ## Realtime 2.0 Prompting Guide
 
@@ -113,19 +119,25 @@ Use short, labeled sections. The model should be able to find the relevant instr
 
 Not every use case needs every section. Add the sections that are relevant for your product.
 
+### Set the tone of the voice
+
+In the personality and tone section of your prompt, describe how the assistant should sound. For example, ask for a steady pace and a narrow pitch range for a calm delivery.
+
+In the [Voice expression playground](https://developers.openai.com/api/docs/guides/voice-prompting.md#set-the-tone-of-the-voice), play the same line at two expression levels. Open **Code** to compare the instructions for each level.
+
 ## Set reasoning effort
 
 `gpt-realtime-2` can trade latency for deeper reasoning. Use the lowest reasoning level that still gives the assistant enough intelligence for the workflow.
 
 Start with `low` for most production voice agents. Tune up or down based on task complexity, latency tolerance, and failure cost.
 
-| Effort    | Use when                                            | Example                                                                 |
-| --------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `minimal` | Lowest latency matters most and the task is simple. | Smart-home commands, timers, simple calendar checks.                    |
-| `low`     | You need responsiveness plus basic reasoning.       | Customer support, order lookup, simple policy questions.                |
-| `medium`  | The assistant must reason through multi-step tasks. | Technical support, diagnostics, complex routing.                        |
-| `high`    | Deeper reasoning materially improves success.       | High-precision workflows, escalation decisions, tasks with constraints. |
-| `xhigh`   | Maximum reasoning is worth added latency and cost.  | Complex planning, critical triage, high-stakes tool orchestration.      |
+| Effort    | Use when                                                         | Example                                                                 |
+| --------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `minimal` | Lowest latency matters most and the task needs little reasoning. | Smart-home commands, timers, calendar checks.                           |
+| `low`     | You need responsiveness plus basic reasoning.                    | Customer support, order lookup, routine policy questions.               |
+| `medium`  | The assistant must reason through multi-step tasks.              | Technical support, diagnostics, complex routing.                        |
+| `high`    | Deeper reasoning materially improves success.                    | High-precision workflows, escalation decisions, tasks with constraints. |
+| `xhigh`   | Maximum reasoning is worth added latency and cost.               | Complex planning, critical triage, high-stakes tool orchestration.      |
 
 Beyond the API setting, steer the model on when and how much to reason.
 
@@ -381,7 +393,7 @@ Do not say "I'm here," "I didn't catch that," "Take your time," or "Let me know 
 Resume normal responses only when the user clearly addresses you or asks for help.
 ```
 
-Use this for non-addressed audio, not for unclear user requests. If the user is clearly speaking to the assistant but the content is unintelligible, ask for clarification instead.
+Use this for non-addressed audio, not for unclear user requests. If the user is addressing the assistant but you can’t understand the request, ask for clarification instead.
 
 ## Use message channels deliberately
 
@@ -560,13 +572,13 @@ For numeric identifiers, read the value back digit by digit. Reading the value a
 
 Example:
 
-> Assistant: Just to confirm, I heard 8... 3... 5... 2... 1. Is that right?
+> Assistant: Just to confirm, I heard 8… 3… 5… 2… 1. Is that right?
 
 If the user corrects one character or digit, repeat the full corrected value before calling the tool.
 
 Example:
 
-> Assistant: Got it. I have 8... 3... 5... 7... 1. Is that correct?
+> Assistant: Got it. I have 8… 3… 5… 7… 1. Is that correct?
 
 ```text
 ## Exact Identifier Confirmation
@@ -898,7 +910,7 @@ When migrating from earlier realtime models, treat the prompt as a behavior surf
 3. Audit tool names, parameters, enums, JSON schemas, and other settings to make sure they match the expected implementation.
 4. Remove stale examples. Add short examples for happy paths, ambiguity, interruptions, tool calls, and fallback behavior.
 5. Compare representative conversations before and after migration. Check for regressions against an existing eval and document intentional behavior changes.
-6. Run a final consistency pass. Confirm the prompt clearly separates hard requirements, defaults, tool rules, safety rules, and fallback behavior.
+6. Run a final consistency pass. Confirm the prompt separates hard requirements, defaults, tool rules, safety rules, and fallback behavior.
 7. Run evals, inspect representative failures, and iterate on the prompt until the target behaviors are reliable.
 
   
@@ -926,14 +938,14 @@ Realtime models benefit from prompting techniques that wouldn't directly apply t
 - **Control language**: Pin output to a target language if you see unwanted language switching.
 - **Reduce repetition**: Add a Variety rule to reduce robotic phrasing.
 - **Use capitalized text for emphasis**: Capitalizing key rules makes them stand out and easier for the model to follow.
-- **Convert non-text rules to text**: instead of writing "IF x > 3 THEN ESCALATE", write, "IF MORE THAN THREE FAILURES THEN ESCALATE".
+- **Convert non-text rules to text**: Replace `IF x > 3 THEN ESCALATE` with `IF MORE THAN THREE FAILURES THEN ESCALATE`.
 
 ## Prompt Structure
 
 Organizing your prompt makes it easier for the model to understand context and stay consistent across turns. It also makes it easier for you to iterate and modify problematic sections.
 
 - **What it does**: Use clear, labeled sections in your system prompt so the model can find and follow them. Keep each section focused on one thing.
-- **How to adapt**: Add domain-specific sections (e.g., Compliance, Brand Policy). Remove sections you don’t need (e.g., Reference Pronunciations if not struggling with pronunciation).
+- **How to adapt**: Add sections for your domain, such as compliance or brand policy. Remove sections you don’t need, such as reference pronunciations if the model already pronounces names correctly.
 
 Example
 
@@ -1090,7 +1102,7 @@ Language constraints ensure the model consistently responds in the intended lang
 
 These are the responses after applying the instruction using `gpt-realtime-1.5`.
 
-![lang constraint en](https://developers.openai.com/cookbook/assets/images/lang_constraint_en.png)
+![lang constraint en](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/lang_constraint_en.png)
 
 #### Example (model teaches a language)
 
@@ -1120,7 +1132,7 @@ Speak in French when conducting practice, giving examples, or engaging in dialog
 
 These are the responses after applying the instruction using `gpt-realtime-1.5`.
 
-![multi language](https://developers.openai.com/cookbook/assets/images/multi-language.png)
+![multi language](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/multi-language.png)
 
 The model is able to code-switch from one language to another based on custom instructions.
 
@@ -1130,7 +1142,7 @@ The realtime model can follow sample phrases closely to stay on-brand, but it ma
 
 - **When to use**: Outputs recycle the same openings, fillers, or sentence patterns across turns or sessions.
 - **What it does**: Adds a variety constraint—discourages repeated phrases, nudges synonyms and alternate sentence structures, and keeps required terms intact.
-- **How to adapt**: Tune strictness (e.g., “don’t reuse the same opener more than once every N turns”), whitelist must-keep phrases (legal/compliance/brand), and allow tighter phrasing where consistency matters.
+- **How to adapt**: Set a limit on repetition, such as “Don’t reuse the same opener more than once every N turns.” Exempt required legal or brand wording.
 
 #### Example
 
@@ -1157,11 +1169,11 @@ The realtime model can follow sample phrases closely to stay on-brand, but it ma
 
 These are the responses **before** applying the instruction using `gpt-realtime-1.5`. The model repeats the same confirmation: `Got it`.
 
-![repeat before](https://developers.openai.com/cookbook/assets/images/repeat_before.png)
+![repeat before](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/repeat_before.png)
 
 These are the responses **after** applying the instruction using `gpt-realtime-1.5`.
 
-![repeat after](https://developers.openai.com/cookbook/assets/images/repeat_after.png)
+![repeat after](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/repeat_after.png)
 
 Now the model is able to vary its responses and confirmation and not sound robotic.
 
@@ -1199,7 +1211,7 @@ Earlier realtime preview:
 Realtime S2S can blur or merge digits/letters when reading back key info (phone, credit card, order IDs). Explicit character-by-character confirmation prevents mishearing and drives clearer synthesis.
 
 - **When to use**: If the model struggles to capture or read back phone numbers, card numbers, 2FA codes, order IDs, serials, addresses, unit numbers, or mixed alphanumeric strings.
-- **What it does**: Forces the model to speak one character at a time with separators, then confirm with the user and reconfirm after corrections. Optionally uses a phonetic disambiguator for letters (e.g., “A as in Alpha”).
+- **What it does**: The model reads out one character at a time and asks the user to confirm the sequence, then confirms it again after any correction. It can use a word to distinguish similar letters, as in “A as in Alpha.”
 
 #### Example (general instruction section)
 
@@ -1335,7 +1347,7 @@ These are the responses **after** applying the instruction using `gpt-realtime-1
 
 
 
-  In this example, the model asks for clarification after my _(very)_ loud cough and unclear audio.
+  In this example, the model asks for clarification after my loud cough and unclear audio.
 
 ### Background Music or Sounds
 
@@ -1411,7 +1423,7 @@ Some use cases could benefit from the Realtime model providing an audio response
 
 These are the responses after applying the instruction using `gpt-realtime-1.5`.
 
-![tool proactive](https://developers.openai.com/cookbook/assets/images/tool_proactive.png)
+![tool proactive](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/tool_proactive.png)
 
 Using the instruction, the model outputs an audio response "I'm checking that right now" at the same time as the tool call.
 
@@ -1583,6 +1595,88 @@ static void update(RealtimeConnection connection, RealtimeSessionCreateRequest s
 }
 ```
 
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenAI.Realtime;
+#pragma warning disable OPENAI002
+
+namespace OpenAI.Docs.Examples.RealtimePromptingTools;
+
+internal static class RealtimePromptingTools
+{
+    public const string DefaultModel = "gpt-realtime-1.5";
+
+    public static RealtimeConversationSessionOptions CreateSessionOptions()
+    {
+        RealtimeConversationSessionOptions options = new()
+        {
+            Tools =
+            {
+                new RealtimeFunctionTool("lookup_account")
+                {
+                    FunctionDescription = """
+                        Retrieve a customer account using either an email or phone number to enable verification and account-specific actions.
+                        
+                        Preamble sample phrases:
+                        - For security, I’ll pull up your account using the email on file.
+                        - Let me look up your account by {email} now.
+                        - I’m fetching the account linked to {phone} to verify access.
+                        - One moment—I’m opening your account details.
+                        """,
+                    FunctionParameters = BinaryData.FromString("""
+                    {
+                        "type": "object",
+                        "properties": {
+                            "email": {
+                                "type": "string"
+                            },
+                            "phone": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": false
+                    }
+                    """)
+                },
+                new RealtimeFunctionTool("check_outage")
+                {
+                    FunctionDescription = """
+                        Check for network outages affecting a given service address and return status and ETA if applicable.
+                        
+                        Preamble sample phrases:
+                        - I’ll check for any outages at {service_address} right now.
+                        - Let me look up network status for your area.
+                        - I’m checking whether there’s an active outage impacting your address.
+                        - One sec—verifying service status and any posted ETA.
+                        """,
+                    FunctionParameters = BinaryData.FromString("""
+                    {
+                        "type": "object",
+                        "properties": {
+                            "service_address": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "service_address"
+                        ],
+                        "additionalProperties": false
+                    }
+                    """)
+                }
+            }
+        };
+        return options;
+    }
+
+}
+#pragma warning restore OPENAI002
+```
+
 ```ruby
 tools = [
   {
@@ -1635,7 +1729,7 @@ tools = [
 
 Sometimes the model might ask for confirmation before a tool call. For some use cases, this can lead to poor experience for the end user since the model is not being proactive.
 
-- **When to use**: The agent asks for permission before obvious tool calls.
+- **When to use**: The agent asks for permission before tool calls that don’t require confirmation.
 - **What it does**: Removes unnecessary confirmation loops.
 
 #### Example
@@ -1647,7 +1741,7 @@ Sometimes the model might ask for confirmation before a tool call. For some use 
 
 These are the responses **after** applying the instruction using `gpt-realtime-1.5`.
 
-![tool no confirm](https://developers.openai.com/cookbook/assets/images/tool_no_confirm.png)
+![tool no confirm](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/tool_no_confirm.png)
 
 In the example, you notice that the realtime model did not produce any response audio; it directly called the respective tool.
 
@@ -1696,7 +1790,7 @@ _Tip: If a tool call can fail unpredictably, add clear failure-handling instruct
 
 You can fine-tune how the model behaves for specific tools instead of applying one global rule. For example, you may want READ tools to be called proactively, while WRITE tools require explicit confirmation.
 
-- **When to use**: Global instructions for proactiveness, confirmation, or preambles don’t suit every tool.
+- **When to use**: General rules for when to act, ask for confirmation, or give a preamble don’t suit every tool.
 - **What it does**: Adds per-tool behavior rules that define whether the model should call the tool immediately, confirm first, or speak a preamble before the call.
 
 #### Example
@@ -1744,13 +1838,13 @@ A practical fix is to make the tool output look like a normal tool result and ma
 
 - **When to use:** A tool returns **long or complex structured content** (multi-sentence instructions, handoff packets, IDs/links, policy summaries, multi-step procedures, etc.) and you observe **truncation, paraphrasing, dropped fields, reordering, or the model blending in its own preamble/commentary**.
 
-- **What it does:** Wraps the tool output in a **small, explicit JSON envelope** (e.g., `response_text` plus flags like `require_repeat_verbatim`, `format`, or `content_type`) so the response looks more **in-distribution** and the expected realization behavior is **machine-clear**.
+- **What it does:** Puts the text to read in `response_text` and specifies how to read it with fields such as `require_repeat_verbatim`, `format`, and `content_type`.
 
-- **How to adapt:** Keep the schema **minimal and stable**. Clearly document the expected tool output shape in both your **Tools instructions** and next to the **tool definition** (e.g., “If `require_repeat_verbatim` is true, output exactly `response_text` and nothing else,” or “Render `response_text` as-is; do not add, omit, or reorder fields from the tool output.”).
+- **How to adapt:** Keep the schema **minimal and stable**. Document the expected output in the tool instructions and next to the tool definition. For example, “If `require_repeat_verbatim` is true, output exactly `response_text` and nothing else.”
 
 #### Examples
 
-#### Example: raw string (more error-prone)
+#### Example: Raw string (more error-prone)
 
 Tool returns:
 
@@ -1766,7 +1860,7 @@ Model sometimes says:
 
 - Adds extra commentary (“Can I help with anything else?”)
 
-#### Example: wrapped JSON (more in-distribution, more reliable)
+#### Example: Wrapped JSON (more in-distribution, more reliable)
 
 Tool returns:
 
@@ -1779,9 +1873,9 @@ Tool returns:
 
 Because this looks like a typical tool result (JSON object), the model generally has an easier time:
 
-- recognizing what the “authoritative” content is (response_text)
+- recognizing what the “authoritative” content is (`response_text`)
 
-- understanding the realization constraint (require_repeat_verbatim)
+- determining whether to repeat it verbatim (`require_repeat_verbatim`)
 
 - reproducing the tool output cleanly, without truncation or extra commentary
 
@@ -1789,7 +1883,7 @@ Because this looks like a typical tool result (JSON object), the model generally
 
 In many voice setups, the realtime model acts as the responder (speaks to the user) while a stronger text model acts as the thinker (does planning, policy lookups, SOP completion). Text replies are not automatically good for speech, so the responder must rephrase the thinker’s text into an audio-friendly response before generating audio.
 
-- **When to use**: When the responder’s spoken output sounds robotic, too long, or awkward after receiving a thinker response.
+- **When to use**: When the response sounds robotic, too long, or awkward after receiving a thinker response.
 - **What it does**: Adds clear instructions that guide the responder to rephrase the thinker’s text into a short, natural, speech-first reply.
 - **How to adapt**: Tweak phrasing style, openers, and brevity limits to match your use case expectations.
 
@@ -1836,7 +1930,7 @@ Here’s an example without the rephrasing instruction:
 
 Here’s the same example with the rephrasing instruction:
 
-> Assistant: Just finished checking that—your credit card balance is thirty-two million three hundred twenty-three thousand two hundred thirty-two dollars in your favor. Your last payment was processed on August first. Does that match what you expected?
+> Assistant: Just finished checking that—your credit card balance is thirty-two million three hundred twenty-three thousand two hundred thirty-two dollars in your favor. Does that match what you expected?
 
 ### Common Tools
 
@@ -2045,7 +2139,7 @@ Two common patterns for managing complex scenarios are:
 
 #### Conversation Flow as State Machine
 
-Define your conversation as a JSON structure that encodes both states and transitions. This makes it easy to reason about coverage, identify edge cases, and track changes over time. Since it’s stored as code, you can version, diff, and extend it as your flow evolves. A state machine also gives you fine-grained control over exactly how and when the conversation moves from one state to another.
+Define your conversation as a JSON structure that encodes both states and transitions. Use it to check coverage, identify edge cases, and track changes over time. Since it’s stored as code, you can version, diff, and extend it as your flow evolves. A state machine also gives you fine-grained control over exactly how and when the conversation moves from one state to another.
 
 #### Example
 
@@ -2419,6 +2513,130 @@ static RealtimeSessionCreateRequest buildSession(State state) {
 }
 ```
 
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenAI.Realtime;
+#pragma warning disable OPENAI002
+
+namespace OpenAI.Docs.Examples.RealtimePromptingStates;
+
+internal static class RealtimePromptingStates
+{
+    public enum State { Verify, Resolve }
+
+    private static readonly string[] RequiredStateFields = ["next_state"];
+
+    private static readonly Dictionary<State, string[]> Transitions =
+        new Dictionary<State, string[]>
+        {
+            [State.Verify] = ["resolve"],
+            [State.Resolve] = []
+        };
+
+    public static RealtimeConversationSessionOptions BuildSession(State state)
+    {
+        string name = state == State.Verify ? "verify" : "resolve";
+        string[] allowed = Transitions[state];
+        string readable = allowed.Length == 0 ? "no further states (terminal)" : string.Join(", ", allowed);
+        RealtimeConversationSessionOptions options = state switch
+        {
+            State.Verify => new RealtimeConversationSessionOptions
+            {
+                Instructions = """
+                    # Role & Objective
+                    Verify identity to access the account.
+                    
+                    # Conversation (Verify)
+                    - Ask for the email or phone on the account.
+                    - Read back digits one-by-one (e.g., '4-1-5… Is that correct?').
+                    Exit when: Account ID is returned.
+                    When exit is satisfied: call set_conversation_state(next_state="resolve").
+                    """,
+                Tools =
+                {
+                    new RealtimeFunctionTool("lookup_account")
+                    {
+                        FunctionDescription = "Fetch account by email or phone.",
+                        FunctionParameters = BinaryData.FromString("""
+                        {
+                            "type": "object",
+                            "properties": {
+                                "email_or_phone": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "email_or_phone"
+                            ]
+                        }
+                        """)
+                    }
+                }
+            },
+            State.Resolve => new RealtimeConversationSessionOptions
+            {
+                Instructions = """
+                    # Role & Objective
+                    Apply a fix by booking a technician.
+                    
+                    # Conversation (Resolve)
+                    - Offer two windows: '10–12 ET' or '2–4 ET'.
+                    - Book the chosen window.
+                    Exit when: Appointment is confirmed.
+                    When exit is satisfied: end the call politely.
+                    """,
+                Tools =
+                {
+                    new RealtimeFunctionTool("schedule_technician")
+                    {
+                        FunctionDescription = "Book a technician visit.",
+                        FunctionParameters = BinaryData.FromString("""
+                        {
+                            "type": "object",
+                            "properties": {
+                                "account_id": {
+                                    "type": "string"
+                                },
+                                "window": {
+                                    "type": "string",
+                                    "enum": [
+                                        "10-12 ET",
+                                        "14-16 ET"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "account_id",
+                                "window"
+                            ]
+                        }
+                        """)
+                    }
+                }
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(state))
+        };
+        options.Tools.Add(new RealtimeFunctionTool("set_conversation_state")
+        {
+            FunctionDescription = $"Switch the conversation phase. Current: '{name}'. You may switch only to: {readable}. Call this AFTER exit criteria are satisfied.",
+            FunctionParameters = BinaryData.FromObjectAsJson(new
+            {
+                type = "object",
+                properties = new { next_state = new { type = "string", @enum = allowed } },
+                required = RequiredStateFields
+            })
+        });
+        return options;
+    }
+
+}
+#pragma warning restore OPENAI002
+```
+
 ```ruby
 TRANSITIONS = {
   "verify" => ["resolve"],
@@ -2540,11 +2758,11 @@ Examples that would require escalation:
 
 The first example shows conversation responses from `gpt-4o-realtime-preview-2025-06-03` using the instruction.
 
-![escalate 06](https://developers.openai.com/cookbook/assets/images/escalate_06.png)
+![escalate 06](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/escalate_06.png)
 
 The second example shows conversation responses from `gpt-realtime-1.5` using the instruction.
 
-![escalate 07](https://developers.openai.com/cookbook/assets/images/escalate_07.png)
+![escalate 07](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/escalate_07.png)
 
 `gpt-realtime-1.5` is able to follow the instruction and escalate to a human more reliably.
 
@@ -2554,13 +2772,13 @@ The second example shows conversation responses from `gpt-realtime-1.5` using th
 
 For GPT-Live:
 
-- Review [delegation and tools](https://developers.openai.com/api/docs/guides/live-delegation) for the backend prompt and application-owned context.
-- Connect with [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live) or [WebSockets](https://developers.openai.com/api/docs/guides/voice-websockets?api=live). See [Telephony and SIP](https://developers.openai.com/api/docs/guides/voice-sip?api=live) for phone integrations.
-- [Evaluate voice agents](https://developers.openai.com/api/docs/guides/voice-agents#evaluate-your-voice-agent) across conversation quality and verified task outcomes.
+- Review [delegation and tools](https://developers.openai.com/api/docs/guides/live-delegation.md) for the backend prompt and application-owned context.
+- Connect with [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc.md?api=live) or [WebSockets](https://developers.openai.com/api/docs/guides/voice-websockets.md?api=live). See [Telephony and SIP](https://developers.openai.com/api/docs/guides/voice-sip.md?api=live) for phone integrations.
+- [Evaluate voice agents](https://developers.openai.com/api/docs/guides/voice-agents.md#evaluate-your-voice-agent) across conversation quality and verified task outcomes.
 
 For Realtime:
 
 - Review the earlier [Realtime prompting guide](https://developers.openai.com/cookbook/examples/realtime_prompting_guide) for more `gpt-realtime-1.5` examples.
 - Review the [Realtime eval guide](https://developers.openai.com/cookbook/examples/realtime_eval_guide) to test representative voice-agent behavior.
-- Connect with [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=realtime), [WebSockets](https://developers.openai.com/api/docs/guides/voice-websockets?api=realtime), or [SIP](https://developers.openai.com/api/docs/guides/voice-sip?api=realtime).
-- Learn the [Realtime conversation lifecycle](https://developers.openai.com/api/docs/guides/realtime-conversations) and review [Realtime costs](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=realtime).
+- Connect with [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc.md?api=realtime), [WebSockets](https://developers.openai.com/api/docs/guides/voice-websockets.md?api=realtime), or [SIP](https://developers.openai.com/api/docs/guides/voice-sip.md?api=realtime).
+- Learn the [Realtime conversation lifecycle](https://developers.openai.com/api/docs/guides/realtime-conversations.md) and review [Realtime costs](https://developers.openai.com/api/docs/guides/voice-latency-cost.md?api=realtime).

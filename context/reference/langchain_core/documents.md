@@ -38,6 +38,12 @@ For multimodal content in **ch
 
 Module
 
+### [compressor](https://reference.langchain.com/python/langchain-core/documents/compressor)
+
+Document compressor.
+
+Module
+
 ### [transformers](https://reference.langchain.com/python/langchain-core/documents/transformers)
 
 Document transformers.
@@ -52,9 +58,3 @@ This module contains core abstractions for **data retrieval and processing workf
 
 * `BaseMedia`: Base class providing `id` and `metadata` fields
 * `Blob`:
-
-Module
-
-### [compressor](https://reference.langchain.com/python/langchain-core/documents/compressor)
-
-Document compressor.

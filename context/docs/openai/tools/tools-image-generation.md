@@ -2,15 +2,15 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-The image generation tool allows you to generate images using a text prompt, and optionally image inputs. It uses GPT Image models, including `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2`, `gpt-image-1.5`, and `gpt-image-1-mini`, and automatically optimizes text inputs for improved performance.
+The image generation tool generates images from a text prompt and optional input images. It automatically optimizes your prompt and supports GPT Image models including `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, and `gpt-image-2`.
 
 Set the `image_generation` tool's `model` to `gpt-image-2.5-sunburst` for precise editing, or `gpt-image-2.5-flare` for fast, high-quality image generation. Use a supported mainline model in the top-level Responses `model` field.
 
 `gpt-image-1` was shut down on October 23, 2026. See the [deprecation
-  notice](https://developers.openai.com/api/docs/deprecations#2026-04-22-legacy-gpt-model-snapshots) for migration details.
+  notice](https://developers.openai.com/api/docs/deprecations.md#2026-04-22-legacy-gpt-model-snapshots) for migration details.
 
 To learn more about image generation, refer to our dedicated [image generation
-guide](https://developers.openai.com/api/docs/guides/image-generation?api=responses).
+guide](https://developers.openai.com/api/docs/guides/image-generation.md?api=responses).
 
 ## Usage
 
@@ -21,7 +21,7 @@ The `image_generation_call` tool call result will include a base64-encoded image
 If your application serves individual end users, include a stable,
 privacy-preserving `safety_identifier` on each top-level Responses request,
 including later edits. It is a request parameter, not an `image_generation`
-tool option. See [image safety identifiers](https://developers.openai.com/api/docs/guides/image-generation#safety-identifiers)
+tool option. See [image safety identifiers](https://developers.openai.com/api/docs/guides/image-generation.md#safety-identifiers)
 for guidance on both image APIs.
 
 Generate an image
@@ -31,7 +31,7 @@ import OpenAI from "openai";
 const openai = new OpenAI();
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input:
     "Generate an image of gray tabby cat hugging an otter with an orange scarf",
   tools: [{ type: "image_generation", model: "gpt-image-2.5-sunburst" }],
@@ -57,7 +57,7 @@ import base64
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Generate an image of gray tabby cat hugging an otter with an orange scarf",
     tools=[{"type": "image_generation", "model": "gpt-image-2.5-sunburst"}],
 )
@@ -90,7 +90,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Generate an image of gray tabby cat hugging an otter with an orange scarf"),
 		},
@@ -131,7 +131,7 @@ import java.util.Base64;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Generate an image of a gray tabby cat hugging an otter with an orange scarf.")
         .addTool(Tool.ImageGeneration.builder().build())
         .build();
@@ -153,7 +153,7 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.InputItems.Add(
     ResponseItem.CreateUserMessageItem(
         "Generate an image of a gray tabby cat hugging an otter with an orange scarf."
@@ -175,7 +175,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Generate an image of a gray tabby cat hugging an otter with an orange scarf.",
   tools: [
     {
@@ -197,13 +197,13 @@ File.binwrite("otter.png", Base64.strict_decode64(encoded_image))
 ```
 
 
-You can [provide input images](https://developers.openai.com/api/docs/guides/image-generation?image-generation-model=gpt-image#edit-images) using file IDs or base64 data.
+You can [provide input images](https://developers.openai.com/api/docs/guides/image-generation.md?image-generation-model=gpt-image#edit-images) using file IDs or base64 data.
 
 To force the image generation tool call, you can set the parameter `tool_choice` to `{"type": "image_generation"}`.
 
 ### Tool options
 
-You can configure the following output options as parameters for the [image generation tool](https://developers.openai.com/api/reference/resources/responses/methods/create#responses-create-tools):
+You can configure the following output options as parameters for the [image generation tool](https://developers.openai.com/api/reference/resources/responses/methods/create#%28resource%29%20responses%20%3E%20%28method%29%20create%20%3E%20%28params%29%200.non_streaming%20%3E%20%28param%29%20tools%20%3E%20%28schema%29%20%3E%20%28items%29%20%3E%20%28variant%29%209):
 
 - Size: Image dimensions, for example, 1024 × 1024 or 1024 × 1536
 - Quality: Rendering quality, for example, low, medium, or high
@@ -216,9 +216,9 @@ You can configure the following output options as parameters for the [image gene
 
 For `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, `quality` also accepts `xhigh` and `max`. These values are not supported by earlier GPT Image models. The default quality remains `auto`.
 
-`gpt-image-2` supports flexible `size` values that meet its [resolution constraints](https://developers.openai.com/api/docs/guides/image-generation#earlier-gpt-image-models). Transparent backgrounds are available in preview; set `background: "transparent"` to request one. Use `png` (the default) or `webp`; `jpeg` isn't supported with transparent backgrounds.
+`gpt-image-2` supports flexible `size` values that meet its [resolution constraints](https://developers.openai.com/api/docs/guides/image-generation.md#earlier-gpt-image-models). Transparent backgrounds are available in preview; set `background: "transparent"` to request one. Use `png` (the default) or `webp`; `jpeg` isn't supported with transparent backgrounds.
 
-For more details on available options, refer to the [image generation guide](https://developers.openai.com/api/docs/guides/image-generation#customize-image-output).
+For more details on available options, refer to the [image generation guide](https://developers.openai.com/api/docs/guides/image-generation.md#customize-image-output).
 
 When using the Responses API image generation tool, supported GPT Image models can choose whether to generate a new image or edit one already in the conversation. The optional `action` parameter controls this behavior: keep `action` set to `auto` so the model chooses whether to generate or edit, or set it to `generate` or `edit` to force that behavior. If not specified, the default is `auto`.
 
@@ -260,7 +260,7 @@ import OpenAI from "openai";
 const openai = new OpenAI();
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input:
     "Generate an image of gray tabby cat hugging an otter with an orange scarf",
   tools: [{ type: "image_generation", model: "gpt-image-2.5-sunburst" }],
@@ -280,7 +280,7 @@ if (imageData.length > 0) {
 // Follow up
 
 const response_fwup = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   previous_response_id: response.id,
   input: "Now make it look realistic",
   tools: [{ type: "image_generation", model: "gpt-image-2.5-sunburst" }],
@@ -308,7 +308,7 @@ import base64
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Generate an image of gray tabby cat hugging an otter with an orange scarf",
     tools=[{"type": "image_generation", "model": "gpt-image-2.5-sunburst"}],
 )
@@ -329,7 +329,7 @@ if image_data:
 # Follow up
 
 response_fwup = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     previous_response_id=response.id,
     input="Now make it look realistic",
     tools=[{"type": "image_generation", "model": "gpt-image-2.5-sunburst"}],
@@ -362,7 +362,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	first, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Generate an image of gray tabby cat hugging an otter with an orange scarf"),
 		},
@@ -374,7 +374,7 @@ func main() {
 	saveFirstGeneratedImage(first, "cat_and_otter.png")
 
 	followUp, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:              "gpt-6.2-astra",
+		Model:              "gpt-6.3-astra",
 		PreviousResponseID: openai.String(first.ID),
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Now make it look realistic"),
@@ -419,7 +419,7 @@ var first =
         .responses()
         .create(
             ResponseCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .input(
                     "Generate an image of a gray tabby cat hugging an otter with an orange scarf.")
                 .addTool(Tool.ImageGeneration.builder().build())
@@ -442,7 +442,7 @@ var second =
         .responses()
         .create(
             ResponseCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .input("Now make it look realistic.")
                 .previousResponseId(first.id())
                 .addTool(Tool.ImageGeneration.builder().build())
@@ -463,13 +463,15 @@ Files.write(
 ```
 
 ```csharp
+using System.ClientModel;
 using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
-ResponsesClient client = new(key);
+ResponsesClientOptions clientOptions = new() { NetworkTimeout = TimeSpan.FromMinutes(5) };
+ResponsesClient client = new(new ApiKeyCredential(key), clientOptions);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(ResponseTool.CreateImageGenerationTool(model: "gpt-image-2.5-sunburst"));
 options.InputItems.Add(
     ResponseItem.CreateUserMessageItem(
@@ -485,7 +487,7 @@ await File.WriteAllBytesAsync("cat_and_otter.png", initialImage.ImageResultBytes
 
 CreateResponseOptions followUp = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
     PreviousResponseId = first.Id,
 };
 followUp.Tools.Add(ResponseTool.CreateImageGenerationTool(model: "gpt-image-2.5-sunburst"));
@@ -507,7 +509,7 @@ require "openai"
 
 client = OpenAI::Client.new
 first = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Generate an image of a gray tabby cat hugging an otter with an orange scarf.",
   tools: [
     {
@@ -528,7 +530,7 @@ encoded_image = first_image.result or raise "No image returned"
 File.binwrite("cat_and_otter.png", Base64.strict_decode64(encoded_image))
 
 follow_up = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Now make it look realistic.",
   previous_response_id: first.id,
   tools: [
@@ -564,7 +566,7 @@ import OpenAI from "openai";
 const openai = new OpenAI();
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input:
     "Generate an image of gray tabby cat hugging an otter with an orange scarf",
   tools: [{ type: "image_generation", model: "gpt-image-2.5-sunburst" }],
@@ -586,7 +588,7 @@ if (imageData.length > 0) {
 // Follow up
 
 const response_fwup = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "user",
@@ -620,7 +622,7 @@ import openai
 import base64
 
 response = openai.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Generate an image of gray tabby cat hugging an otter with an orange scarf",
     tools=[{"type": "image_generation", "model": "gpt-image-2.5-sunburst"}],
 )
@@ -641,7 +643,7 @@ if image_data:
 # Follow up
 
 response_fwup = openai.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "user",
@@ -683,7 +685,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	first, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Generate an image of gray tabby cat hugging an otter with an orange scarf"),
 		},
@@ -701,7 +703,7 @@ func main() {
 	))
 
 	followUp, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: input},
 		Tools: []responses.ToolUnionParam{{OfImageGeneration: &responses.ToolImageGenerationParam{Model: "gpt-image-2.5-sunburst"}}},
 	})
@@ -761,7 +763,7 @@ var first =
         .responses()
         .create(
             ResponseCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .input(
                     "Generate an image of a gray tabby cat hugging an otter with an orange scarf.")
                 .addTool(Tool.ImageGeneration.builder().build())
@@ -784,7 +786,7 @@ var second =
         .responses()
         .create(
             ResponseCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .inputOfResponse(
                     List.of(
                         ResponseInputItem.ofMessage(
@@ -819,7 +821,7 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(ResponseTool.CreateImageGenerationTool(model: "gpt-image-2.5-sunburst"));
 options.InputItems.Add(
     ResponseItem.CreateUserMessageItem(
@@ -833,7 +835,7 @@ ImageGenerationCallResponseItem initialImage = first
     .First();
 await File.WriteAllBytesAsync("cat_and_otter.png", initialImage.ImageResultBytes.ToArray());
 
-CreateResponseOptions followUp = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions followUp = new() { Model = "gpt-6.3-astra" };
 followUp.Tools.Add(ResponseTool.CreateImageGenerationTool(model: "gpt-image-2.5-sunburst"));
 followUp.InputItems.Add(ResponseItem.CreateUserMessageItem("Now make it look realistic."));
 followUp.InputItems.Add(ResponseItem.CreateReferenceItem(initialImage.Id));
@@ -854,7 +856,7 @@ require "openai"
 
 client = OpenAI::Client.new
 first = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Generate an image of a gray tabby cat hugging an otter with an orange scarf.",
   tools: [
     {
@@ -875,7 +877,7 @@ encoded_image = first_image.result or raise "No image returned"
 File.binwrite("cat_and_otter.png", Base64.strict_decode64(encoded_image))
 
 follow_up = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :user,
@@ -932,7 +934,7 @@ function saveBase64Image(filename: string, imageBase64: string | null) {
 }
 
 const stream = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input:
     "Draw a gorgeous image of a river made of white owl feathers, snaking its way through a serene winter landscape",
   stream: true,
@@ -971,7 +973,7 @@ def save_base64_image(filename, image_base64):
 
 
 stream = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Draw a gorgeous image of a river made of white owl feathers, snaking its way through a serene winter landscape",
     stream=True,
     tools=[
@@ -1010,7 +1012,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	stream := client.Responses.NewStreaming(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Draw a gorgeous image of a river made of white owl feathers, snaking its way through a serene winter landscape"),
 		},
@@ -1060,7 +1062,7 @@ import java.util.Base64;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Generate an image of a river made of white owl feathers.")
         .addTool(Tool.ImageGeneration.builder().partialImages(2).build())
         .build();
@@ -1101,11 +1103,12 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra", StreamingEnabled = true };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra", StreamingEnabled = true };
 options.InputItems.Add(ResponseItem.CreateUserMessageItem("Draw a gorgeous image of a river made of white owl feathers, snaking its way through a serene winter landscape"));
 options.Tools.Add(new ImageGenerationTool { Model = "gpt-image-2.5-sunburst", PartialImageCount = 2 });
 bool completed = false;
-await foreach (StreamingResponseUpdate update in client.CreateResponseStreamingAsync(options))
+await using var stream = await client.CreateResponseStreamingAsync(options);
+await foreach (StreamingResponseUpdate update in stream)
 {
     if (update is StreamingResponseImageGenerationCallPartialImageUpdate partial)
         await File.WriteAllBytesAsync($"river-partial-{partial.PartialImageIndex}.png", partial.PartialImageBytes.ToArray());
@@ -1126,7 +1129,7 @@ require "openai"
 
 client = OpenAI::Client.new
 stream = client.responses.stream(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Generate an image of a river made of white owl feathers.",
   tools: [
     {
@@ -1181,5 +1184,6 @@ The following non-deprecated models have documented support for the image genera
 - [`gpt-6.1-terra`](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
 - [`gpt-6.2-astra`](https://developers.openai.com/api/docs/models/gpt-6.2-astra)
 - [`gpt-6.2-sol`](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
+- [`gpt-6.3-astra`](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
 
-For model availability and shutdown dates, see [Deprecations](https://developers.openai.com/api/docs/deprecations).
+For model availability and shutdown dates, see [Deprecations](https://developers.openai.com/api/docs/deprecations.md).

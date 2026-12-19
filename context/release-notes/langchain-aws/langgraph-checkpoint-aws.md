@@ -3,6 +3,18 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langchain-aws/releases
 
+## 1.3.2 — 2026-12-10
+
+[Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langgraph-checkpoint-aws%3D%3D1.3.2)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.3.1 — 2026-12-08
+
+[Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langgraph-checkpoint-aws%3D%3D1.3.1)
+
+_Maintenance / bug-fix release — no feature changes._
+
 ## 1.3.0 — 2026-11-19
 
 [Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langgraph-checkpoint-aws%3D%3D1.3.0)

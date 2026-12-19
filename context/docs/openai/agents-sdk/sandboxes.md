@@ -13,7 +13,7 @@ inspect and change.
 
 Sandbox agents are available in the TypeScript and Python Agents SDKs.
 
-This guide covers sandboxes in the Agents SDK, where your application runs the harness. For an OpenAI-managed harness, use [Agents API: Connect a sandbox](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted).
+This guide covers sandboxes in the Agents SDK, where your application runs the harness. For an OpenAI-managed harness, use [Agents API: Connect a sandbox](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted.md).
 
 Use sandboxes when the agent needs to manipulate files, run commands, mount a
 data room, produce artifacts, expose a service, or continue stateful work
@@ -76,11 +76,11 @@ Common pain points include:
 - Work pauses for human review and then resumes in the same workspace.
 
 If your workflow only needs a short model response and no persistent workspace,
-call the [Responses API](https://developers.openai.com/api/reference/responses/overview) directly or use the
+call the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) directly or use the
 basic Agents SDK runtime without a sandbox.
 
 If shell access is only one occasional tool, start with the hosted shell tool in
-[Using tools](https://developers.openai.com/api/docs/guides/tools#usage-in-the-agents-sdk). Use sandbox
+[Using tools](https://developers.openai.com/api/docs/guides/tools.md#usage-in-the-agents-sdk). Use sandbox
 agents when workspace isolation, sandbox provider choice, or resumable
 filesystem state is part of the product design.
 
@@ -314,7 +314,7 @@ const manifest = new Manifest({
 
 const agent = new SandboxAgent({
   name: "Renewal Packet Analyst",
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions:
     "Review the workspace before answering. Keep the response concise, " +
     "business-focused, and cite the file names that support each conclusion.",
@@ -366,7 +366,7 @@ manifest = Manifest(
 
 agent = SandboxAgent(
     name="Renewal Packet Analyst",
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     instructions=(
         "Review the workspace before answering. Keep the response concise, "
         "business-focused, and cite the file names that support each conclusion."
@@ -412,7 +412,7 @@ import { DockerSandboxClient } from "@openai/agents/sandbox/local";
 
 const agent = new SandboxAgent({
   name: "Workspace reviewer",
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions: "Inspect the sandbox workspace before answering.",
 });
 
@@ -515,7 +515,7 @@ const client = new UnixLocalSandboxClient({
 });
 const agent = new SandboxAgent({
   name: "Workspace builder",
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions: "Inspect the sandbox workspace before answering.",
 });
 

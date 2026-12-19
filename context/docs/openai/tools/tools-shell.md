@@ -9,7 +9,7 @@ The shell tool lets models run commands through either:
 - Hosted shell containers managed by OpenAI.
 - [A local shell runtime](#local-shell-mode) that you host and execute yourself.
 
-Shell is available through the [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses). It's not available via the Chat Completions API.
+Shell is available through the [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses.md). It's not available via the Chat Completions API.
 
 Running arbitrary shell commands can be dangerous. Always sandbox execution,
   allow or block specific commands where possible, and log tool activity for
@@ -28,7 +28,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "tools": [
       { "type": "shell", "environment": { "type": "container_auto" } }
     ],
@@ -51,7 +51,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [{ type: "shell", environment: { type: "container_auto" } }],
   input: [
     {
@@ -77,7 +77,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[{"type": "shell", "environment": {"type": "container_auto"}}],
     input=[
         {
@@ -114,7 +114,7 @@ func main() {
 		Environment: responses.FunctionShellToolEnvironmentUnionParam{OfContainerAuto: &responses.ContainerAutoParam{}},
 	}}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Tools: []responses.ToolUnionParam{tool},
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Execute: ls -lah /mnt/data && python --version && node --version")},
 	})
@@ -134,7 +134,7 @@ import com.openai.models.responses.ResponseCreateParams;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Run ls -lah /mnt/data, then show the Python and Node.js versions.")
         .addTool(
             FunctionShellTool.builder().environment(ContainerAuto.builder().build()).build())
@@ -152,7 +152,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Run ls -lah /mnt/data, then show the Python and Node.js versions.",
   tools: [
     {
@@ -321,7 +321,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "tools": [
       {
         "type": "shell",
@@ -341,7 +341,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [
     {
       type: "shell",
@@ -359,7 +359,7 @@ console.log(response.output_text);
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[
         {
             "type": "shell",
@@ -392,7 +392,7 @@ func main() {
 		Environment: responses.FunctionShellToolEnvironmentUnionParam{OfContainerReference: &responses.ContainerReferenceParam{ContainerID: "cntr_08f3d96c87a585390069118b594f7481a088b16cda7d9415fe"}},
 	}}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Tools: []responses.ToolUnionParam{tool},
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("List files in the container and show disk usage.")},
 	})
@@ -413,7 +413,7 @@ String containerId = "cntr_08f3d96c87a585390069118b594f7481a088b16cda7d9415fe";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("List files in the container and show disk usage.")
         .addTool(FunctionShellTool.builder().containerReferenceEnvironment(containerId).build())
         .build();
@@ -430,7 +430,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "List files in the container and show disk usage.",
   tools: [
     {
@@ -451,7 +451,7 @@ puts(response.output_text)
 
 Skills are reusable, versioned bundles that you can mount in hosted shell environments. This defines the available skills, and at shell execution time the model decides whether to invoke them.
 
-Use the [Skills guide](https://developers.openai.com/api/docs/guides/tools-skills) for upload and versioning details.
+Use the [Skills guide](https://developers.openai.com/api/docs/guides/tools-skills.md) for upload and versioning details.
 
 Create a container with attached skills
 
@@ -607,7 +607,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "tool_choice": "required",
     "tools": [
       {
@@ -636,7 +636,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tool_choice: "required",
   tools: [
     {
@@ -668,7 +668,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tool_choice="required",
     tools=[
         {
@@ -718,7 +718,7 @@ func main() {
 		}},
 	}}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:      "gpt-6.2-astra",
+		Model:      "gpt-6.3-astra",
 		ToolChoice: responses.ResponseNewParamsToolChoiceUnion{OfToolChoiceMode: openai.Opt(responses.ToolChoiceOptionsRequired)},
 		Tools:      []responses.ToolUnionParam{tool},
 		Input:      responses.ResponseNewParamsInputUnion{OfString: openai.String("In the container, pip install httpx beautifulsoup4, fetch release pages, and write /mnt/data/release_digest.md.")},
@@ -741,7 +741,7 @@ import com.openai.models.responses.ToolChoiceOptions;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Fetch release pages and write /mnt/data/release_digest.md.")
         .toolChoice(ToolChoiceOptions.REQUIRED)
         .addTool(
@@ -770,7 +770,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Fetch release pages and write /mnt/data/release_digest.md.",
   tool_choice: :required,
   tools: [
@@ -808,7 +808,7 @@ When multiple controls are present:
 
 Hosted containers used by Hosted Shell and Code Interpreter may write temporary application state to the container filesystem (backed by ephemeral block storage) while the container is active. Container data is deleted when the container expires or is explicitly deleted.
 
-For more details on data controls, see [ZDR and data residency](https://developers.openai.com/api/docs/guides/your-data).
+For more details on data controls, see [ZDR and data residency](https://developers.openai.com/api/docs/guides/your-data.md).
 
 ### Download artifacts
 
@@ -849,7 +849,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "tools": [
       {
         "type": "shell",
@@ -906,7 +906,7 @@ const container = await client.containers.create({
 });
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [
     {
       type: "shell",
@@ -966,7 +966,7 @@ container = client.containers.create(
 )
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[
         {
             "type": "shell",
@@ -1031,7 +1031,7 @@ if err != nil {
 	log.Fatal(err)
 }
 response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-	Model: "gpt-6.2-astra",
+	Model: "gpt-6.3-astra",
 	Tools: []responses.ToolUnionParam{
 		{
 			OfShell: &responses.FunctionShellToolParam{
@@ -1116,7 +1116,7 @@ var response =
         .responses()
         .create(
             ResponseCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .addTool(
                     FunctionShellTool.builder()
                         .containerReferenceEnvironment(container.id())
@@ -1168,7 +1168,7 @@ container = client.containers.create(
   ]
 )
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [
     {
       type: :shell,
@@ -1309,7 +1309,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {
         "role": "user",
@@ -1345,7 +1345,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "user",
@@ -1384,7 +1384,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "user",
@@ -1442,7 +1442,7 @@ func main() {
 		}},
 	}}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:      "gpt-6.2-astra",
+		Model:      "gpt-6.3-astra",
 		ToolChoice: responses.ResponseNewParamsToolChoiceUnion{OfToolChoiceMode: openai.Opt(responses.ToolChoiceOptionsRequired)},
 		Tools:      []responses.ToolUnionParam{tool},
 		Input:      responses.ResponseNewParamsInputUnion{OfString: openai.String("Use curl to call https://httpbin.org/headers with header Authorization: Bearer $API_KEY. Tell me what you see in the final text response.")},
@@ -1466,7 +1466,7 @@ import com.openai.models.responses.ToolChoiceOptions;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input(
             "Run exactly this one shell command, without additional commands:\n"
                 + "curl -q -sS -o /dev/null -w '%{http_code}' "
@@ -1504,7 +1504,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Use curl to call https://httpbin.org/headers with an " \
     '"Authorization: Bearer $API_KEY" header.',
   tool_choice: :required,
@@ -1544,7 +1544,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "previous_response_id": "resp_2a8e5c9174d63b0f18a4c572de9f64a1b3c76d508e12f9ab47",
     "tools": [
       {
@@ -1565,7 +1565,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   previous_response_id:
     "resp_2a8e5c9174d63b0f18a4c572de9f64a1b3c76d508e12f9ab47",
   tools: [
@@ -1589,7 +1589,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     previous_response_id="resp_2a8e5c9174d63b0f18a4c572de9f64a1b3c76d508e12f9ab47",
     tools=[
         {
@@ -1623,7 +1623,7 @@ func main() {
 		Environment: responses.FunctionShellToolEnvironmentUnionParam{OfContainerReference: &responses.ContainerReferenceParam{ContainerID: "cntr_f19c2b51e4a06793d82d54a7be0fc9154d3361ab28ce7f6041"}},
 	}}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:              "gpt-6.2-astra",
+		Model:              "gpt-6.3-astra",
 		PreviousResponseID: openai.String("resp_2a8e5c9174d63b0f18a4c572de9f64a1b3c76d508e12f9ab47"),
 		Tools:              []responses.ToolUnionParam{tool},
 		Input:              responses.ResponseNewParamsInputUnion{OfString: openai.String("Read /mnt/data/top5.csv and report the top candidate.")},
@@ -1647,7 +1647,7 @@ String containerId = "cntr_f19c2b51e4a06793d82d54a7be0fc9154d3361ab28ce7f6041";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Read /mnt/data/top5.csv and report the top candidate.")
         .previousResponseId(responseId)
         .addTool(FunctionShellTool.builder().containerReferenceEnvironment(containerId).build())
@@ -1665,7 +1665,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Read /mnt/data/top5.csv and report the top candidate.",
   previous_response_id: "resp_2a8e5c9174d63b0f18a4c572de9f64a1b3c76d508e12f9ab47",
   tools: [
@@ -1719,7 +1719,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "instructions": "The local bash shell environment is on Mac.",
     "input": "find me the largest pdf file in ~/Documents",
     "tools": [{ "type": "shell", "environment": { "type": "local" } }]
@@ -1732,7 +1732,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions: "The local bash shell environment is on Mac.",
   input: "find me the largest pdf file in ~/Documents",
   tools: [{ type: "shell", environment: { type: "local" } }],
@@ -1747,7 +1747,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     instructions="The local bash shell environment is on Mac.",
     input="find me the largest pdf file in ~/Documents",
     tools=[{"type": "shell", "environment": {"type": "local"}}],
@@ -1773,7 +1773,7 @@ func main() {
 		Environment: responses.FunctionShellToolEnvironmentUnionParam{OfLocal: &responses.LocalEnvironmentParam{}},
 	}}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:        "gpt-6.2-astra",
+		Model:        "gpt-6.3-astra",
 		Instructions: openai.String("The local bash shell environment is on Mac."),
 		Input:        responses.ResponseNewParamsInputUnion{OfString: openai.String("find me the largest pdf file in ~/Documents")},
 		Tools:        []responses.ToolUnionParam{tool},
@@ -1795,7 +1795,7 @@ import java.util.Map;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Find the largest PDF in ~/Documents.")
         .instructions("The local shell environment is macOS.")
         .putAdditionalBodyProperty(
@@ -1815,7 +1815,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions: "The local shell environment is macOS.",
   input: "Find the largest PDF in ~/Documents.",
   tools: [
@@ -2113,6 +2113,164 @@ static String readOutput(Path path) throws Exception {
 }
 ```
 
+```csharp
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+
+namespace OpenAI.Docs.Examples.Tools.ShellExecutor;
+
+internal static class ShellExecutor
+{
+    internal static async Task RunAsync()
+    {
+        // Linux host with util-linux setsid and /bin/sh installed. Only run commands
+        // approved by the application. Process groups are not a security sandbox.
+        string[] arguments = Environment.GetCommandLineArgs().Skip(1).ToArray();
+        // The project runner adds its selector before this sample's arguments.
+        if (arguments is ["tools-shell-executor", ..])
+        {
+            arguments = arguments[1..];
+        }
+        if (arguments.Length > 2)
+        {
+            throw new ArgumentException("Expected [command] [timeoutSeconds].");
+        }
+        string command = arguments.Length > 0 ? arguments[0] : "printf shell-executor-ready";
+        double timeoutSeconds = arguments.Length > 1
+            ? double.Parse(arguments[1], CultureInfo.InvariantCulture) : 1.0;
+        Console.WriteLine(JsonSerializer.Serialize(await ExecuteAsync(command, timeoutSeconds)));
+    }
+    internal static async Task<ShellResult> ExecuteAsync(string command, double timeoutSeconds = 1.0)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            throw new PlatformNotSupportedException("This executor requires Linux process groups.");
+        }
+        ArgumentNullException.ThrowIfNull(command);
+        if (!double.IsFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 86400)
+        {
+            throw new ArgumentOutOfRangeException(nameof(timeoutSeconds), "Use 0 < timeout <= 86400 seconds.");
+        }
+
+        ProcessStartInfo start = new("setsid")
+        {
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        // ArgumentList preserves the whole command, including shell quotes, as one argument.
+        start.ArgumentList.Add("/bin/sh");
+        start.ArgumentList.Add("-c");
+        start.ArgumentList.Add(command);
+        using Process process = Process.Start(start)
+            ?? throw new InvalidOperationException("Unable to start setsid.");
+        process.StandardInput.Close();
+
+        TaskCompletionSource<bool> outputLimit = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Drain both pipes concurrently so a full stderr pipe cannot deadlock stdout.
+        Task<string> stdout = DrainAsync(process.StandardOutput, outputLimit);
+        Task<string> stderr = DrainAsync(process.StandardError, outputLimit);
+        Task exited = process.WaitForExitAsync();
+        Task finished = Task.WhenAll(exited, stdout, stderr);
+        using CancellationTokenSource deadlineCancellation = new();
+        Task deadline = Task.Delay(TimeSpan.FromSeconds(timeoutSeconds), deadlineCancellation.Token);
+        bool timedOut;
+        bool exceededOutput;
+        try
+        {
+            Task winner = await Task.WhenAny(finished, deadline, outputLimit.Task);
+            timedOut = winner == deadline;
+            exceededOutput = outputLimit.Task.IsCompleted;
+        }
+        finally
+        {
+            await deadlineCancellation.CancelAsync();
+            // Clean up even when the shell exits first: descendants can retain its
+            // pipes, or can close them and continue running in the background.
+            // The process tree handles startup before setsid has created the group.
+            try
+            {
+                if (!process.HasExited)
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+            }
+            catch (InvalidOperationException) when (process.HasExited)
+            {
+                // The process exited between the check and Kill.
+            }
+            finally
+            {
+                KillGroup(process.Id);
+            }
+            await exited;
+        }
+
+        // A child deliberately creating another session escapes the owned group.
+        // Bound pipe cleanup as well; use an OS sandbox for adversarial commands.
+        try
+        {
+            await finished.WaitAsync(TimeSpan.FromSeconds(2));
+        }
+        catch (TimeoutException)
+        {
+            throw new IOException("A process outside the owned group retained an output pipe.");
+        }
+        return new ShellResult(await stdout, await stderr,
+            timedOut ? -1 : exceededOutput ? 1 : process.ExitCode, timedOut);
+    }
+
+    private static async Task<string> DrainAsync(StreamReader reader, TaskCompletionSource<bool> limit)
+    {
+        const int maximumCharacters = 1024 * 1024;
+        StringBuilder captured = new();
+        char[] buffer = new char[4096];
+        int count;
+        while ((count = await reader.ReadAsync(buffer.AsMemory())) != 0)
+        {
+            int retained = Math.Min(count, maximumCharacters - captured.Length);
+            captured.Append(buffer, 0, retained);
+            if (retained != count)
+            {
+                limit.TrySetResult(true);
+            }
+        }
+        return captured.ToString();
+    }
+
+    private static void KillGroup(int processId)
+    {
+        const int noSuchProcess = 3;
+        if (Kill(-processId, 9) != 0)
+        {
+            int error = Marshal.GetLastPInvokeError();
+            if (error != noSuchProcess)
+            {
+                throw new System.ComponentModel.Win32Exception(error, "Unable to terminate the owned process group.");
+            }
+        }
+    }
+
+    // DllImport keeps this standalone example usable without enabling unsafe compilation.
+#pragma warning disable SYSLIB1054
+    [DllImport("libc", EntryPoint = "kill", SetLastError = true)]
+    private static extern int Kill(int processId, int signal);
+#pragma warning restore SYSLIB1054
+
+    internal sealed record ShellResult(
+        [property: System.Text.Json.Serialization.JsonPropertyName("stdout")] string Stdout,
+        [property: System.Text.Json.Serialization.JsonPropertyName("stderr")] string Stderr,
+        [property: System.Text.Json.Serialization.JsonPropertyName("exit_code")] int ExitCode,
+        [property: System.Text.Json.Serialization.JsonPropertyName("timed_out")] bool TimedOut);
+}
+```
+
 ```ruby
 require "open3"
 
@@ -2189,11 +2347,11 @@ Example shell_call_output payload
 ```
 
 
-If a command fails or times out, return its outcome so the model can decide whether to retry. See the [legacy tool shutdown notice](https://developers.openai.com/api/docs/deprecations#2025-11-17-codex-mini-latest-model-snapshot).
+If a command fails or times out, return its outcome so the model can decide whether to retry. See the [legacy tool shutdown notice](https://developers.openai.com/api/docs/deprecations.md#2025-11-17-codex-mini-latest-model-snapshot).
 
 ## Use local shell with Agents SDK
 
-If you are using the [Agents SDK](https://developers.openai.com/api/docs/guides/tools#usage-in-the-agents-sdk), you can pass your own shell executor implementation to the shell tool helper.
+If you are using the [Agents SDK](https://developers.openai.com/api/docs/guides/tools.md#usage-in-the-agents-sdk), you can pass your own shell executor implementation to the shell tool helper.
 
 Use local shell with Agents SDK
 
@@ -2229,7 +2387,7 @@ const shell = new LocalShell();
 
 const agent = new Agent({
   name: "Shell Assistant",
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions:
     "You can execute shell commands to inspect the repository. Keep responses concise and include command output when helpful.",
   tools: [
@@ -2285,7 +2443,7 @@ shell_tool = ShellTool(
 
 agent = Agent(
     name="Shell Assistant",
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     instructions="You can execute shell commands to inspect the repository. Keep responses concise and include command output when helpful.",
     tools=[shell_tool],
 )
@@ -2303,9 +2461,11 @@ if __name__ == "__main__":
 ```
 
 
-You can find working examples in the SDK repositories.
+The snippets above use placeholder executors that do not run commands. Their approval callbacks automatically approve every call for demonstration purposes. Before connecting a real executor, replace the callback with an explicit operator decision for each call and reject calls without approval. Follow the [local shell sandbox requirements](#local-shell-mode).
 
-[Shell tool example - TypeScript](https://github.com/openai/openai-agents-js/blob/main/examples/tools/shell.ts)
+The SDK repository examples below show operator approval prompts. Approved commands run on the host with access to its files and network; these examples do not provide sandbox isolation.
+
+[Shell tool example - TypeScript](https://github.com/openai/openai-agents-js/blob/main/examples/tools/local-shell.ts)
 
 TypeScript example for the shell tool in the Agents SDK.
 
@@ -2344,4 +2504,4 @@ Review the shell tool command and execution output, which are provided in the Re
 
 #### Validate data residency and retention requirements
 
-[OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data) apply within OpenAI boundaries. However, data transmitted to third-party services over network connections is subject to their data retention policies. Ensure external endpoints meet your residency, retention, and compliance requirements.
+[OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data.md) apply within OpenAI boundaries. However, data transmitted to third-party services over network connections is subject to their data retention policies. Ensure external endpoints meet your residency, retention, and compliance requirements.

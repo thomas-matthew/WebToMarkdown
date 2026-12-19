@@ -30,7 +30,8 @@ The table below shows the available permissions, which preset roles include them
 | Groups                 | View and manage groups                                                               | `Read`, `Write`         | `Read`                 | `Read`, `Write`           | `Read`, `Write`            | `Read`                     |                      |
 | Roles                  | View and manage roles                                                                | `Read`, `Write`         | `Read`                 | `Read`, `Write`           | `Read`, `Write`            | `Read`                     |                      |
 | Organization Admin     | Manage organization users, projects, invites, admin API keys, and rate limits        | `Read`, `Write`         |                        |                           |                            |                            |                      |
-| Usage                  | View usage dashboard and export                                                      | `Read`                  |                        |                           |                            |                            | ✓                    |
+| Usage (organization)   | View and export data from the Usage Dashboard                                        | `Read`                  |                        |                           |                            |                            | ✓                    |
+| Usage (project)        | View spend for this project                                                          |                         |                        | `Read`                    |                            |                            | ✓                    |
 | External Keys          | View and manage keys for Enterprise Key Management                                   | `Read`, `Write`         |                        |                           |                            |                            |                      |
 | IP allowlist           | View and manage IP allowlist                                                         | `Read`, `Write`         |                        |                           |                            |                            |                      |
 | mTLS                   | View and manage mutual TLS settings                                                  | `Read`, `Write`         |                        |                           |                            |                            |                      |
@@ -38,14 +39,11 @@ The table below shows the available permissions, which preset roles include them
 | Model capabilities     | Make requests to chat completions, audio, embeddings, and images                     | `Request`               | `Request`              | `Request`                 | `Request`                  |                            | ✓                    |
 | Assistants             | Create and retrieve Assistants                                                       | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
 | Threads                | Create and retrieve Threads/Messages/Runs                                            | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
-| Evals                  | Create, retrieve, and delete Evals                                                   | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
 | Fine-tuning            | Create and retrieve fine tuning jobs                                                 | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
 | Files                  | Create and retrieve files                                                            | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
 | Vector Stores          | Create and retrieve vector stores                                                    | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            |                            | ✓                    |
 | Responses API          | Create responses                                                                     | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            |                            | ✓                    |
-| Prompts                | Create and retrieve prompts to use as context for Responses API and Realtime API     | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
 | Webhooks               | Create and view webhooks in your project                                             | `Read`, `Write`         | `Read`                 | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
-| Datasets               | Create and retrieve Datasets                                                         | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
 | Apps                   | Create, manage, and submit apps for review in the Dashboard                          | `Read`, `Write`         |                        |                           |                            |                            | ✓                    |
 | Tunnels                | Inspect, use, and manage organization-scoped tunnels                                 | `Read`, `Use`, `Manage` |                        |                           |                            |                            | ✓                    |
 | Project API Keys       | Permission for a user to manage their own API keys                                   | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
@@ -53,14 +51,15 @@ The table below shows the available permissions, which preset roles include them
 | Batch                  | Create and manage batch jobs                                                         | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     |                      |
 | Service Accounts       | View and manage project service accounts                                             | `Read`, `Write`         |                        | `Read`, `Write`           |                            |                            |                      |
 | Voices                 | Create and retrieve voices                                                           | `Read`, `Write`         | `Read`, `Write`        | `Read`, `Write`           | `Read`, `Write`            | `Read`                     |                      |
-| Agent Builder          | Create and manage agents and workflows in Agent Builder                              | `Read`, `Write`         | `Read`                 | `Read`, `Write`           | `Read`, `Write`            | `Read`                     | ✓                    |
 
 
 
+
+The **Usage Dashboard and Export** permission on a project doesn't grant dashboard access on its own. Check your organization role and [Usage Dashboard visibility](https://platform.openai.com/settings/organization/data-controls/visibility) under **Data controls**.
 
 #### Batch permission implications
 
-Batch permissions include access required to prepare batch input files, execute requests, and retrieve results. This effective access is separate from the endpoints that can be submitted inside a batch, which are listed in the [Batch API guide](https://developers.openai.com/api/docs/guides/batch#1-prepare-your-batch-file).
+Batch permissions include access required to prepare batch input files, execute requests, and retrieve results. This effective access is separate from the endpoints that can be submitted inside a batch, which are listed in the [Batch API guide](https://developers.openai.com/api/docs/guides/batch.md#1-prepare-your-batch-file).
 
 | Batch permission          | Additional access granted                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,7 +75,7 @@ Allow up to **30 minutes** for role changes and group sync to propagate.
 
 2. **Create custom roles**
    Start from least privilege. For example:
-   - _Model Tester_: Models Read, Model Capabilities Request, Evals
+   - _Model Tester_: Models Read, Model Capabilities Request
    - _Model Engineer_: Model Capabilities Request, Files Read/Write, Fine-tuning
    - _App Publisher_: Apps Read, Apps Write
 

@@ -3,6 +3,49 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langgraph/releases
 
+## 1.3.5 — 2026-12-18
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.3.5)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.3.4 — 2026-12-16
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.3.4)
+
+- feat(langgraph): deprecate `step_timeout` on `invoke()` and `stream()` (#10205)
+
+## 1.3.3 — 2026-12-12
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.3.3)
+
+- feat(langgraph): deprecate v3 event streaming (#10137)
+
+## 1.3.2 — 2026-12-10
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.3.2)
+
+- feat(langgraph): wire TranscriptChannel into Pregel (#10097)
+- feat(langgraph): add TranscriptChannel (#10089)
+
+## 1.3.1 — 2026-12-10
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.3.1)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.3.0 — 2026-12-08
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.3.0)
+
+- feat(langgraph): derive id-less input message ids from the run id (#9991)
+
+## 1.2.25 — 2026-12-01
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.2.25)
+
+_Maintenance / bug-fix release — no feature changes._
+
 ## 1.2.24 — 2026-11-20
 
 [Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/1.2.24)

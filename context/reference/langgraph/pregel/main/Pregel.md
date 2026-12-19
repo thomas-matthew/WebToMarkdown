@@ -1,4 +1,4 @@
-Classv1.2.24 (latest)●Since v1.2
+Classv1.3.5 (latest)●Since v1.3
 
 # Pregel
 
@@ -329,7 +329,7 @@ __init__
 | step_timeout | [float](https://docs.python.org/3/library/functions.html#float) | None |
 | debug | [bool](https://docs.python.org/3/library/functions.html#bool) | None |
 | checkpointer | [Checkpointer](https://reference.langchain.com/python/langgraph/types/Checkpointer) |
-| store | [BaseStore](https://reference.langchain.com/python/langchain-core/stores/BaseStore) | None |
+| store | [BaseStore](https://reference.langchain.com/python/langgraph.store/base/BaseStore) | None |
 | cache | [BaseCache](https://reference.langchain.com/python/langchain-core/caches/BaseCache) | None |
 | retry_policy | [RetryPolicy](https://reference.langchain.com/python/langgraph/types/RetryPolicy) | [Sequence](https://docs.python.org/3/library/typing.html#typing.Sequence)[[RetryPolicy](https://reference.langchain.com/python/langgraph/types/RetryPolicy)] |
 | cache_policy | [CachePolicy](https://reference.langchain.com/python/langgraph/types/CachePolicy) | None |
@@ -362,7 +362,7 @@ attribute
 stream_eager: bool
 
 Whether to force emitting stream events eagerly, automatically turned on
-for stream_mode "messages" and "custom".
+for stream_mode "messages", "custom" and "tools".
 
 attribute
 
@@ -390,7 +390,15 @@ attribute
 
 step_timeout: float | None
 
-Maximum time to wait for a step to complete, in seconds.
+Maximum time for a step to complete, in seconds.
+
+Enforced by `ainvoke()` and `astream()`, which cancel the step's async nodes
+at the deadline and raise `TimeoutError`. A sync node is not stopped: it keeps
+running in a worker thread until it returns.
+
+`invoke()` and `stream()` can't stop a running node, so they raise
+`TimeoutError` only once the step's nodes return. Using `step_timeout` with
+them is deprecated and will raise an error in LangGraph 1.4.
 
 attribute
 
@@ -440,7 +448,7 @@ config: RunnableConfig | None
 
 attribute
 
-name: str
+name: str | None
 
 attribute
 
@@ -607,9 +615,12 @@ those versions. For `version="v3"`, returns a
 `GraphRunStream` whose typed projections the caller drives by
 iterating — no background thread.
 
-Warning
+Deprecated v3 streaming API
 
-The `version="v3"` API is experimental and may change.
+`version="v3"` is deprecated and will be removed in LangGraph
+1.4.0. Use `stream()` with `stream_mode` and `version="v2"`
+instead. See the
+[migration guide](https://docs.langchain.com/oss/python/migrate/event-streaming).
 
 Builds a `StreamMux` from the built-in transformers, this
 graph's compile-time `stream_transformers`, and any additional
@@ -629,9 +640,12 @@ drives the pump when its buffer is empty. The same nesting
 limitation as the sync path applies — see `stream_events` for
 details.
 
-Warning
+Deprecated v3 streaming API
 
-The `version="v3"` API is experimental and may change.
+`version="v3"` is deprecated and will be removed in LangGraph
+1.4.0. Use `astream()` with `stream_mode` and `version="v2"`
+instead. See the
+[migration guide](https://docs.langchain.com/oss/python/migrate/event-streaming).
 
 See `stream_events` for full argument and return documentation.
 
@@ -677,6 +691,6 @@ get_config_jsonschema
 
 [Mget_name](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_name)[Mget_prompts](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_prompts)[Mpipe](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pipe)[Mpick](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pick)[Massign](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/assign)[Mbatch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch)[Mbatch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch_as_completed)[Mabatch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch)[Mabatch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch_as_completed)[Mastream_log](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_log)[Mtransform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/transform)[Matransform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/atransform)[Mbind](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/bind)[Mwith_listeners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_listeners)[Mwith_alisteners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_alisteners)[Mwith_types](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_types)[Mwith_retry](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_retry)[Mmap](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/map)[Mwith_fallbacks](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_fallbacks)[Mas_tool](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/as_tool)
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/pregel/main.py#L456)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/pregel/main.py#L476)
 
 Version History

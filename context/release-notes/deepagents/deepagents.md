@@ -3,6 +3,78 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/deepagents/releases
 
+## 0.7.53 — 2026-12-14
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.53)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.52 — 2026-12-14
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.52)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.51 — 2026-12-14
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.51)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.50 — 2026-12-14
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.50)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.49 — 2026-12-10
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.49)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.48 — 2026-12-09
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.48)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.47 — 2026-12-09
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.47)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.46 — 2026-12-07
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.46)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.45 — 2026-12-06
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.45)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.44 — 2026-12-01
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.44)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.43 — 2026-11-28
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.43)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 0.7.42 — 2026-11-26
+
+[Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.42)
+
+_Maintenance / bug-fix release — no feature changes._
+
 ## 0.7.41 — 2026-11-20
 
 [Release on GitHub](https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.41)

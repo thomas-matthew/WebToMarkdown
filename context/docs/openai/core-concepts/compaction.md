@@ -9,7 +9,7 @@ size while preserving state needed for subsequent turns.
 
 Compaction helps you balance quality, cost, and latency as conversations grow.
 For guidance on preserving reasoning when changing conversation history, see
-[Keep the prefix unchanged](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged).
+[Keep the prefix unchanged](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged.md).
 
 ## Server-side compaction
 
@@ -49,7 +49,7 @@ necessary context to continue the conversation. If you use
 
 ### Developer-added tools
 
-A developer can [add tools mid-conversation](https://developers.openai.com/api/docs/guides/prompt-caching#manage-tools-with-append-only-updates)
+A developer can [add tools mid-conversation](https://developers.openai.com/api/docs/guides/prompt-caching.md#manage-tools-with-append-only-updates)
 with an `additional_tools` input item. Automatic compaction saves these
 declarations in order inside the encrypted `compaction` item. For example, if
 you added a function named `lookup_ticket`, the model can call it as soon as
@@ -108,7 +108,7 @@ const turns = lines[Symbol.asyncIterator]();
 
 async function respond() {
   const response = await client.responses.create({
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     input: conversation,
     store: false,
     context_management: [{ type: "compaction", compact_threshold: 200_000 }],
@@ -141,7 +141,7 @@ conversation = [
 
 while keep_going:
     response = client.responses.create(
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         input=conversation,
         store=False,
         context_management=[{"type": "compaction", "compact_threshold": 200000}],
@@ -184,7 +184,7 @@ func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-			Model: "gpt-6.2-astra",
+			Model: "gpt-6.3-astra",
 			Store: openai.Bool(false),
 			Input: responses.ResponseNewParamsInputUnion{OfInputItemList: conversation},
 			ContextManagement: []responses.ResponseNewParamsContextManagement{{
@@ -242,7 +242,7 @@ conversation.add(
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(conversation)
         .store(false)
         .putAdditionalBodyProperty(
@@ -286,7 +286,7 @@ conversation = [
 
 loop do
   response = client.responses.create(
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     input: conversation,
     store: false,
     context_management: [
@@ -334,7 +334,7 @@ import OpenAI from "openai";
 import { toResponseInputItems } from "openai/lib/responses/ResponseInputItems";
 
 const client = new OpenAI();
-const model = "gpt-6.2-astra";
+const model = "gpt-6.3-astra";
 const lookupTicket: OpenAI.Responses.FunctionTool = {
   type: "function",
   name: "lookup_ticket",
@@ -393,7 +393,7 @@ console.log(response.output_text);
 from openai import OpenAI
 
 client = OpenAI()
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 lookup_ticket = {
     "type": "function",
     "name": "lookup_ticket",
@@ -462,7 +462,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	ctx := context.Background()
-	model := shared.ResponsesModel("gpt-6.2-astra")
+	model := shared.ResponsesModel("gpt-6.3-astra")
 	lookupTicket := responses.ToolUnionParam{OfFunction: &responses.FunctionToolParam{
 		Name: "lookup_ticket", Description: openai.String("Look up a ticket by ID."),
 		Parameters: map[string]any{
@@ -539,7 +539,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-String model = "gpt-6.2-astra";
+String model = "gpt-6.3-astra";
 var tool =
     FunctionTool.builder()
         .name("lookup_ticket")
@@ -642,7 +642,7 @@ response.output().stream()
 require "openai"
 
 client = OpenAI::Client.new
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 lookup_ticket = {
   type: :function,
 
@@ -731,6 +731,14 @@ You send a full context window (messages, tools, and other items), and the
 endpoint returns a new compacted context window you can pass to your next
 `/responses` call.
 
+If the window contains tool images, the default
+[`image.context_compression`](https://developers.openai.com/api/docs/guides/prompt-caching.md#switching-between-websocket-and-http-with-tool-images)
+setting (`auto`) can resolve differently over WebSocket and HTTP. If the earlier
+response reports `enabled` or `disabled`, pass that value on the compact request
+when using the same model. This helps the compact request reuse the cached
+prefix of the original history. The compacted window can change the prefix for
+later requests.
+
 The returned compacted window includes an encrypted compaction item that carries
 forward key prior state and reasoning using fewer tokens. It is opaque and not
 intended to be human-interpretable.
@@ -748,7 +756,7 @@ These unions include retained input messages, output items, and compaction
 records. Update typed collections to use the broader union. To preserve raw
 fields on unrecognized items, pass `compacted.deep_to_h.fetch(:output)` as
 `input` on the next request. See the [Ruby SDK migration
-guide](https://developers.openai.com/api/docs/guides/ruby-sdk-migration).
+guide](https://developers.openai.com/api/docs/guides/ruby-sdk-migration.md).
 
 ### User journey for standalone compaction
 
@@ -775,7 +783,7 @@ const conversation: OpenAI.Responses.ResponseInput = [
 ];
 
 const compacted = await client.responses.compact({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: conversation,
 });
 
@@ -785,7 +793,7 @@ const nextInput: OpenAI.Responses.ResponseInput = [
 ];
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: nextInput,
   store: false,
 });
@@ -799,7 +807,7 @@ long_input_items_array = [{"role": "user", "content": "Plan a trip to Kyoto."}]
 
 # 1) Compact the current window
 compacted = client.responses.compact(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=long_input_items_array,
 )
 
@@ -814,7 +822,7 @@ next_input = [
 ]
 
 next_response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=next_input,
     store=False,  # Keep the flow ZDR-friendly
 )
@@ -840,7 +848,7 @@ func main() {
 		responses.ResponseInputItemParamOfMessage("Plan a trip to Kyoto.", responses.EasyInputMessageRoleUser),
 	}
 	compacted, err := client.Responses.Compact(context.Background(), responses.ResponseCompactParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseCompactParamsInputUnion{OfResponseInputItemArray: longInputItems},
 	})
 	if err != nil {
@@ -854,7 +862,7 @@ func main() {
 		responses.ResponseInputItemParamOfMessage(scanner.Text(), responses.EasyInputMessageRoleUser),
 	)
 	nextResponse, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Store: openai.Bool(false),
 		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: nextInput},
 	})
@@ -880,9 +888,9 @@ func outputAsInput(output []responses.ResponseOutputItemUnion) []responses.Respo
 ```java
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.core.JsonValue;
 import com.openai.models.responses.EasyInputMessage;
 import com.openai.models.responses.ResponseCompactParams;
-import com.openai.models.responses.ResponseCompactionItemParam;
 import com.openai.models.responses.ResponseCreateParams;
 import com.openai.models.responses.ResponseInputItem;
 import java.util.ArrayList;
@@ -892,22 +900,12 @@ var compacted =
         .responses()
         .compact(
             ResponseCompactParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .input("Plan a trip to Kyoto.")
                 .build());
 var input = new ArrayList<ResponseInputItem>();
 for (var item : compacted.output()) {
-  item.message().map(ResponseInputItem::ofResponseOutputMessage).ifPresent(input::add);
-  item.reasoning().map(ResponseInputItem::ofReasoning).ifPresent(input::add);
-  item.compaction()
-      .map(
-          value ->
-              ResponseInputItem.ofCompaction(
-                  ResponseCompactionItemParam.builder()
-                      .id(value.id())
-                      .encryptedContent(value.encryptedContent())
-                      .build()))
-      .ifPresent(input::add);
+  input.add(JsonValue.from(item).convert(ResponseInputItem.class));
 }
 input.add(
     ResponseInputItem.ofEasyInputMessage(
@@ -920,7 +918,7 @@ client
     .responses()
     .create(
         ResponseCreateParams.builder()
-            .model("gpt-6.2-astra")
+            .model("gpt-6.3-astra")
             .inputOfResponse(input)
             .store(false)
             .build())
@@ -943,7 +941,7 @@ long_input = [
   }
 ]
 compaction = client.responses.compact(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: long_input
 )
 next_input = [
@@ -955,7 +953,7 @@ next_input = [
   }
 ]
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: next_input,
   store: false
 )

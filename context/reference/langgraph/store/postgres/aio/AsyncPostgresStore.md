@@ -1,4 +1,4 @@
-Classv3.2.1 (latest)●Since v3.2
+Classv3.3.0 (latest)●Since v3.3
 
 # AsyncPostgresStore
 
@@ -94,7 +94,6 @@ Make sure to:
 
 1. Call `setup()` before first use to create necessary tables and indexes
 2. Have the pgvector extension available to use vector search
-3. Use Python 3.10+ for async functionality
 
 **Note:**
 
@@ -206,6 +205,6 @@ Stop the TTL sweeper task if it's running.
 
 [AMIGRATIONS: MIGRATIONS](https://reference.langchain.com/python/langgraph.store.postgres/base/BasePostgresStore/MIGRATIONS)[AVECTOR_MIGRATIONS: VECTOR_MIGRATIONS](https://reference.langchain.com/python/langgraph.store.postgres/base/BasePostgresStore/VECTOR_MIGRATIONS)
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/08a2016953789a4f579b4d36bd1967941ec62012/libs/checkpoint-postgres/langgraph/store/postgres/aio.py#L42)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/ccf8409396af28493c2bfb15a79406dabb408c31/libs/checkpoint-postgres/langgraph/store/postgres/aio.py#L42)
 
 Version History

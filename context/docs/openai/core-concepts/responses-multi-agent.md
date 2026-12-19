@@ -6,7 +6,7 @@
 
 Multi-agent lets a model spin up and coordinate subagents in parallel, synthesizing their work to provide a final response. This is especially effective for applications with complex tasks that benefit from parallel work delegation, such as codebase exploration, documentation, and implementation.
 
-Multi-agent is available in beta with [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra), [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol), and all GPT-5.6 models. Check the model page before enabling Multi-agent in your application.
+Multi-agent is available in beta with [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra), [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol), and all GPT-5.6 models. Check the model page before enabling Multi-agent in your application.
 
 ## When to use Multi-agent
 
@@ -262,7 +262,7 @@ When Multi-agent mode is enabled, the Responses API provides six hosted collabor
 | `interrupt_agent` | Interrupt another agent's active turn without deleting its context.            |
 | `list_agents`     | Return the current agent tree, statuses, and each agent's `last_task_message`. |
 
-Handling developer-defined tool calls works in the same way as without Multi-agent enabled. Any agent in the tree may emit a `function_call`. Your application must execute the call and submit a matching `function_call_output`.
+Handling developer-defined tool calls works in the same way as without Multi-agent enabled. Any agent in the tree may emit a `function_call`. Before executing a call, check the remaining [task budget](https://developers.openai.com/api/docs/guides/function-calling.md#the-tool-calling-flow) shared across all agents. For calls within that budget, execute the call and submit a matching `function_call_output`.
 
 Note that all agents in the tree have access to the tools configured in the API request’s model call.
 
@@ -272,7 +272,7 @@ Note that all agents in the tree have access to the tools configured in the API 
 
 HTTP and WebSocket support the same Multi-agent capabilities, but WebSocket is recommended for tool-heavy or long-running workflows. Its persistent connection lets your application return function outputs as they become available, reducing continuation overhead and allowing agents to spend less time waiting.
 
-With HTTP, the response completes once every active agent has either finished or paused to wait for a client-executed function call. Your application then executes all outstanding function calls and submits their outputs in a new Responses API request, allowing the paused agents to resume.
+With HTTP, the response completes once every active agent has either finished or paused to wait for a client-executed function call. If the outstanding function calls fit within the remaining task budget, your application executes them and submits their outputs in a new Responses API request, allowing the paused agents to resume.
 
 With WebSocket, your application can inject each function output into the response as soon as it becomes available, without waiting for the active response to complete. The waiting agent can resume immediately while other agents continue working. This reduces coordination delays and avoids extra request round trips when agents finish or request tools at different times.
 
@@ -484,7 +484,6 @@ def process_tool_call(name: str, arguments: str) -> str:
 
 while True:
     output_items = []
-    pending_calls = []
     item_agents: dict[int, str] = {}
 
     completed = False
@@ -513,12 +512,9 @@ while True:
                     render_to_user(event.delta)
                 else:
                     log_subagent_text(agent, event.delta)
-            elif event.type == "response.output_item.done":
-                output_items.append(event.item)
-                if event.item.type == "function_call":
-                    # Handle function calls from both the root agent and subagents.
-                    pending_calls.append(event.item)
             elif event.type == "response.completed":
+                # Replay finalized reasoning and hosted items from the complete output.
+                output_items = event.response.output
                 print(f"\nUsage: {event.response.usage}", file=sys.stderr)
                 completed = True
             elif event.type in {
@@ -532,6 +528,7 @@ while True:
         raise RuntimeError("Stream ended without a completed response")
 
     history.extend(output_items)
+    pending_calls = [item for item in output_items if item.type == "function_call"]
 
     for call in pending_calls:
         history.append(
@@ -597,13 +594,10 @@ func run(ctx context.Context) error {
 				} else {
 					fmt.Fprintf(os.Stderr, "[%s] %s", agent, event.Delta)
 				}
-			case "response.output_item.done":
-				outputs = append(outputs, event.Item)
-				if event.Item.Type == "function_call" {
-					calls = append(calls, event.Item.AsFunctionCall())
-				}
 			case "response.completed":
 				completed = true
+				// Replay the complete output, including finalized reasoning and hosted items.
+				outputs = event.Response.Output
 				usage, err := json.Marshal(event.Response.Usage)
 				if err != nil {
 					stream.Close()
@@ -625,6 +619,9 @@ func run(ctx context.Context) error {
 		}
 		// Keep every agent's output, including attribution and encrypted reasoning.
 		for _, item := range outputs {
+			if item.Type == "function_call" {
+				calls = append(calls, item.AsFunctionCall())
+			}
 			var input openai.BetaResponseInputItemUnionParam
 			if item.Type == "message" {
 				// Select the output-message variant to retain agent attribution.
@@ -666,6 +663,178 @@ func main() {
 	if err := run(ctx); err != nil {
 		log.Fatal(err)
 	}
+}
+```
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+import com.openai.client.OpenAIClient;
+import com.openai.core.JsonValue;
+import com.openai.core.ObjectMappers;
+import com.openai.models.beta.responses.BetaEasyInputMessage;
+import com.openai.models.beta.responses.BetaFunctionTool;
+import com.openai.models.beta.responses.BetaResponseInputItem;
+import com.openai.models.beta.responses.BetaResponseOutputItem;
+import com.openai.models.beta.responses.BetaResponseStreamEvent;
+import com.openai.models.beta.responses.ResponseCreateParams;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+public final class ResponsesMultiAgentHttpStreamingExample {
+  static final String ROOT = "/root";
+  static final String COMPARISON = "Compare proposal alpha and proposal beta.";
+  static final String INSTRUCTIONS =
+      "Use separate subagents to look up each proposal. After spawning them, "
+          + "finish your own turn without calling wait_agent so the HTTP caller can "
+          + "supply their get_proposal results. When those results are present in "
+          + "the conversation, compare the subagents' findings and give the final answer.";
+
+  static List<BetaResponseInputItem> initialHistory() {
+    List<BetaResponseInputItem> history = new ArrayList<>();
+    history.add(
+        BetaResponseInputItem.ofBetaEasyInputMessage(
+            BetaEasyInputMessage.builder()
+                .role(BetaEasyInputMessage.Role.USER)
+                .content(COMPARISON)
+                .build()));
+    return history;
+  }
+
+  static ResponseCreateParams request(List<BetaResponseInputItem> history) {
+    var parameters =
+        BetaFunctionTool.Parameters.builder()
+            .putAdditionalProperty("type", JsonValue.from("object"))
+            .putAdditionalProperty(
+                "properties",
+                JsonValue.from(
+                    Map.of("proposal", Map.of("type", "string", "enum", List.of("alpha", "beta")))))
+            .putAdditionalProperty("required", JsonValue.from(List.of("proposal")))
+            .putAdditionalProperty("additionalProperties", JsonValue.from(false))
+            .build();
+    return ResponseCreateParams.builder()
+        .model("gpt-6.2-sol")
+        .instructions(INSTRUCTIONS)
+        .inputOfBetaResponse(history)
+        .addTool(
+            BetaFunctionTool.builder()
+                .name("get_proposal")
+                .description("Return details for a proposal that the agents should compare.")
+                .parameters(parameters)
+                .strict(true)
+                .build())
+        .store(false)
+        .multiAgent(
+            ResponseCreateParams.MultiAgent.builder()
+                .enabled(true)
+                .maxConcurrentSubagents(3L)
+                .build())
+        .addBeta(ResponseCreateParams.Beta.RESPONSES_MULTI_AGENT_V1)
+        .build();
+  }
+
+  static String processToolCall(String name, String arguments) throws Exception {
+    if (!name.equals("get_proposal")) {
+      throw new IllegalArgumentException("Unknown tool " + name);
+    }
+    JsonNode proposal = ObjectMappers.jsonMapper().readTree(arguments).path("proposal");
+    if (!proposal.isTextual()) {
+      throw new IllegalArgumentException("Expected an alpha or beta proposal");
+    }
+    Map<String, Object> result =
+        switch (proposal.textValue()) {
+          case "alpha" -> Map.of("estimated_weeks", 6, "risk", "medium");
+          case "beta" -> Map.of("estimated_weeks", 8, "risk", "low");
+          default -> throw new IllegalArgumentException("Unknown proposal " + proposal.textValue());
+        };
+    return ObjectMappers.jsonMapper().writeValueAsString(result);
+  }
+
+  static List<BetaResponseOutputItem> consume(
+      Iterator<BetaResponseStreamEvent> events, PrintStream output, PrintStream diagnostics) {
+    List<BetaResponseOutputItem> completedOutput = null;
+    Map<String, String> itemAgents = new HashMap<>();
+    while (events.hasNext()) {
+      var event = events.next();
+      if (event.isResponseOutputItemAdded()) {
+        var added = event.asResponseOutputItemAdded();
+        JsonNode item = ObjectMappers.jsonMapper().valueToTree(added.item());
+        itemAgents.put(
+            item.path("id").asText(),
+            added
+                .agent()
+                .map(agent -> agent.agentName())
+                .orElseGet(() -> item.path("agent").path("agent_name").asText(ROOT)));
+      } else if (event.isResponseOutputTextDelta()) {
+        var delta = event.asResponseOutputTextDelta();
+        String agent =
+            delta
+                .agent()
+                .map(owner -> owner.agentName())
+                .orElseGet(() -> itemAgents.getOrDefault(delta.itemId(), ROOT));
+        if (agent.equals(ROOT)) {
+          output.print(delta.delta());
+          output.flush();
+        } else {
+          diagnostics.print("[" + agent + "] " + delta.delta());
+          diagnostics.flush();
+        }
+      } else if (event.isResponseCompleted()) {
+        if (completedOutput != null) {
+          throw new IllegalStateException("Stream completed more than once");
+        }
+        var response = event.asResponseCompleted().response();
+        completedOutput = response.output();
+        diagnostics.println("\nUsage " + response.usage());
+      } else if (event.isError() || event.isResponseFailed() || event.isResponseIncomplete()) {
+        throw new IllegalStateException("Response stream failed or did not complete");
+      }
+    }
+    if (completedOutput == null) {
+      throw new IllegalStateException("Stream ended before the response completed");
+    }
+    return completedOutput;
+  }
+
+  static boolean appendCompletedOutput(
+      List<BetaResponseInputItem> history, List<BetaResponseOutputItem> output) throws Exception {
+    // Convert through the SDK mapper to retain every hosted item and its agent metadata.
+    // The pinned Beta input model supports encrypted agent-message content.
+    for (var item : output) {
+      history.add(ObjectMappers.jsonMapper().convertValue(item, BetaResponseInputItem.class));
+    }
+    boolean pending = false;
+    for (var item : output) {
+      if (item.isFunctionCall()) {
+        var call = item.asFunctionCall();
+        history.add(
+            BetaResponseInputItem.ofFunctionCallOutput(
+                BetaResponseInputItem.FunctionCallOutput.builder()
+                    .callId(call.callId())
+                    .output(processToolCall(call.name(), call.arguments()))
+                    .build()));
+        pending = true;
+      }
+    }
+    return pending;
+  }
+
+  public static void run(OpenAIClient client) throws Exception {
+    List<BetaResponseInputItem> history = initialHistory();
+    while (true) {
+      List<BetaResponseOutputItem> output;
+      try (var stream = client.beta().responses().createStreaming(request(history))) {
+        output = consume(stream.stream().iterator(), System.out, System.err);
+      }
+      // Replay the authoritative completed output before any application tool results.
+      if (!appendCompletedOutput(history, output)) {
+        break;
+      }
+    }
+  }
 }
 ```
 
@@ -717,7 +886,6 @@ history = [
 
 loop do
   output_items = []
-  pending_calls = []
   item_agents = {}
   state = { completed: false }
   stream = client.beta.responses.stream_raw(
@@ -744,10 +912,9 @@ loop do
           $stderr.print("[#{agent}] #{event.delta}")
           $stderr.flush
         end
-      when OpenAI::Models::Beta::BetaResponseOutputItemDoneEvent
-        output_items << event.item
-        pending_calls << event.item if event.item.is_a?(OpenAI::Models::Beta::BetaResponseFunctionToolCall)
       when OpenAI::Models::Beta::BetaResponseCompletedEvent
+        # Replay finalized reasoning and hosted items from the complete output.
+        output_items.replace(event.response.output)
         state[:completed] = true
         warn("\nUsage: #{event.response.usage.to_json}")
       when OpenAI::Models::Beta::BetaResponseErrorEvent,
@@ -763,6 +930,7 @@ loop do
 
   # Preserve every output item, including subagent calls, for the next turn.
   history.concat(output_items)
+  pending_calls = output_items.grep(OpenAI::Models::Beta::BetaResponseFunctionToolCall)
   pending_calls.each do |call|
     raise "Unknown tool: #{call.name}" unless call.name == "get_proposal"
 
@@ -779,7 +947,7 @@ end
 ```
 
 
-If one or more agents call developer-defined functions, execute every pending call and create a continuation request containing their outputs.
+Before executing pending function calls, check whether the whole batch fits within the remaining task budget across all agents. If it exceeds the budget, stop and tell the caller why. Otherwise, execute every pending call and create a continuation request containing their outputs.
 
 ### WebSocket
 
@@ -1746,6 +1914,6 @@ There are {max_concurrent_subagents + 1} available concurrency slots, meaning th
 
 ## Related guides
 
-- [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
-- [WebSocket mode](https://developers.openai.com/api/docs/guides/websocket-mode)
-- [Compaction](https://developers.openai.com/api/docs/guides/compaction)
+- [Function calling](https://developers.openai.com/api/docs/guides/function-calling.md)
+- [WebSocket mode](https://developers.openai.com/api/docs/guides/websocket-mode.md)
+- [Compaction](https://developers.openai.com/api/docs/guides/compaction.md)

@@ -1,4 +1,4 @@
-Classv1.8.4 (latest)●Since v0.1
+Classv1.9.5 (latest)●Since v0.1
 
 # ChatPromptTemplate
 
@@ -153,7 +153,7 @@ __init__
 
 | Name | Type |
 | --- | --- |
-| messages | [Sequence](https://docs.python.org/3/library/typing.html#typing.Sequence)[[MessageLikeRepresentation](https://reference.langchain.com/python/langchain-core/prompts/chat/MessageLikeRepresentation)] |
+| messages | [Sequence](https://docs.python.org/3/library/typing.html#typing.Sequence)[[MessageLikeRepresentation](https://reference.langchain.com/python/langchain-core/messages/utils/MessageLikeRepresentation)] |
 | template_format | [PromptTemplateFormat](https://reference.langchain.com/python/langchain-core/prompts/string/PromptTemplateFormat) |
 | kwargs | [Any](https://docs.python.org/3/library/typing.html#typing.Any) |
 
@@ -727,6 +727,6 @@ Mas_tool
 
 Create a `BaseTool` from a `Runnable`.
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/d4dafe5839c4a6b07d71cc78697df0de9e627e21/libs/core/langchain_core/prompts/chat.py#L795)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/7f785342578c8a3b0353fdf2fa25438c57c8f84c/libs/core/langchain_core/prompts/chat.py#L795)
 
 Version History

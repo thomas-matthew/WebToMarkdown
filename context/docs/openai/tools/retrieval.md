@@ -213,7 +213,7 @@ To learn how to use the results with our models, check out the [synthesizing
 
 ## Semantic search
 
-**Semantic search** is a technique that leverages [vector embeddings](https://developers.openai.com/api/docs/guides/embeddings) to surface semantically relevant results. Importantly, this includes results with few or no shared keywords, which classical search techniques might miss.
+**Semantic search** is a technique that leverages [vector embeddings](https://developers.openai.com/api/docs/guides/embeddings.md) to surface semantically relevant results. Importantly, this includes results with few or no shared keywords, which classical search techniques might miss.
 
 For example, let's look at potential results for `"When did we go to the moon?"`:
 
@@ -306,7 +306,7 @@ Results
 ```json
 {
   "object": "vector_store.search_results.page",
-  "search_query": "How many woodchucks are allowed per passenger?",
+  "search_query": ["How many woodchucks are allowed per passenger?"],
   "data": [
     {
       "file_id": "file-12345",
@@ -520,17 +520,19 @@ Complex
 
 ### Ranking
 
-If you find that your file search results are not sufficiently relevant, you can adjust the `ranking_options` to improve the quality of responses. This includes specifying a `ranker`, such as `auto` or `default-2024-08-21`, and setting a `score_threshold` between 0.0 and 1.0. A higher `score_threshold` will limit the results to more relevant chunks, though it may exclude some potentially useful ones. When `ranking_options.hybrid_search` is provided you can also tune `hybrid_search.embedding_weight` (`rrf_embedding_weight`) and `hybrid_search.text_weight` (`rrf_text_weight`) to control how reciprocal rank fusion balances semantic embedding matches vs. sparse keyword matches. Increase the former to emphasize semantic similarity, increase the latter to emphasize textual overlap, and ensure at least one of the weights is greater than zero.
+When you [search a vector store directly](https://developers.openai.com/api/reference/resources/vector_stores/methods/search), use `ranking_options` to control which results you get. Set `score_threshold` between 0 and 1 to exclude results below that score. A higher threshold can exclude useful matches. The `ranker` field defaults to `auto`. Set it to `none` to skip the ranking step.
+
+Direct search doesn't accept `hybrid_search`. To [balance semantic and keyword matches](https://developers.openai.com/api/docs/guides/tools-file-search.md#balancing-semantic-and-keyword-matches), set the weights on the `file_search` tool.
 
 ## Vector stores
 
-Vector stores are the containers that power semantic search for the Retrieval API and the [file search](https://developers.openai.com/api/docs/guides/tools-file-search) tool. When you add a file to a vector store it will be automatically chunked, embedded, and indexed.
+Vector stores are the containers that power semantic search for the Retrieval API and the [file search](https://developers.openai.com/api/docs/guides/tools-file-search.md) tool. When you add a file to a vector store it will be automatically chunked, embedded, and indexed.
 
 Vector stores contain `vector_store_file` objects, which are backed by a `file` object.
 
 | Object type | Description                                                                                                                                                                           |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `file`                                                                     | Represents content uploaded through the [Files API](https://developers.openai.com/api/reference/resources/files). Often used with vector stores, but also for fine-tuning and other use cases.                      |
+| `file`                                                                     | Represents content uploaded through the [Files API](https://developers.openai.com/api/reference/resources/files/methods/create). Often used with vector stores, but also for fine-tuning and other use cases.      |
 | `vector_store`                                                             | Container for searchable files.                                                                                                                                                       |
 | `vector_store.file`                                                        | Wrapper type specifically representing a `file` that has been chunked and embedded, and has been associated with a `vector_store`. <br />Contains `attributes` map used for filtering. |
 
@@ -2067,7 +2069,7 @@ The maximum file size is 512 MB. Each file should contain no more than 5,000,000
 
 By default, `max_chunk_size_tokens` is set to `800` and `chunk_overlap_tokens` is set to `400`, meaning every file is indexed by being split up into 800-token chunks, with 400-token overlap between consecutive chunks.
 
-You can adjust this by setting [`chunking_strategy`](https://developers.openai.com/api/reference/resources/vector_stores/subresources/files/methods/create#vector-stores-files-createfile-chunking_strategy) when adding files to the vector store. The strategy has certain limitations:
+You can adjust this by setting [`chunking_strategy`](https://developers.openai.com/api/reference/resources/vector_stores/subresources/files/methods/create#%28resource%29%20vector_stores.files%20%3E%20%28method%29%20create%20%3E%20%28params%29%200%20%3E%20%28param%29%20chunking_strategy%20%3E%20%28schema%29) when adding files to the vector store. The strategy has certain limitations:
 
 - `max_chunk_size_tokens` must be between 100 and 4096 inclusive.
 - `chunk_overlap_tokens` must be non-negative and should not exceed `max_chunk_size_tokens / 2`.
@@ -2201,7 +2203,7 @@ const textSources = results.data
   .join("\n");
 
 const completion = await client.chat.completions.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   messages: [
     {
       role: "developer",
@@ -2225,7 +2227,7 @@ formatted_results = format_results(results.data)
 "\n".join("\n".join(c.text for c in result.content) for result in results.data)
 
 completion = client.chat.completions.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     messages=[
         {
             "role": "developer",
@@ -2263,7 +2265,7 @@ func main() {
 	}
 
 	completion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Messages: []openai.ChatCompletionMessageParamUnion{
 			openai.DeveloperMessage("Produce a concise answer to the query based on the provided sources."),
 			openai.UserMessage(fmt.Sprintf("Sources: %s\n\nQuery: %q", formatResults(results.Data), userQuery)),
@@ -2325,7 +2327,7 @@ var completion =
         .completions()
         .create(
             ChatCompletionCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .addDeveloperMessage(
                     "Answer the query concisely using only the provided sources.")
                 .addUserMessage(
@@ -2349,7 +2351,7 @@ sources = (results.data || []).map do |result|
 end.join
 
 completion = client.chat.completions.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   messages: [
     {
       role: :developer,
@@ -2447,6 +2449,65 @@ static String formatResults(List<VectorStoreSearchResponse> results) {
     formatted.append("</result>");
   }
   return formatted.append("</sources>").toString();
+}
+```
+
+```csharp
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace OpenAI.Docs.Examples.RetrievalExamples.ResultFormatting;
+
+internal static class SampleResultFormattingFunction
+{
+    // Application-owned data: formatting does not require a vector-search client.
+    internal sealed record SearchContent(string Text);
+
+    internal sealed record SearchResult(
+        string FileId,
+        string Filename,
+        IReadOnlyList<SearchContent> Content
+    );
+
+    internal static string FormatResults(IEnumerable<SearchResult> results)
+    {
+        XElement sources = new("sources");
+        foreach (SearchResult result in results)
+        {
+            XElement element = new(
+                "result",
+                new XAttribute("file_id", result.FileId),
+                new XAttribute("file_name", result.Filename)
+            );
+            foreach (SearchContent part in result.Content)
+            {
+                element.Add(new XElement("content", part.Text));
+            }
+            sources.Add(element);
+        }
+        StringBuilder output = new();
+        // Entitize whitespace that XML parsers would otherwise normalize.
+        using XmlWriter writer = XmlWriter.Create(
+            output,
+            new XmlWriterSettings
+            {
+                OmitXmlDeclaration = true,
+                Indent = false,
+                NewLineHandling = NewLineHandling.Entitize,
+                CheckCharacters = true,
+            }
+        );
+        writer.WriteStartElement("sources");
+        foreach (XElement result in sources.Elements())
+        {
+            result.WriteTo(writer);
+        }
+        writer.WriteFullEndElement();
+        writer.Flush();
+        return output.ToString();
+    }
+
 }
 ```
 

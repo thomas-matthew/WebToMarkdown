@@ -2,12 +2,12 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-File search is a tool available in the [Responses API](https://developers.openai.com/api/reference/resources/responses).
+File search is a tool available in the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create).
 It enables models to retrieve information in a knowledge base of previously uploaded files through semantic and keyword search.
 By creating vector stores and uploading files to them, you can augment the models' inherent knowledge by giving them access to these knowledge bases or `vector_stores`.
 
 To learn more about how vector stores and semantic search work, refer to our
-  [retrieval guide](https://developers.openai.com/api/docs/guides/retrieval).
+  [retrieval guide](https://developers.openai.com/api/docs/guides/retrieval.md).
 
 This is a hosted tool managed by OpenAI, meaning you don't have to implement code on your end to handle its execution.
 When the model decides to use it, it will automatically call the tool, retrieve information from your files, and return an output.
@@ -21,9 +21,11 @@ Prior to using file search with the Responses API, you need to have set up a kno
 ### Create a vector store and upload a file
 
 
-Follow these steps to create a vector store and upload a file to it. You can use [this example file](https://cdn.openai.com/API/docs/deep_research_blog.pdf) or upload your own.
+Follow these steps to create a vector store and upload a file to it. You can use [this example file](https://cdn.openai.com/API/docs/deep_research_blog.pdf) or upload your own [supported file](#supported-files).
 
 #### Upload the file to the File API
+
+Choose a file no larger than 512 MB. When you attach it to a vector store, OpenAI counts its tokens against the [limit of 5,000,000 tokens per file](https://developers.openai.com/api/docs/guides/retrieval.md#limits).
 
 Upload a file
 
@@ -314,7 +316,7 @@ puts(file.id)
 
 #### Check status
 
-Run this code until the file is ready to be used (i.e., when the status is `completed`).
+Check that the file appears in the vector store with status `completed` before you search it. If the status is `failed` or `cancelled`, stop polling.
 
 Check status
 
@@ -403,7 +405,7 @@ import OpenAI from "openai";
 const openai = new OpenAI();
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -421,7 +423,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="What is deep research by OpenAI?",
     tools=[{"type": "file_search", "vector_store_ids": ["<vector_store_id>"]}],
 )
@@ -442,7 +444,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("What is deep research by OpenAI?")},
 		Tools: []responses.ToolUnionParam{responses.ToolParamOfFileSearch([]string{"<vector_store_id>"})},
 	})
@@ -463,7 +465,7 @@ String vectorStoreId = "<vector_store_id>";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is deep research by OpenAI?")
         .addFileSearchTool(List.of(vectorStoreId))
         .build();
@@ -483,7 +485,7 @@ string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 string vectorStoreId = "<vector_store_id>";
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(
     ResponseTool.CreateFileSearchTool([vectorStoreId])
 );
@@ -502,7 +504,7 @@ require "openai"
 openai = OpenAI::Client.new
 
 response = openai.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -579,13 +581,13 @@ File search response
 
 ### Limiting the number of results
 
-Using the file search tool with the Responses API, you can customize the number of results you want to retrieve from the vector stores. This can help reduce both token usage and latency, but may come at the cost of reduced answer quality.
+Set `max_num_results` to an integer from 1 to 50 to cap the number of results file search returns. A lower limit can reduce token usage and latency, but it can also exclude relevant results.
 
 Limit the number of results
 
 ```typescript
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -602,7 +604,7 @@ console.log(response);
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="What is deep research by OpenAI?",
     tools=[
         {
@@ -633,7 +635,7 @@ func main() {
 	tool := responses.ToolParamOfFileSearch([]string{"<vector_store_id>"})
 	tool.OfFileSearch.MaxNumResults = openai.Int(2)
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("What is deep research by OpenAI?")},
 		Tools: []responses.ToolUnionParam{tool},
 	})
@@ -654,7 +656,7 @@ String vectorStoreId = "<vector_store_id>";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is deep research by OpenAI?")
         .addTool(
             FileSearchTool.builder().addVectorStoreId(vectorStoreId).maxNumResults(2).build())
@@ -676,7 +678,7 @@ string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 string vectorStoreId = "<vector_store_id>";
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(
     ResponseTool.CreateFileSearchTool([vectorStoreId], maxResultCount: 2)
 );
@@ -694,7 +696,7 @@ require "openai"
 client = OpenAI::Client.new
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -709,6 +711,10 @@ puts(response)
 ```
 
 
+### Balancing semantic and keyword matches
+
+In the [file search tool](https://developers.openai.com/api/reference/resources/responses/methods/create), set `hybrid_search` under `ranking_options`. Increase `embedding_weight` to favor similar meanings or `text_weight` to favor matching keywords. Set both weights to nonnegative values. At least one must be greater than zero.
+
 ### Include search results in the response
 
 While you can see annotations (references to files) in the output text, the file search call will not return search results by default.
@@ -719,7 +725,7 @@ Include search results
 
 ```typescript
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -736,7 +742,7 @@ console.log(response);
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="What is deep research by OpenAI?",
     tools=[
         {
@@ -765,7 +771,7 @@ import (
 func main() {
 	client := openai.NewClient()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:   "gpt-6.2-astra",
+		Model:   "gpt-6.3-astra",
 		Input:   responses.ResponseNewParamsInputUnion{OfString: openai.String("What is deep research by OpenAI?")},
 		Tools:   []responses.ToolUnionParam{responses.ToolParamOfFileSearch([]string{"<vector_store_id>"})},
 		Include: []responses.ResponseIncludable{responses.ResponseIncludableFileSearchCallResults},
@@ -788,7 +794,7 @@ String vectorStoreId = "<vector_store_id>";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is deep research by OpenAI?")
         .addInclude(ResponseIncludable.of("file_search_call.results"))
         .addFileSearchTool(List.of(vectorStoreId))
@@ -810,7 +816,7 @@ string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 string vectorStoreId = "<vector_store_id>";
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(ResponseTool.CreateFileSearchTool([vectorStoreId]));
 options.IncludedProperties.Add(IncludedResponseProperty.FileSearchCallResults);
 options.InputItems.Add(
@@ -833,7 +839,7 @@ require "openai"
 client = OpenAI::Client.new
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   include: ["file_search_call.results"],
   tools: [
@@ -850,16 +856,16 @@ puts(response)
 
 ### Metadata filtering
 
-You can filter the search results based on the metadata of the files. For more details, refer to our [retrieval guide](https://developers.openai.com/api/docs/guides/retrieval), which covers:
+You can filter the search results based on the metadata of the files. For more details, refer to our [retrieval guide](https://developers.openai.com/api/docs/guides/retrieval.md), which covers:
 
-- How to [set attributes on vector store files](https://developers.openai.com/api/docs/guides/retrieval#attributes)
-- How to [define filters](https://developers.openai.com/api/docs/guides/retrieval#attribute-filtering)
+- How to [set attributes on vector store files](https://developers.openai.com/api/docs/guides/retrieval.md#attributes)
+- How to [define filters](https://developers.openai.com/api/docs/guides/retrieval.md#attribute-filtering)
 
 Metadata filtering
 
 ```typescript
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -880,7 +886,7 @@ console.log(response);
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="What is deep research by OpenAI?",
     tools=[
         {
@@ -925,7 +931,7 @@ func main() {
 		},
 	}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("What is deep research by OpenAI?")},
 		Tools: []responses.ToolUnionParam{tool},
 	})
@@ -948,7 +954,7 @@ String vectorStoreId = "<vector_store_id>";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is deep research by OpenAI?")
         .addTool(
             FileSearchTool.builder()
@@ -988,7 +994,7 @@ BinaryData filters = BinaryData.FromString(
     { "type": "in", "key": "category", "value": ["blog", "announcement"] }
     """
 );
-CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
 options.Tools.Add(
     ResponseTool.CreateFileSearchTool([vectorStoreId], filters: filters)
 );
@@ -1006,7 +1012,7 @@ require "openai"
 client = OpenAI::Client.new
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is deep research by OpenAI?",
   tools: [
     {
@@ -1069,17 +1075,17 @@ _For `text/` MIME types, the encoding must be one of `utf-8`, `utf-16`, or `asci
 <td>
 
 
-    [Responses](https://developers.openai.com/api/reference/resources/responses)
+    [Responses](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
 
 
 
-    [Chat Completions](https://developers.openai.com/api/reference/resources/chat)
+    [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
 
 
 
 
-    [Assistants](https://developers.openai.com/api/reference/resources/beta/subresources/assistants)
+    [Assistants (retired)](https://developers.openai.com/api/docs/assistants/migration.md)
 
 
 </td>
@@ -1094,9 +1100,9 @@ _For `text/` MIME types, the encoding must be one of `utf-8`, `utf-16`, or `asci
 
 </td>
 <td style={{"maxWidth": "150px"}}>
-[Pricing](https://developers.openai.com/api/docs/pricing#built-in-tools) 
+[Pricing](https://developers.openai.com/api/docs/pricing.md#built-in-tools) 
 
-[ZDR and data residency](https://developers.openai.com/api/docs/guides/your-data)
+[ZDR and data residency](https://developers.openai.com/api/docs/guides/your-data.md)
 </td>
 </tr>
 

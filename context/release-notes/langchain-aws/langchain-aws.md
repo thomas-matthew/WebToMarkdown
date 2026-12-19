@@ -3,6 +3,32 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langchain-aws/releases
 
+## 1.10.4 — 2026-12-16
+
+[Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langchain-aws%3D%3D1.10.4)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 1.10.3 — 2026-12-11
+
+[Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langchain-aws%3D%3D1.10.3)
+
+- feat(aws): Support hybrid and full-text search on AmazonS3Vectors by @michaelnchin in https://github.com/langchain-ai/langchain-aws/pull/1543
+- feat(aws): Support Amazon Nova and Ergo via InvokeModel by @michaelnchin in https://github.com/langchain-ai/langchain-aws/pull/1576
+- feat(aws): AgentCore Payments checkout follow-ups by @srimanthtangedipalli-eng in https://github.com/langchain-ai/langchain-aws/pull/1579
+
+## 1.10.2 — 2026-12-08
+
+[Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langchain-aws%3D%3D1.10.2)
+
+- feat(aws): add AgentCore Payments checkout middleware by @srimanthtangedipalli-eng in https://github.com/langchain-ai/langchain-aws/pull/1547
+
+## 1.10.1 — 2026-12-07
+
+[Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langchain-aws%3D%3D1.10.1)
+
+- feat(aws): Support Amazon Ergo by @michaelnchin in https://github.com/langchain-ai/langchain-aws/pull/1531
+
 ## 1.10.0 — 2026-11-20
 
 [Release on GitHub](https://github.com/langchain-ai/langchain-aws/releases/tag/langchain-aws%3D%3D1.10.0)

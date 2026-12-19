@@ -8,7 +8,7 @@ The upload, attachment, and versioning instructions below describe Responses API
 
 The Responses API supports Skills in two form factors: local execution and
   hosted, container-based execution. To run code on your own machine, use the
-  local execution mode of the [shell tool](https://developers.openai.com/api/docs/guides/tools-shell).
+  local execution mode of the [shell tool](https://developers.openai.com/api/docs/guides/tools-shell.md).
 
 ## What's a skill
 
@@ -87,25 +87,25 @@ To mount skills in a hosted shell environment, attach them via `tools[].environm
 Use skills in hosted shell
 
 ```bash
-curl -L 'https://api.openai.com/v1/responses' \
+curl --fail-with-body --silent --show-error https://api.openai.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "tools": [
       {
         "type": "shell",
         "environment": {
           "type": "container_auto",
           "skills": [
-            { "type": "skill_reference", "skill_id": "<skill_id>" },
             { "type": "skill_reference", "skill_id": "<skill_id>", "version": "2" }
           ]
         }
       }
     ],
     "input": "Use the skills to add 144 and 377, then compute triangle area with base 9 height 13."
-  }'
+  }' |
+  jq -er '[.output[]? | select(.type == "message") | .content[]? | select(.type == "output_text") | .text] | join("")'
 ```
 
 ```typescript
@@ -114,14 +114,13 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools: [
     {
       type: "shell",
       environment: {
         type: "container_auto",
         skills: [
-          { type: "skill_reference", skill_id: "<skill_id>" },
           { type: "skill_reference", skill_id: "<skill_id>", version: "2" },
         ],
       },
@@ -136,14 +135,13 @@ console.log(response.output_text);
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[
         {
             "type": "shell",
             "environment": {
                 "type": "container_auto",
                 "skills": [
-                    {"type": "skill_reference", "skill_id": "<skill_id>"},
                     {
                         "type": "skill_reference",
                         "skill_id": "<skill_id>",
@@ -175,13 +173,12 @@ func main() {
 	tool := responses.ToolUnionParam{OfShell: &responses.FunctionShellToolParam{
 		Environment: responses.FunctionShellToolEnvironmentUnionParam{OfContainerAuto: &responses.ContainerAutoParam{
 			Skills: []responses.ContainerAutoSkillUnionParam{
-				{OfSkillReference: &responses.SkillReferenceParam{SkillID: "<skill_id>"}},
 				{OfSkillReference: &responses.SkillReferenceParam{SkillID: "<skill_id>", Version: openai.String("2")}},
 			},
 		}},
 	}}
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Tools: []responses.ToolUnionParam{tool},
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Use the skills to add 144 and 377, then compute triangle area with base 9 height 13.")},
 	})
@@ -204,7 +201,7 @@ String skillId = "<skill_id>";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input(
             "Use the skills to add 144 and 377, then compute a triangle area with base 9 and height 13.")
         .putAdditionalBodyProperty(
@@ -220,7 +217,6 @@ ResponseCreateParams params =
                             "container_auto",
                             "skills",
                             List.of(
-                                Map.of("type", "skill_reference", "skill_id", skillId),
                                 Map.of(
                                     "type", "skill_reference",
                                     "skill_id", skillId,
@@ -239,7 +235,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Use the skills to add 144 and 377, then compute a triangle area with base 9 and height 13.",
   tools: [
     {
@@ -247,10 +243,6 @@ response = client.responses.create(
       environment: {
         type: :container_auto,
         skills: [
-          {
-            type: :skill_reference,
-            skill_id: "<skill_id>"
-          },
           {
             type: :skill_reference,
             skill_id: "<skill_id>",
@@ -277,7 +269,7 @@ Skills also work with local shell mode, but local shell and hosted shell do not 
 - Hosted shell supports uploaded `skill_reference` attachments, including curated skills and explicit versions.
 - Local shell does not support `skill_reference` attachments. Instead, provide skill files from local file paths in the runtime you control.
 
-Use the [Shell guide](https://developers.openai.com/api/docs/guides/tools-shell) for local shell execution details.
+Use the [Shell guide](https://developers.openai.com/api/docs/guides/tools-shell.md) for local shell execution details.
 
 The TypeScript example requires Node.js 22.6 or later and a running Docker daemon. Save the
 [Docker adapter](https://developers.openai.com/api/docs/samples/local-skill-sandbox.mjs) as `support/local-skill-sandbox.mjs` and
@@ -309,7 +301,7 @@ curl -L 'https://api.openai.com/v1/responses' \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "tools": [
       {
         "type": "shell",
@@ -346,7 +338,7 @@ await withLocalSkillSandbox(name, async (signal: AbortSignal) => {
   const client = new OpenAI();
   /** @type {OpenAI.Responses.ResponseCreateParamsNonStreaming} */
   const params: OpenAI.Responses.ResponseCreateParamsNonStreaming = {
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     tools: [
       {
         type: "shell",
@@ -390,7 +382,7 @@ await withLocalSkillSandbox(name, async (signal: AbortSignal) => {
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[
         {
             "type": "shell",
@@ -428,7 +420,7 @@ tool := responses.ToolUnionParam{OfShell: &responses.FunctionShellToolParam{
 	},
 }}
 params := responses.ResponseNewParams{
-	Model: "gpt-6.2-astra",
+	Model: "gpt-6.3-astra",
 	Tools: []responses.ToolUnionParam{tool},
 	Input: responses.ResponseNewParamsInputUnion{OfString: openai.String(
 		"Use the csv-insights skill and run locally to summarize /workspace/reports.csv. Read the skill instructions, write /workspace/report.md, and include the total in your final answer.")},
@@ -483,7 +475,7 @@ String skillPath = "<path-to-skill-folder>";
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Use the csv-insights skill to summarize today's CSV reports.")
         .putAdditionalBodyProperty(
             "tools",
@@ -526,7 +518,7 @@ def run_local_skill(name)
     sandbox.prepare
     client = OpenAI::Client.new(max_retries: 0)
     params = {
-      model: "gpt-6.2-astra",
+      model: "gpt-6.3-astra",
       input: "Use the csv-insights skill and run locally to summarize /workspace/reports.csv. Read the skill instructions, write /workspace/report.md, and include the total in your final answer.",
       tools: [
         {
@@ -570,7 +562,7 @@ run_local_skill("ruby-skill-#{SecureRandom.hex(8)}")
 
 ## Agents API
 
-To use skills in the [Agents API](https://developers.openai.com/api/docs/guides/agents-api/overview), put the skill directories in the sandbox and register their parent directories in `environment.capability_directories` when creating the session. These are called **capability directories**. The harness uses them to discover skills; this setup doesn't use the hosted shell's `skill_reference` attachment format.
+To use skills in the [Agents API](https://developers.openai.com/api/docs/guides/agents-api/overview.md), put the skill directories in the sandbox and register their parent directories in `environment.capability_directories` when creating the session. These are called **capability directories**. The harness uses them to discover skills; this setup doesn't use the hosted shell's `skill_reference` attachment format.
 
 For example, place a contract-review skill and a pull-request-review skill in the sandbox:
 
@@ -612,7 +604,7 @@ Capability directories have these requirements:
 
 Once the sandbox becomes available, the harness searches these directories for `SKILL.md` files and adds each discovered skill's name and description to context. The model can select relevant skills and read their full instructions and supporting files.
 
-See [Agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration) for session setup and [Connect a sandbox](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted) for the execution environment. Review the skills and their supporting files before making them available to the agent, and follow the [sandbox security guidance](https://developers.openai.com/api/docs/guides/agents-api/environments/security).
+See [Agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration.md) for session setup and [Connect a sandbox](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted.md) for the execution environment. Review the skills and their supporting files before making them available to the agent, and follow the [sandbox security guidance](https://developers.openai.com/api/docs/guides/agents-api/environments/security.md).
 
 ## Skills in the user prompt
 
@@ -720,7 +712,7 @@ curl -L 'https://api.openai.com/v1/containers' \
 
 It's important to inspect any Skill used with the Responses API. Skills introduce security risks such as prompt injection-driven data exfiltration.
 
-For Skills used in conjunction with network access, carefully review the [Risks and safety section for networking](https://developers.openai.com/api/docs/guides/tools-shell#risks-and-safety).
+For Skills used in conjunction with network access, carefully review the [Risks and safety section for networking](https://developers.openai.com/api/docs/guides/tools-shell.md#risks-and-safety).
 
 #### Treat Skills as privileged code and instructions
 
@@ -747,4 +739,4 @@ For workflows that can perform write or high-impact actions, require explicit ap
 
 #### Validate data residency and retention requirements
 
-The Responses API supports Skills in two form factors: local execution and hosted container-based execution. Hosted skills follow the same container lifecycle as hosted shell: mounted skills and container files remain available while the container is active and are discarded when the container expires or is deleted. If you want execution to stay entirely on infrastructure you manage, use local shell mode. For Agents API sandboxes, see [Sandbox lifecycle](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle). Read more about our [data controls](https://developers.openai.com/api/docs/guides/your-data).
+The Responses API supports Skills in two form factors: local execution and hosted container-based execution. Hosted skills follow the same container lifecycle as hosted shell: mounted skills and container files remain available while the container is active and are discarded when the container expires or is deleted. If you want execution to stay entirely on infrastructure you manage, use local shell mode. For Agents API sandboxes, see [Sandbox lifecycle](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle.md). Read more about our [data controls](https://developers.openai.com/api/docs/guides/your-data.md).

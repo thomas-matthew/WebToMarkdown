@@ -9,8 +9,9 @@ The Decisions API evaluates text, images, and JSON and returns typed answers abo
 
 Try the Decisions API in the [Playground](https://platform.openai.com/decisions) to experiment with questions and inputs before writing code.
 
-Send requests to `POST /v1/decisions` using `gpt-6-luna`, the only currently
-  supported model.
+Send requests to `POST /v1/decisions` using `gpt-6-luna`, the only currently supported model.
+
+**[Start the Decisions API training](https://developers.openai.com/api/training/decisions-api)** to try all three question types, build an app, and evaluate the results against your own examples.
 
 ## What's new
 
@@ -23,8 +24,8 @@ Since the public beta launched, the Decisions API has added these capabilities:
 - [**Hosted image inputs.**](#check-an-image-for-visible-damage) Pass publicly accessible HTTP or HTTPS image URLs as well as inline base64 data URLs.
 - [**Conversation history.**](#evaluate-a-conversation) Evaluate messages alongside function calls, custom tool calls, and their outputs.
 - [**Organization usage reporting.**](#monitor-usage) Track token usage and request counts.
-- [**Native GPT-Live integration.**](https://developers.openai.com/api/docs/guides/decisions-voice) Let Live call Decisions directly, or trigger decisions as input or output transcripts arrive.
-- [**Private Link.**](https://developers.openai.com/api/docs/guides/private-link) Send Decisions requests over a private connection.
+- [**Native GPT-Live integration.**](https://developers.openai.com/api/docs/guides/decisions-voice.md) Let Live call Decisions directly, or trigger decisions as input or output transcripts arrive.
+- [**Private Link.**](https://developers.openai.com/api/docs/guides/private-link.md) Send Decisions requests over a private connection.
 
 ## How decisions work
 
@@ -48,7 +49,9 @@ The response contains an `answers` array. Give each question a unique `name` to 
 
 Both `choice` and `score` return probabilities over discrete options. Use `choice` for categories without an order, such as departments. Use `score` for ordered levels, such as severity; it takes the probability-weighted average of their numeric indices to produce a score that can fall between levels.
 
-Use Decisions when your application needs one of these answer types. Use [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) with the Responses API when you need to generate an object that follows your own JSON schema, such as extracted fields or a written explanation, or [function calling](https://developers.openai.com/api/docs/guides/function-calling) when you need a model to request a tool call with arguments.
+Use Decisions when your application needs one of these answer types. Use [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs.md) with the Responses API when you need to generate an object that follows your own JSON schema, such as extracted fields or a written explanation, or [function calling](https://developers.openai.com/api/docs/guides/function-calling.md) when you need a model to request a tool call with arguments.
+
+Choose a template, edit the question, and run it against your own input.
 
 ### Evaluate a conversation
 
@@ -323,6 +326,36 @@ if (answer.isRefusal()) {
   System.out.println("Refused: " + answer.asRefusal().name().orElse("visible_damage"));
 } else {
   System.out.println(answer.asPredicate().probability());
+}
+```
+
+```csharp
+using OpenAI.Decisions;
+#pragma warning disable OPENAI001
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
+DecisionsClient client = new(key);
+
+string imageBase64 = Convert.ToBase64String(await File.ReadAllBytesAsync("product.png"));
+DecisionCreationOptions options = new(
+    [new DecisionsUserMessageItem([new DecisionsInputTextContentPart("Inspect the product in this photo."),
+        new DecisionsInputImageContentPart($"data:image/png;base64,{imageBase64}")])],
+    "gpt-6-luna",
+    [new DecisionsPredicateQuestion(
+    [new DecisionsInputTextInstructionsPart(
+        "Does the product have visible damage, such as a crack, tear, or dent? " +
+        "Ignore shadows and damage to the packaging.")]) { Name = "visible_damage" }]);
+DecisionResource decision = await client.CreateDecisionAsync(options);
+switch (decision.Answers[0])
+{
+    case DecisionsRefusalAnswer refusal:
+        Console.WriteLine($"Refused: {refusal.Name}");
+        break;
+    case DecisionsPredicateAnswer answer:
+        Console.WriteLine($"Visible damage probability: {answer.Probability}");
+        break;
+    default:
+        throw new InvalidOperationException("Unexpected decision answer.");
 }
 ```
 
@@ -642,6 +675,39 @@ if (answer.isRefusal()) {
 }
 ```
 
+```csharp
+using OpenAI.Decisions;
+#pragma warning disable OPENAI001
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
+DecisionsClient client = new(key);
+
+DecisionCreationOptions options = new(
+    [new DecisionsUserMessageItem([new DecisionsInputTextContentPart("I was charged twice for my order.")])],
+    "gpt-6-luna",
+    [new DecisionsChoiceQuestion(
+    [
+        new("billing") { Description = "Payments, invoices, and refunds." },
+        new("technical") { Description = "Problems using the product." },
+        new("shipping") { Description = "Delivery and tracking." },
+        new("other") { Description = "Requests outside these categories." }
+    ],
+    [new DecisionsInputTextInstructionsPart("Which department should handle this complaint?")])
+    { Name = "department" }]);
+DecisionResource decision = await client.CreateDecisionAsync(options);
+switch (decision.Answers[0])
+{
+    case DecisionsRefusalAnswer refusal:
+        Console.WriteLine($"Refused: {refusal.Name}");
+        break;
+    case DecisionsChoiceAnswer answer:
+        Console.WriteLine($"Department: {answer.Choice.StringValue} (confidence: {answer.Confidence})");
+        break;
+    default:
+        throw new InvalidOperationException("Unexpected decision answer.");
+}
+```
+
 ```ruby
 require "openai"
 
@@ -903,6 +969,37 @@ if (answer.isRefusal()) {
 }
 ```
 
+```csharp
+using OpenAI.Decisions;
+#pragma warning disable OPENAI001
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
+DecisionsClient client = new(key);
+
+DecisionCreationOptions options = new(
+    [new DecisionsUserMessageItem([new DecisionsInputTextContentPart("Export fails in Safari but works in Chrome.")])],
+    "gpt-6-luna",
+    [new DecisionsScoreQuestion(
+    [new DecisionsInputTextInstructionsPart("How severe is this issue?")],
+    [
+        new("Cosmetic") { Description = "Appearance only; no lost functionality." },
+        new("Workaround available") { Description = "A task fails, but another way works." },
+        new("Fully blocked") { Description = "A task fails with no workaround." }
+    ]) { Name = "severity" }]);
+DecisionResource decision = await client.CreateDecisionAsync(options);
+switch (decision.Answers[0])
+{
+    case DecisionsRefusalAnswer refusal:
+        Console.WriteLine($"Refused: {refusal.Name}");
+        break;
+    case DecisionsScoreAnswer answer:
+        Console.WriteLine($"Severity: {answer.Score} (confidence: {answer.Confidence})");
+        break;
+    default:
+        throw new InvalidOperationException("Unexpected decision answer.");
+}
+```
+
 ```ruby
 require "openai"
 
@@ -991,7 +1088,7 @@ By default, Decisions places an implicit cache breakpoint at the end of shared `
 
 Use `prompt_cache_key` to partition cache reuse by a caller-provided key. For control over the boundary, add `prompt_cache_breakpoint: {"mode": "explicit"}` to text or image content parts in shared `input`. Set `prompt_cache_options.mode` to `"explicit"` to use only marked boundaries. In explicit mode, a request with no marked boundaries doesn't use prompt caching. Breakpoints aren't supported in question instructions.
 
-Check `usage.input_tokens_details.cached_tokens` for cache reads and `usage.input_tokens_details.cache_write_tokens` for cache writes. Both counts are included in `usage.input_tokens`; don't add them to that total. See the [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) for caching concepts and the [Decisions reference](https://developers.openai.com/api/reference/resources/decisions/methods/create) for supported request controls.
+Check `usage.input_tokens_details.cached_tokens` for cache reads and `usage.input_tokens_details.cache_write_tokens` for cache writes. Both counts are included in `usage.input_tokens`; don't add them to that total. See the [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching.md) for caching concepts and the [Decisions reference](https://developers.openai.com/api/reference/resources/decisions/methods/create) for supported request controls.
 
 ## Monitor usage
 
@@ -1001,12 +1098,12 @@ Choose a time range and bucket width, then filter or group the results by projec
 
 ## Pricing and availability
 
-With `gpt-6-luna`, uncached input costs **$0.10 per 1M tokens**. Prompt cache hits receive discounted input pricing; cache writes are charged. Cache-read and cache-write rates match the [standard `gpt-6-luna` prompt caching rates](https://developers.openai.com/api/docs/pricing). Output tokens are not charged.
+With `gpt-6-luna`, uncached input costs **$0.10 per 1M tokens**. Prompt cache hits receive discounted input pricing; cache writes are charged. Cache-read and cache-write rates match the [standard `gpt-6-luna` prompt caching rates](https://developers.openai.com/api/docs/pricing.md). Output tokens are not charged.
 
-Regional processing premiums and long-context input pricing multipliers apply. These rates apply to `/v1/decisions`; other requests using `gpt-6-luna` follow the applicable [model and processing-tier pricing](https://developers.openai.com/api/docs/pricing).
+Regional processing premiums and long-context input pricing multipliers apply. These rates apply to `/v1/decisions`; other requests using `gpt-6-luna` follow the applicable [model and processing-tier pricing](https://developers.openai.com/api/docs/pricing.md).
 
-The Decisions API supports Zero Data Retention (ZDR) and HIPAA use for eligible customers. Data residency is available in all supported API regions. Regional processing is supported in the United States and Europe (EEA + Switzerland). See [data controls](https://developers.openai.com/api/docs/guides/your-data) for eligibility requirements, required agreements, and limitations.
+The Decisions API supports Zero Data Retention (ZDR) and HIPAA use for eligible customers. Data residency is available in all supported API regions. Regional processing is supported in the United States and Europe (EEA + Switzerland). See [data controls](https://developers.openai.com/api/docs/guides/your-data.md) for eligibility requirements, required agreements, and limitations.
 
 ## Add voice control
 
-[Connect voice to Decisions](https://developers.openai.com/api/docs/guides/decisions-voice) to choose an action from a spoken request or react as your user or GPT-Live speaks.
+[Connect voice to Decisions](https://developers.openai.com/api/docs/guides/decisions-voice.md) to choose an action from a spoken request or react as your user or GPT-Live speaks.

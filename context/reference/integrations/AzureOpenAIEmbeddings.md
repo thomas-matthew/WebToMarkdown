@@ -1,4 +1,4 @@
-Classv1.8.5 (latest)●Since v1.3
+Classv1.8.11 (latest)●Since v1.3
 
 # AzureOpenAIEmbeddings
 
@@ -362,6 +362,6 @@ Call out to OpenAI's embedding endpoint async for embedding query text.
 
 [Membed_documents](https://reference.langchain.com/python/langchain-core/embeddings/embeddings/Embeddings/embed_documents)[Membed_query](https://reference.langchain.com/python/langchain-core/embeddings/embeddings/Embeddings/embed_query)[Maembed_documents](https://reference.langchain.com/python/langchain-core/embeddings/embeddings/Embeddings/aembed_documents)[Maembed_query](https://reference.langchain.com/python/langchain-core/embeddings/embeddings/Embeddings/aembed_query)
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/71c30f2212abbf140b4b97d9c41184682db3696b/libs/partners/openai/langchain_openai/embeddings/azure.py#L15)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b445d57f8171af0d5206035bc8ed8033009c39ae/libs/partners/openai/langchain_openai/embeddings/azure.py#L15)
 
 Version History

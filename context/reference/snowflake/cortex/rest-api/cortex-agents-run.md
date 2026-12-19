@@ -2,7 +2,7 @@
 
 Note
 
-By default, requests to the Cortex Agent REST API time out after 15 minutes. To run longer requests, set the `background` field to `true` in the request body. Background runs time out after 6 hours, and you can reconnect to them with the [Stream Agent Run](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#stream-agent-run) endpoint. Background runs are generally available on AWS and Azure, and they’re only available when you use threads to manage conversation history.
+By default, requests to the Cortex Agent REST API time out after 15 minutes. To run longer requests, set the `background` field to `true` in the request body. Background runs time out after 6 hours, and you can reconnect to them with the [Stream Agent Run](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#stream-agent-run) endpoint. Background runs are generally available, and they’re only available when you use threads to manage conversation history.
 
 Requests are subject to [Cortex Agents rate limits](https://docs.snowflake.com/user-guide/snowflake-cortex/cortex-agents#label-cortex-agents-rate-limits).
 
@@ -56,7 +56,6 @@ You can’t set, update, or overwrite the `models`, `instructions`, and `orchest
 | `background` | boolean | Whether to run the agent asynchronously. If `true`, the agent runs asynchronously in the background with a 6 hour timeout, even if the client disconnects. For a background run with `stream` set to `false`, the API returns immediately with `status: in_progress` and a `run_id`; retrieve the response after the run completes by streaming from the Stream Agent Run endpoint with the `run_id` (REST API) or by polling the THREAD_MESSAGES SQL function with the thread ID. If `stream` is `true`, the response is streamed as Server-Sent Events. If `background` is `false`, the agent runs synchronously with a 15 minute timeout. Only available when using threads to manage conversation history. |
 | `stream` | boolean | Whether to return a streaming response (`text/event-stream`) or a non-streaming JSON response (`application/json`). If true, the response will be streamed as Server-Sent Events. If false, the response will be returned as JSON. |
 | `tool_choice` | [ToolChoice](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-toolchoice) | Configures how the agent should select and use tools during the interaction. Controls whether tool use is automatic, required, or whether specific tools should be used. |
-| `client_metadata` | object | Free-form JSON object your application attaches to the request, for example to record which end user or client made it. Snowflake does not interpret it. It is not sent to the model. The serialized object must be at most 4096 bytes (UTF-8); larger requests are rejected, not truncated. It is recorded on the `CORTEX_AGENT_REQUEST` event in the agent’s AI Observability event table, under the attribute `snow.ai.observability.client_metadata`, as a JSON string. It is not a column in `CORTEX_AGENT_USAGE_HISTORY`; to attribute usage, join the event to that view on the request ID. Do not put secrets or personal data in it. Prefer opaque identifiers over emails. |
 
 **Example**
 
@@ -88,10 +87,6 @@ You can’t set, update, or overwrite the `models`, `instructions`, and `orchest
       "analyst_tool",
       "search_tool"
     ]
-  },
-  "client_metadata": {
-    "user_id": "u-1234",
-    "client": "CLIENT_A"
   }
 }
 ```
@@ -120,21 +115,6 @@ The request body supports an optional `stream` boolean field:
 Sends a user query to the Cortex Agents service provided in the request body and returns its response.
 Interacts with the agent without creating an agent object.
 
-Note
-
-Before September 1, 2025, the request and response schemas for the `agent:run` API were different from the schema listed in this document. Previously, the orchestration was static and the same sequence of tools was used to generate an answer. `agent:run` now has an updated schema for both the request and response. In addition, the API now dynamically orchestrates and iterates to arrive at the final response. We recommend using the schema described in this document for an improved end-user experience.
-
-To use the legacy schema and behavior, use the following schema:
-
-```
-{
-  "model": "claude-sonnet-4-6",
-  "messages": [
-     {"role":"user", "content": [] }
-  ]
-}
-```
-
 ### Request headers
 
 | Header | Description |
@@ -153,7 +133,6 @@ To use the legacy schema and behavior, use the following schema:
 | `background` | boolean | Whether to run the agent asynchronously. If `true`, the agent runs asynchronously in the background with a 6 hour timeout, even if the client disconnects. For a background run with `stream` set to `false`, the API returns immediately with `status: in_progress` and a `run_id`; retrieve the response after the run completes by streaming from the Stream Agent Run endpoint with the `run_id` (REST API) or by polling the THREAD_MESSAGES SQL function with the thread ID. If `stream` is `true`, the response is streamed as Server-Sent Events. If `background` is `false`, the agent runs synchronously with a 15 minute timeout. Only available when using threads to manage conversation history. |
 | `stream` | boolean | Whether to return a streaming response (`text/event-stream`) or a non-streaming JSON response (`application/json`). If true, the response will be streamed as Server-Sent Events. If false, the response will be returned as JSON. |
 | `tool_choice` | [ToolChoice](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-toolchoice) | Configures how the agent should select and use tools during the interaction. Controls whether tool use is automatic, required, or whether specific tools should be used. |
-| `client_metadata` | object | Free-form JSON object your application attaches to the request, for example to record which end user or client made it. Snowflake does not interpret it. It is not sent to the model. The serialized object must be at most 4096 bytes (UTF-8); larger requests are rejected, not truncated. It is recorded on the `CORTEX_AGENT_REQUEST` event in the agent’s AI Observability event table, under the attribute `snow.ai.observability.client_metadata`, as a JSON string. It is not a column in `CORTEX_AGENT_USAGE_HISTORY`; to attribute usage, join the event to that view on the request ID. Do not put secrets or personal data in it. Prefer opaque identifiers over emails. |
 | `models` | [ModelConfig](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-modelconfig) | Model configuration for the agent. Includes the orchestration model (e.g., claude-4-sonnet). If not provided, a model is automatically selected. Currently only available for the `orchestration` step. |
 | `instructions` | [AgentInstructions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-agentinstructions) | Instructions for the agent’s behavior, including response, orchestration, and sample questions. |
 | `orchestration` | [OrchestrationConfig](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-orchestrationconfig) | Orchestration configuration, including budget constraints (e.g., seconds, tokens). |
@@ -191,10 +170,6 @@ To use the legacy schema and behavior, use the following schema:
       "analyst_tool",
       "search_tool"
     ]
-  },
-  "client_metadata": {
-    "user_id": "u-1234",
-    "client": "CLIENT_A"
   },
   "models": {
     "orchestration": "claude-4-sonnet"
@@ -303,8 +278,10 @@ records from the model’s answer. See [Handling responses](https://docs.snowfla
 The `agent:run` API provides streaming responses. The server streams back events. This allows you to display responses in your application, token-by-token, as they are generated by the agent.
 Each event streamed in the API response has a strictly typed schema. You can find a list of all of the events in the following section and select to which ones you’d like to subscribe.
 
-The last event sent by the API is a `response` event. This event contains the entire agent output. You can use this as
+The `response` event contains the entire agent output. You can use this as
 the agent’s final response. For any non-streaming clients, you can subscribe to this event because it is the logical aggregation of all prior events. If you don’t want to use streaming responses, wait for the `response` event and ignore all prior events.
+
+The `response` event isn’t always the last event in the stream. For more information, see [End of the stream](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agents-run-stream-end).
 
 The majority of the other events streamed can be split into two categories: *Delta* and *Content Items*.
 
@@ -343,6 +320,35 @@ event: response.status
 data: {"message":"Forming the answer","status":"proceeding_to_answer"}
 ```
 
+### End of the stream
+
+The last event in the stream is a `done` event whose `data` field is the literal string `[DONE]`, not JSON. Before the `done` event, the stream contains the following events:
+
+* A `response` event with the final agent output.
+* An `error` event, if the run fails. A `response` event with any partial output might also be sent. For more information, see [Errors](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agents-run-errors).
+* `metadata` events, if the run uses a thread. The event with `role` set to `user` contains the `message_id` of the user message, and the event with `role` set to `assistant` contains the `message_id` of the assistant message. Use the assistant `message_id` as the `parent_message_id` of your next request. Don’t rely on the position of `metadata` events in the stream.
+
+The following example shows one possible end of the stream for a run that uses a thread. The order of `metadata` events can vary.
+
+```
+event: metadata
+data: {"metadata":{"role":"assistant","message_id":83473}}
+
+event: response
+data: {"role":"assistant","content":[...],"status":"completed", ...}
+
+event: done
+data: [DONE]
+```
+
+The `done` event is sent after both successful and failed runs. Use it to detect that the stream is complete, and don’t parse its `data` field as JSON. If the connection closes before `done` arrives, the stream was interrupted. For a background run, you can reconnect with the [Stream Agent Run](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#stream-agent-run) endpoint until 5 minutes after the run completes. To skip events you already received, use the `starting_after` query parameter.
+
+### Status values
+
+The `status` field of the `response.status` and `response.tool_result.status` events identifies the current step of the run. For example, `response.status` events use values such as `planning` and `proceeding_to_answer`, and `response.tool_result.status` events use values such as `executing_tool`. Use these events to show progress. When the `message` field is present, use it as the text to display. The set of `status` values isn’t fixed, and new values might be added, so make sure your application handles values it doesn’t recognize.
+
+To decide whether a run succeeded, use the final `response` event and the `error` event, not `status` values.
+
 ### Maps (`response.map`)
 
 When the agent plots geospatial results, the stream emits a `response.map` event and the final
@@ -356,6 +362,12 @@ query ID) carry inline rows and don’t refresh.
 The generated event catalog later on this page documents `response.map` and
 [MapContent](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-mapcontent). For the Snowflake CoWork experience, see
 [Geospatial maps in Snowflake CoWork](https://docs.snowflake.com/user-guide/snowflake-cortex/snowflake-cowork/maps).
+
+## Streaming events
+
+The following sections describe each event type that the stream can contain. For the order of events at the end of the stream,
+see [End of the stream](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agents-run-stream-end). For how to handle `status` values, see
+[Status values](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agents-run-status-values).
 
 # `response`
 
@@ -402,7 +414,17 @@ Event streamed when the final response is available. This is the last event emit
           "context_window": 128000,
           "model_role": "orchestration"
         }
-      ]
+      ],
+      "context": {
+        "model_name": "claude-opus-4-6",
+        "input_tokens": {
+          "total": 175,
+          "cache_read": 50,
+          "cache_write": 25,
+          "uncached": 100
+        },
+        "context_window_size": 1000000
+      }
     },
     "run_id": "4264-83472",
     "thread_id": 4264,
@@ -813,6 +835,32 @@ Sent when a non-fatal warning occurs. The stream continues after this event.
 }
 ```
 
+## `response.subagent.event`
+
+An event forwarded from a server-side subagent, tagged with identity info for client-side correlation.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `subagent_id` | string | The tool_use_id of the parent agent’s tool call (agent_router or task) that spawned this subagent, used for client-side correlation. |
+| `subagent_name` | string | The configured name of the subagent that emitted this event. For agent_router this is the subagent’s configured name (the data agent’s fully qualified name); for task it is the subagent type. |
+| `display_name` | string | The human-facing label of the subagent that emitted this event, when one is configured. |
+| `inner_event` | string | The original SSE event type from the subagent stream (e.g., response.thinking.delta, response.text.delta). |
+| `inner_data` | object | The raw JSON payload from the subagent’s SSE event. The schema varies depending on inner_event. |
+
+**Example**
+
+```
+{
+  "subagent_id": "toolu_abc123",
+  "subagent_name": "MY_DB.MY_SCHEMA.SALES_AGENT",
+  "display_name": "Sales Agent",
+  "inner_event": "response.text.delta",
+  "inner_data": {
+    "text": "Let me analyze..."
+  }
+}
+```
+
 ## `error`
 
 Sent when a fatal error is encountered.
@@ -897,7 +945,12 @@ Returns a `CancelAgentRunResponse` object. If partial output was saved to the th
 `metadata.assistant_message_id` will be present and can be used as the `parent_message_id`
 for follow-up requests to continue the conversation.
 
-If the run has already completed or been canceled, returns 409 Conflict.
+If the cancellation could not be confirmed in time (for example, because the run is being rescheduled
+for execution on a different node), this endpoint returns `202 Accepted` with a `message` and no `metadata`.
+The run will be canceled when it is picked up for processing. Follow the run stream (via `GET /api/v2/cortex/agent/runs/{run_id}`)
+or the thread for its final status. You may also retry the cancellation request, which is idempotent.
+
+If the run has already completed or been canceled for over 5 minutes, returns 409 Conflict.
 
 ### Path parameters
 
@@ -912,6 +965,7 @@ Run successfully canceled. Returns metadata about the canceled run.
 | Field | Type | Description |
 | --- | --- | --- |
 | `metadata` | [ResponseMetadata](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-responsemetadata) | Metadata about the canceled run, including usage and message IDs. |
+| `message` | string | Set when the cancellation is pending (202 Accepted). |
 
 **Example**
 
@@ -934,15 +988,69 @@ Run successfully canceled. Returns metadata about the canceled run.
           "context_window": 128000,
           "model_role": "orchestration"
         }
-      ]
+      ],
+      "context": {
+        "model_name": "claude-opus-4-6",
+        "input_tokens": {
+          "total": 175,
+          "cache_read": 50,
+          "cache_write": 25,
+          "uncached": 100
+        },
+        "context_window_size": 1000000
+      }
     },
     "run_id": "4264-83472",
     "thread_id": 4264,
     "user_message_id": 83472,
     "assistant_message_id": 83473
-  }
+  },
+  "message": "Cancellation pending."
 }
 ```
+
+## Errors
+
+Errors might occur before the stream starts or after it starts.
+
+If a request fails before the stream starts, the API returns an HTTP error status code with a JSON body:
+
+```
+{
+  "message": "thread_id must be provided when using background mode",
+  "code": "399518",
+  "request_id": "<request_id>"
+}
+```
+
+The JSON body contains the following fields:
+
+| Field | Description |
+| --- | --- |
+| `message` | A description of the error. |
+| `code` | The Snowflake error code. Several errors can share a code. For example, `399518` is returned for many kinds of invalid input, so don’t rely on `code` alone to identify a specific error. |
+| `error_code` | Deprecated. Use `code` instead. This field might be absent or `null`. |
+| `request_id` | The unique ID of the request. Include this ID when you contact Snowflake Support. |
+
+The run endpoints can return the following HTTP status codes for errors:
+
+| Status code | Description |
+| --- | --- |
+| 400 Bad Request | The request isn’t valid. For example, `background` is `true` but the request doesn’t use a thread. |
+| 401 Unauthorized | The authorization token is missing or isn’t valid. |
+| 403 Forbidden | The role doesn’t have the privileges required for the request. |
+| 404 Not Found | The agent, database, schema, or run doesn’t exist, or the role can’t access it. |
+| 405 Method Not Allowed | The HTTP method isn’t supported for the endpoint. |
+| 408 Request Timeout | The request timed out. |
+| 409 Conflict | The request conflicts with the state of the run. For example, you cancel a run that has already completed or been canceled, or you connect to a run that completed more than 5 minutes ago. |
+| 429 Too Many Requests | A rate limit or usage quota was exceeded. See [Rate limits](https://docs.snowflake.com/user-guide/snowflake-cortex/cortex-agents#label-cortex-agents-rate-limits). |
+| 500 Internal Server Error | An internal error occurred. |
+| 503 Service Unavailable | The service is temporarily unavailable. |
+| 504 Gateway Timeout | The request timed out at the gateway. |
+
+If an error occurs after the stream starts, the HTTP status code is 200, the stream contains an `error` event, and the stream ends with a `done` event. The `error` event has the same `code`, `message`, and `request_id` fields as the HTTP error body. Handle errors that occur both before and after the stream starts in your application.
+
+Use the HTTP status code and the `code` field to decide how to handle an error. Don’t parse the `message` field, because its text might change.
 
 ## Schemas
 
@@ -1037,6 +1145,31 @@ Run successfully canceled. Returns metadata about the canceled run.
 {
   "tool_use_id": "toolu_123",
   "chart_spec": "{\"$schema\":\"https://vega.github.io/schema/vega-lite/v5.json\",\"data\":{...},\"mark\":\"bar\"}"
+}
+```
+
+## `ContextUsage`
+
+How much of the model’s context window the conversation occupies, taken from the last agent planning call in this request. Use this, not `tokens_consumed`, to show context usage: `tokens_consumed` sums every model call in the request, so it counts the same conversation once per call and can exceed the context window. Calls that are not part of the agent’s planning loop (summarization, routing, classifiers, guardrails) are not considered. Omitted when no planning call completed.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model_name` | string | Name of the model that served the last agent planning call. |
+| `input_tokens` | [InputTokens](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-inputtokens) |  |
+| `context_window_size` | integer | The context window size (in tokens) of `model_name`. |
+
+**Example**
+
+```
+{
+  "model_name": "claude-opus-4-6",
+  "input_tokens": {
+    "total": 175,
+    "cache_read": 50,
+    "cache_write": 25,
+    "uncached": 100
+  },
+  "context_window_size": 1000000
 }
 ```
 
@@ -1560,7 +1693,17 @@ Metadata about the response, including usage information.
         "context_window": 128000,
         "model_role": "orchestration"
       }
-    ]
+    ],
+    "context": {
+      "model_name": "claude-opus-4-6",
+      "input_tokens": {
+        "total": 175,
+        "cache_read": 50,
+        "cache_write": 25,
+        "uncached": 100
+      },
+      "context_window_size": 1000000
+    }
   },
   "run_id": "4264-83472",
   "thread_id": 4264,
@@ -2074,6 +2217,7 @@ Usage information for this request.
 | Field | Type | Description |
 | --- | --- | --- |
 | `tokens_consumed` | array of [TokensConsumed](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-tokensconsumed) | Token consumption details per model used in this request. Does not include tokens consumed by subagent runs this request dispatched; each subagent run is a separate request billed on its own. |
+| `context` | [ContextUsage](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-agent-run-contextusage) |  |
 
 **Example**
 
@@ -2094,7 +2238,17 @@ Usage information for this request.
       "context_window": 128000,
       "model_role": "orchestration"
     }
-  ]
+  ],
+  "context": {
+    "model_name": "claude-opus-4-6",
+    "input_tokens": {
+      "total": 175,
+      "cache_read": 50,
+      "cache_write": 25,
+      "uncached": 100
+    },
+    "context_window_size": 1000000
+  }
 }
 ```
 

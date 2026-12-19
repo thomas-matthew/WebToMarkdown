@@ -3,6 +3,32 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langchain/releases
 
+## 1.7.0 — 2026-12-15
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.7.0)
+
+- feat(langchain): deprecate the agent's v3 event streaming hooks (#42405)
+
+## 1.6.0 — 2026-12-10
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0)
+
+- feat(langchain): add native tool search mode (#42248)
+- feat(langchain): search tools added per user in `ToolSearchMiddleware` (#42213)
+- feat(langchain): add search-only loading to tool search (#42208)
+- feat(langchain): add dispatch loading to tool search (#42057)
+- feat(langchain): add embedding retriever for tool search (#42056)
+- feat(langchain): add client-side tool search middleware (#42055)
+- feat(langchain): add `fallback_on` to `ModelFallbackMiddleware` (#42349)
+
+## 1.5.3 — 2026-12-09
+
+[Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.5.3)
+
+- feat(core): raise `IncompleteStreamError` when a stream ends without a finish signal (#42321)
+- feat(langchain): time out stalled MCP calls and return failures to the model (#42249)
+- feat(core): give every `BaseMessage` an id by default (#42073)
+
 ## 1.5.2 — 2026-11-18
 
 [Release on GitHub](https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.5.2)

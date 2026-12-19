@@ -2,13 +2,18 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-**Predicted Outputs** enable you to speed up API responses from [Chat Completions](https://developers.openai.com/api/reference/resources/chat) when many of the output tokens are known ahead of time. This is most common when you are regenerating a text or code file with minor modifications. You can provide your prediction using the [`prediction` request parameter in Chat Completions](https://developers.openai.com/api/reference/resources/chat#chat-create-prediction).
+**Predicted Outputs** enable you to speed up API responses from [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) when many of the output tokens are known ahead of time. This is most common when you are regenerating a text or code file with minor modifications. You can provide your prediction using the [`prediction` request parameter in Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create#%28resource%29%20chat.completions%20%3E%20%28method%29%20create%20%3E%20%28params%29%200.non_streaming%20%3E%20%28param%29%20prediction%20%3E%20%28schema%29).
 
-Predicted Outputs are available today using the latest `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini`, and `gpt-4.1-nano` models. Read on to learn how to use Predicted Outputs to reduce latency in your applications.
+Predicted Outputs require a model that supports `prediction`. The remaining
+  supported models (`gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, and `gpt-4.1-mini`) are
+  [deprecated](https://developers.openai.com/api/docs/deprecations.md#2026-10-14-gpt-4-series-model-deprecations)
+  and shut down on January 14, 2027. The examples below are for existing
+  integrations. For new applications, see [Latency
+  optimization](https://developers.openai.com/api/docs/guides/latency-optimization.md).
 
 ## Code refactoring example
 
-Predicted Outputs are particularly useful for regenerating text documents and code files with small modifications. Let's say you want the [GPT-4o model](https://developers.openai.com/api/docs/models#gpt-4o) to refactor a piece of JavaScript or Java code, and convert the `username` property of the `User` class to be `email` instead:
+Predicted Outputs are particularly useful for regenerating text documents and code files with small modifications. Let's say you want `gpt-4.1` to refactor a piece of JavaScript or Java code, and convert the `username` property of the `User` class to be `email` instead:
 
 ```typescript
 class User {
@@ -33,7 +38,7 @@ Most of the file will be unchanged, except for the property declaration. If you 
 
 Below is an example of using the `prediction` parameter in our SDKs to predict that the final output of the model will be similar to our original code file, which we use as the prediction text.
 
-Refactor a JavaScript class with a Predicted Output
+Legacy example—Refactor a JavaScript class with a Predicted Output
 
 ```typescript
 import OpenAI from "openai";
@@ -323,7 +328,7 @@ Note that any rejected tokens are still billed like other completion tokens
 
 The latency gains of Predicted Outputs are even greater when you use streaming for API responses. Here is an example of the same code refactoring use case, but using streaming in the OpenAI SDKs instead.
 
-Predicted Outputs with streaming
+Legacy example—Predicted Outputs with streaming
 
 ```typescript
 import OpenAI from "openai";
@@ -684,14 +689,14 @@ This time, there were no rejected prediction tokens, because the entire content 
 
 When using Predicted Outputs, you should consider the following factors and limitations.
 
-- Predicted Outputs are only supported with the GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini, and GPT-4.1 nano series of models.
-- When providing a prediction, any tokens provided that are not part of the final completion are still charged at completion token rates. See the [`rejected_prediction_tokens` property of the `usage` object](https://developers.openai.com/api/reference/resources/chat#chat/object-usage) to see how many tokens are not used in the final response.
-- The following [API parameters](https://developers.openai.com/api/reference/resources/chat) are not supported when using Predicted Outputs:
+- Predicted Outputs are only supported with the GPT-4o, GPT-4o mini, GPT-4.1, and GPT-4.1 mini series of models.
+- When providing a prediction, any tokens provided that are not part of the final completion are still charged at completion token rates. See the [`rejected_prediction_tokens` property of the `usage` object](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create#%28resource%29%20chat.completions%20%3E%20%28model%29%20chat_completion%20%3E%20%28schema%29%20%3E%20%28property%29%20usage%20%2B%20%28resource%29%20completions%20%3E%20%28model%29%20completion_usage%20%3E%20%28schema%29%20%3E%20%28property%29%20completion_tokens_details%20%3E%20%28property%29%20rejected_prediction_tokens) to see how many tokens are not used in the final response.
+- The following [API parameters](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) are not supported when using Predicted Outputs:
   - `n`: values higher than 1 are not supported
   - `logprobs`: not supported
   - `presence_penalty`: values greater than 0 are not supported
   - `frequency_penalty`: values greater than 0 are not supported
-  - `audio`: Predicted Outputs are not compatible with [audio inputs and outputs](https://developers.openai.com/api/docs/guides/audio)
+  - `audio`: Predicted Outputs are not compatible with [audio inputs and outputs](https://developers.openai.com/api/docs/guides/audio.md)
   - `modalities`: Only `text` modalities are supported
   - `max_completion_tokens`: not supported
   - `tools`: Function calling is not currently supported with Predicted Outputs

@@ -15,6 +15,12 @@ The te
 
 Class
 
+### [BasePromptTemplate](https://reference.langchain.com/python/langchain-core/prompts/base/BasePromptTemplate)
+
+Base class for all prompt templates, returning a prompt.
+
+Class
+
 ### [ChatPromptTemplate](https://reference.langchain.com/python/langchain-core/prompts/chat/ChatPromptTemplate)
 
 Prompt template for chat models.
@@ -133,3 +139,64 @@ Class
 ### [StringPromptTemplate](https://reference.langchain.com/python/langchain-core/prompts/string/StringPromptTemplate)
 
 String prompt that exposes the format method, returning a prompt.
+
+## Functions
+
+Function
+
+### [format_document](https://reference.langchain.com/python/langchain-core/prompts/base/format_document)
+
+Format a document into a string based on a prompt template.
+
+First, this pulls information from the document from two sources:
+
+1. `page_content`: This takes the information from the `document.page_co
+
+Function
+
+### [aformat_document](https://reference.langchain.com/python/langchain-core/prompts/base/aformat_document)
+
+Async format a document into a string based on a prompt template.
+
+First, this pulls information from the document from two sources:
+
+1. `page_content`: This takes the information from the `document.p
+
+Function
+
+### [check_valid_template](https://reference.langchain.com/python/langchain-core/prompts/string/check_valid_template)
+
+Check that template string is valid.
+
+Function
+
+### [get_template_variables](https://reference.langchain.com/python/langchain-core/prompts/string/get_template_variables)
+
+Get the variables from the template.
+
+Function
+
+### [jinja2_formatter](https://reference.langchain.com/python/langchain-core/prompts/string/jinja2_formatter)
+
+Format a template using jinja2.
+
+Security
+
+As of LangChain 0.0.329, this method uses Jinja2's `SandboxedEnvironment` by
+default. However, this sandboxing should be treated as a b
+
+Function
+
+### [validate_jinja2](https://reference.langchain.com/python/langchain-core/prompts/string/validate_jinja2)
+
+Validate that the input variables are valid for the template.
+
+Issues a warning if missing or extra variables are found.
+
+Function
+
+### [load_prompt](https://reference.langchain.com/python/langchain-core/prompts/loading/load_prompt)
+
+deprecated
+
+Unified method for loading a prompt from LangChainHub or local filesystem.

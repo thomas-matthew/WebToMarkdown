@@ -1,4 +1,4 @@
-Classv1.7.12 (latest)●Since v1.6
+Classv1.9.1 (latest)●Since v1.6
 
 # ChatAnthropic
 
@@ -27,8 +27,8 @@ ChatAnthropic()
 from langchain_anthropic import ChatAnthropic
 
 model = ChatAnthropic(
-    model="claude-sonnet-4-5-20250929",
-    # temperature=,
+    model="claude-sonnet-5-5",
+    # reasoning_effort=,
     # max_tokens=,
     # timeout=,
     # max_retries=,
@@ -69,6 +69,34 @@ model.invoke(
 )
 ```
 
+**Custom HTTP or SDK clients:**
+
+Pass an HTTP client to change how requests are sent (TLS, transports,
+per-request auth) while the model keeps its own connection settings. Pass
+an SDK client to take over the connection entirely, for example to call
+Claude on Bedrock or Vertex AI.
+
+```python
+import anthropic
+from langchain_anthropic import ChatAnthropic
+
+# HTTP layer only: base URL, key, timeout and retries still come from here.
+# anthropic.Default(Async)HttpxClient always matches the HTTP library the
+# installed SDK uses (httpx2 for anthropic>=1, httpx before).
+model = ChatAnthropic(
+    model="claude-sonnet-5-5",
+    http_client=anthropic.DefaultHttpxClient(verify="/path/to/ca.pem"),
+    http_async_client=anthropic.DefaultAsyncHttpxClient(verify="/path/to/ca.pem"),
+)
+
+# Whole SDK client: connection settings come from the client instead.
+model = ChatAnthropic(
+    model="anthropic.claude-sonnet-5-5",
+    client=anthropic.AnthropicBedrock(aws_region="us-east-1"),
+    async_client=anthropic.AsyncAnthropicBedrock(aws_region="us-east-1"),
+)
+```
+
 **Note:**
 
 Any param which is not explicitly supported will be passed directly to
@@ -83,7 +111,7 @@ each time to the model is invoked.
 * [MESSAGE_COERCION_FAILURE](https://docs.langchain.com/oss/python/langchain/errors/MESSAGE_COERCION_FAILURE)
 * [Models](https://docs.langchain.com/oss/python/langchain/models)
 
-+11 more
++12 more
 
 ## Attributes
 
@@ -115,9 +143,13 @@ Number of most likely tokens to consider at each step.
 
 Total probability mass of tokens to consider at each step.
 
-### [default_request_timeout: float | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/default_request_timeout)
+### [default_request_timeout: float | anthropic.Timeout | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/default_request_timeout)
 
-Timeout for requests to Claude API.
+Timeout for requests to Claude API, in seconds or as an `anthropic.Timeout`.
+
+`None` (the default) means no timeout. When left unset and `http_client` /
+`http_async_client` is passed with its own non-default timeout, that client's
+timeout applies. Values `<= 0` are ignored, leaving the SDK default (10 minutes).
 
 ### [max_retries: int](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/max_retries)
 
@@ -143,6 +175,34 @@ Automatically read from env var `ANTHROPIC_API_KEY` if not provided.
 If `LANGSMITH_GATEWAY` is enabled and the base URL points at the gateway,
 `LANGSMITH_GATEWAY_API_KEY` is used instead.
 
+### [anthropic_auth_token: SecretStr | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/anthropic_auth_token)
+
+Bearer token, forwarded to the anthropic client as `auth_token`.
+
+For deployments that authenticate with an `Authorization: Bearer`
+credential instead of an API key. Not read from the environment here: when
+no explicit credential is configured on this model, the anthropic SDK's own
+resolution reads `ANTHROPIC_AUTH_TOKEN` (see `credentials`).
+
+### [credentials: Any | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/credentials)
+
+An anthropic SDK credentials provider (`anthropic.lib.credentials`
+`AccessTokenProvider`), forwarded verbatim to the client.
+
+Enables authentication modes where no static API key exists, such as
+workload identity federation, where the provider mints short-lived access
+tokens on demand.
+
+When none of `api_key`, `auth_token`, or `credentials` is set, client
+construction defers to the anthropic SDK's own credential resolution:
+`ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` environment variables,
+profiles, and workload identity federation environment variables. If a
+static credential is supplied alongside a provider, the SDK logs a warning
+and the static credential wins.
+
+Not serialized: a model saved with `dumpd` or `dumps` and loaded again has
+no provider, so pass `credentials` again after loading.
+
 ### [anthropic_proxy: str | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/anthropic_proxy)
 
 Proxy to use for the Anthropic clients, will be used for every API call.
@@ -153,6 +213,76 @@ variable.
 ### [default_headers: Mapping[str, str] | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/default_headers)
 
 Headers to pass to the Anthropic clients, will be used for every API call.
+
+### [http_client: Any | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/http_client)
+
+HTTP client for sync invocations, passed to the Anthropic SDK as is.
+
+Use it for custom TLS (`verify=`, CA bundles, mTLS), transports, connection
+limits, or per-request auth through httpx's `auth=` hook. The model's base URL,
+timeout, retries and headers still apply on top of it.
+
+The client must come from the HTTP library the installed `anthropic` SDK is
+built on: `httpx2` for `anthropic>=1`, `httpx` before that. Passing the other
+one raises a `TypeError` from the SDK. Build it with
+`anthropic.DefaultHttpxClient(...)`, which always matches the installed SDK
+and keeps its default connection limits:
+
+```python
+import anthropic
+
+model = ChatAnthropic(
+    model="claude-sonnet-5-5",
+    http_client=anthropic.DefaultHttpxClient(verify="/path/to/ca.pem"),
+)
+```
+
+Only used for sync invocations; set `http_async_client` for async ones. The
+model does not close it. Cannot be combined with `anthropic_proxy` (set the
+proxy on the client instead) or with `client`.
+
+### [http_async_client: Any | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/http_async_client)
+
+HTTP client for async invocations, passed to the Anthropic SDK as is.
+
+Same rules as `http_client`. Build it with
+`anthropic.DefaultAsyncHttpxClient(...)`. Only used for async invocations; set
+`http_client` for sync ones. Cannot be combined with `anthropic_proxy` or with
+`async_client`.
+
+### [client: Any | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/client)
+
+Anthropic SDK client for sync invocations, used as is.
+
+For when the HTTP layer isn't enough: another platform (`AnthropicBedrock`,
+`AnthropicBedrockMantle`, `AnthropicVertex`, `AnthropicFoundry`), credentials
+the SDK resolves itself, or a client shared with other code. Pass any client
+with the `anthropic.Anthropic` interface.
+
+The model sends every request through this client, so its own connection
+settings do not apply: `api_key`, `base_url`, `default_headers`,
+`default_request_timeout`, `max_retries` and `anthropic_proxy` are ignored,
+as are the LangSmith gateway headers. Configure those on the client.
+
+```python
+from anthropic import AnthropicBedrock
+
+model = ChatAnthropic(
+    model="anthropic.claude-sonnet-5-5",
+    client=AnthropicBedrock(aws_region="us-east-1"),
+)
+```
+
+Only used for sync invocations; set `async_client` for async ones. The model
+does not close it. Cannot be combined with `http_client`.
+
+### [async_client: Any | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/async_client)
+
+Anthropic SDK client for async invocations, used as is.
+
+Same rules as `client`, for an `anthropic.AsyncAnthropic`-compatible client
+such as `AsyncAnthropicBedrock`. Only used for async invocations; set `client`
+for sync ones. Cannot be combined with `http_async_client`.
 
 ### [betas: list[str] | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/betas)
 
@@ -173,6 +303,20 @@ Whether to include usage metadata in streaming output.
 
 If `True`, additional message chunks will be generated during the stream including
 usage metadata.
+
+### [stream_chunk_timeout: float | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/stream_chunk_timeout)
+
+Deadline in seconds for opening an async stream or waiting for an event.
+
+The opening deadline includes SDK retries and backoff. Once open, the timer
+runs only while waiting for the next event. Keepalive pings reset it so Claude
+can keep thinking without sending text.
+
+Defaults to 120 seconds. Set `LANGCHAIN_ANTHROPIC_STREAM_CHUNK_TIMEOUT_S`
+to override the default or use `None` or `0` to disable the timeout. Negative
+values fall back to the default with a warning. If the deadline expires,
+raises `StreamChunkTimeoutError` and logs a warning. Sync streaming and
+non-streaming calls are unchanged.
 
 ### [thinking: dict[str, Any] | None](https://reference.langchain.com/python/langchain-anthropic/chat_models/ChatAnthropic/thinking)
 
@@ -354,7 +498,7 @@ This uses Anthropic's official [token counting API](https://platform.claude.com/
 
 ### Attributes
 
-[rate_limiter](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/rate_limiter) [disable_streaming](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/disable_streaming) [output_version](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/output_version) [profile](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/profile) [OutputType](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/OutputType)
+[rate_limiter](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/rate_limiter) [disable_streaming](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/disable_streaming) [require_finish_signal](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/require_finish_signal) [output_version](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/output_version) [profile](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/profile) [OutputType](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/OutputType)
 
 ### Methods
 
@@ -400,7 +544,7 @@ This uses Anthropic's official [token counting API](https://platform.claude.com/
 
 [get_name](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_name) [get_input_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_input_schema) [get_input_jsonschema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_input_jsonschema) [get_output_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_output_schema) [get_output_jsonschema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_output_jsonschema) [config_schema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/config_schema) [get_config_jsonschema](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_config_jsonschema) [get_graph](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_graph) [get_prompts](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/get_prompts) [pipe](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pipe) [pick](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/pick) [assign](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/assign) [invoke](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/invoke) [ainvoke](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/ainvoke) [batch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch) [batch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/batch_as_completed) [abatch](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch) [abatch_as_completed](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/abatch_as_completed) [stream](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/stream) [astream](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream) [astream_log](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_log) [astream_events](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_events) [stream_events](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/stream_events) [transform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/transform) [atransform](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/atransform) [bind](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/bind) [with_config](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_config) [with_listeners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_listeners) [with_alisteners](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_alisteners) [with_types](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_types) [with_retry](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_retry) [map](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/map) [with_fallbacks](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/with_fallbacks) [as_tool](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/as_tool)
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1352)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1363)
 
 Version History
 
@@ -426,7 +570,7 @@ is_lc_serializable(
 
 ---
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1668)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1854)
 
 ---
 
@@ -454,7 +598,7 @@ get_lc_namespace(
 
 ---
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1673)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1859)
 
 ---
 
@@ -477,7 +621,7 @@ set_default_max_tokens(
 
 ---
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1721)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1911)
 
 ---
 
@@ -500,7 +644,7 @@ build_extra(
 
 ---
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1733)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L1929)
 
 ---
 
@@ -544,17 +688,17 @@ class GetPrice(BaseModel):
 
     product: str = Field(..., description="The product to look up.")
 
-model = ChatAnthropic(model="claude-sonnet-4-5-20250929", temperature=0)
+model = ChatAnthropic(model="claude-sonnet-5-5")
 model_with_tools = model.bind_tools([GetWeather, GetPrice])
 model_with_tools.invoke(
     "What is the weather like in San Francisco",
 )
 # -> AIMessage(
 #     content=[
-#         {'text': '<thinking>\nBased on the user\'s question, the relevant function to call is GetWeather, which requires the "location" parameter.\n\nThe user has directly specified the location as "San Francisco". Since San Francisco is a well known city, I can reasonably infer they mean San Francisco, CA without needing the state specified.\n\nAll the required parameters are provided, so I can proceed with the API call.\n</thinking>', 'type': 'text'},
-#         {'text': None, 'type': 'tool_use', 'id': 'toolu_01SCgExKzQ7eqSkMHfygvYuu', 'name': 'GetWeather', 'input': {'location': 'San Francisco, CA'}}
+#         {'type': 'thinking', 'thinking': '', 'signature': '...'},
+#         {'type': 'tool_use', 'id': 'toolu_01SCgExKzQ7eqSkMHfygvYuu', 'name': 'GetWeather', 'input': {'location': 'San Francisco, CA'}}
 #     ],
-#     response_metadata={'id': 'msg_01GM3zQtoFv8jGQMW7abLnhi', 'model': 'claude-sonnet-4-5-20250929', 'stop_reason': 'tool_use', 'stop_sequence': None, 'usage': {'input_tokens': 487, 'output_tokens': 145}},
+#     response_metadata={'id': 'msg_01GM3zQtoFv8jGQMW7abLnhi', 'model': 'claude-sonnet-5-5', 'stop_reason': 'tool_use', 'stop_sequence': None, 'usage': {'input_tokens': 487, 'output_tokens': 145}},
 #     id='run-87b1331e-9251-4a68-acef-f0a018b639cc-0'
 # )
 ```
@@ -571,7 +715,7 @@ model_with_tools.invoke(
 
 ---
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L2747)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L3027)
 
 ---
 
@@ -607,7 +751,7 @@ with_structured_output(
 from langchain_anthropic import ChatAnthropic
 from pydantic import BaseModel, Field
 
-model = ChatAnthropic(model="claude-sonnet-4-5")
+model = ChatAnthropic(model="claude-sonnet-5-5")
 
 class Movie(BaseModel):
     """A movie with details."""
@@ -651,7 +795,7 @@ If `include_raw` is `True`, then `Runnable` outputs a `dict` with keys:
 
 ---
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L2952)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L3232)
 
 ---
 
@@ -684,7 +828,7 @@ get_num_tokens_from_messages(
     from langchain_anthropic import ChatAnthropic
     from langchain_core.messages import HumanMessage, SystemMessage
 
-    model = ChatAnthropic(model="claude-sonnet-4-5-20250929")
+    model = ChatAnthropic(model="claude-sonnet-5-5")
 
     messages = [
         SystemMessage(content="You are a scientist"),
@@ -704,7 +848,7 @@ get_num_tokens_from_messages(
     from langchain_core.messages import HumanMessage
     from langchain_core.tools import tool
 
-    model = ChatAnthropic(model="claude-sonnet-4-5-20250929")
+    model = ChatAnthropic(model="claude-sonnet-5-5")
 
     @tool(parse_docstring=True)
     def get_weather(location: str) -> str:
@@ -735,4 +879,4 @@ get_num_tokens_from_messages(
 
 ---
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b660fc7a4371db238d088fb4f8f9c0a40fa26251/libs/partners/anthropic/langchain_anthropic/chat_models.py#L3123)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/dd0d25c01c717ff027e29a4b0d34594896fce218/libs/partners/anthropic/langchain_anthropic/chat_models.py#L3403)

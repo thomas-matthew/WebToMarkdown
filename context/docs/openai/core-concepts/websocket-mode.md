@@ -16,8 +16,8 @@ Because the connection stays open and each turn sends only incremental input, We
 
 Install the WebSocket dependencies with `pip install "openai[realtime]>=3.8.0"` for Python, `npm install openai@^7.10.0 ws` for JavaScript, or `gem install openai async-websocket` for Ruby.
 
-For Go, run `go get github.com/openai/openai-go/v3@v3.105.0`.
-For Java, add the Maven dependency `com.openai:openai-java:4.105.0` for these examples.
+For Go, run `go get github.com/openai/openai-go/v3@v3.111.0`.
+For Java, add the Maven dependency `com.openai:openai-java:4.119.0` for these examples.
 These Go and Java SDK versions provide native Responses WebSocket support.
 
 In WebSocket mode, start each turn by sending a `response.create` event from the client. The payload mirrors the normal [Responses create body](https://developers.openai.com/api/reference/resources/responses/methods/create), except that transport-specific fields like `stream` and `background` are not used.
@@ -33,7 +33,7 @@ try {
   ws.send({
     type: "response.create",
     stream_id: "main",
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     store: false,
     input: [
       {
@@ -76,7 +76,7 @@ client = OpenAI()
 with client.responses.connect() as connection:
     connection.response.create(
         stream_id="main",
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         store=False,
         input=[
             {
@@ -107,7 +107,7 @@ if err != nil {
 }
 defer conn.Close()
 if err := conn.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-	Model: "gpt-6.2-astra",
+	Model: "gpt-6.3-astra",
 	Store: openai.Bool(false),
 	Input: responses.ResponsesClientEventResponseCreateInputUnionParam{
 		OfString: openai.String("Find fizz_buzz()"),
@@ -138,7 +138,7 @@ try (var conn = client.responses().connect()) {
   conn.send(
       ResponsesClientEvent.ofResponseCreate(
           ResponsesClientEvent.ResponseCreate.builder()
-              .model("gpt-6.2-astra")
+              .model("gpt-6.3-astra")
               .store(false)
               .input("Find fizz_buzz()")
               .streamId("main")
@@ -178,7 +178,7 @@ Sync do |task|
   task.with_timeout(120) do
     client.responses.connect(request_options: { timeout: 10 }) do |connection|
       connection.response.create(
-        stream_id: "main", model: "gpt-6.2-astra", store: false,
+        stream_id: "main", model: "gpt-6.3-astra", store: false,
         input: [
           {
             role: "user",
@@ -197,7 +197,7 @@ Clients can optionally warm up request state by sending `response.create` with `
 
 ## Continue with incremental inputs
 
-To add user instructions while a response is still running, use [Mid-turn steering](https://developers.openai.com/api/docs/guides/steering). Steering preserves completed work and includes the new instructions in a continuation. Use the following `response.create` pattern for ordinary between-turn continuation and tool results.
+To add user instructions while a response is still running, use [Mid-turn steering](https://developers.openai.com/api/docs/guides/steering.md). Steering preserves completed work and includes the new instructions in a continuation. Use the following `response.create` pattern for ordinary between-turn continuation and tool results.
 
 To continue a run, send another `response.create` with:
 
@@ -209,7 +209,7 @@ import OpenAI from "openai";
 import { ResponsesWS } from "openai/resources/responses/ws";
 
 const client = new OpenAI();
-const model = "gpt-6.2-astra";
+const model = "gpt-6.3-astra";
 
 const tools: OpenAI.Responses.Tool[] = [
   {
@@ -294,7 +294,7 @@ from openai.resources.responses.responses import ResponsesConnection
 from openai.types.responses import FunctionToolParam, Response
 
 client = OpenAI()
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 tools: list[FunctionToolParam] = [
     {
         "type": "function",
@@ -387,7 +387,7 @@ if err != nil {
 }
 defer conn.Close()
 if err := conn.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-	Model: "gpt-6.2-astra",
+	Model: "gpt-6.3-astra",
 	Store: openai.Bool(false),
 	Input: responses.ResponsesClientEventResponseCreateInputUnionParam{
 		OfString: openai.String("Find the failing test and suggest a fix."),
@@ -423,7 +423,7 @@ if callID == "" {
 // The result is a local demo fixture; carry the real response and call IDs.
 result := `{"test":"test_fizz_buzz","failure":"Expected FizzBuzz for 15, got Fizz."}`
 if err := conn.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-	Model:              "gpt-6.2-astra",
+	Model:              "gpt-6.3-astra",
 	StreamID:           openai.String("main"),
 	Store:              openai.Bool(false),
 	PreviousResponseID: openai.String(first.ID),
@@ -481,7 +481,7 @@ try (var conn = client.responses().connect()) {
   conn.send(
       ResponsesClientEvent.ofResponseCreate(
           ResponsesClientEvent.ResponseCreate.builder()
-              .model("gpt-6.2-astra")
+              .model("gpt-6.3-astra")
               .store(false)
               .input("Find the failing test and suggest a fix.")
               .streamId("main")
@@ -505,7 +505,7 @@ try (var conn = client.responses().connect()) {
   conn.send(
       ResponsesClientEvent.ofResponseCreate(
           ResponsesClientEvent.ResponseCreate.builder()
-              .model("gpt-6.2-astra")
+              .model("gpt-6.3-astra")
               .streamId("main")
               .store(false)
               .previousResponseId(first.id())
@@ -574,7 +574,7 @@ Sync do |task|
   task.with_timeout(120) do
     client.responses.connect(request_options: { timeout: 10 }) do |connection|
       connection.response.create(
-        stream_id: "main", model: "gpt-6.2-astra", store: false,
+        stream_id: "main", model: "gpt-6.3-astra", store: false,
         input: "Find the failing test and suggest a fix.", tools: tools,
         tool_choice: {
           type: "function",
@@ -593,7 +593,7 @@ Sync do |task|
         failure: 'Expected "FizzBuzz" for 15, got "Fizz".'
       }
       connection.response.create(
-        stream_id: "main", model: "gpt-6.2-astra", store: false,
+        stream_id: "main", model: "gpt-6.3-astra", store: false,
         previous_response_id: response.id,
         input: [
           {
@@ -628,6 +628,8 @@ If a `previous_response_id` is not in the in-memory cache, behavior depends on w
 
 If a same-lane continuation returns a `4xx` or `5xx`, the service evicts the referenced `previous_response_id` from the connection-local cache. A cross-lane fork that returns an error preserves the shared parent so the source lane can continue.
 
+The default [`image.context_compression`](https://developers.openai.com/api/docs/guides/prompt-caching.md#switching-between-websocket-and-http-with-tool-images) setting (`auto`) can resolve differently over WebSocket and HTTP. If you replay the same tool images over HTTP for a custom summary, this can reduce prompt cache reuse. Check `response.image.context_compression` in the `response.completed` event. If present, pass that value (`enabled` or `disabled`) on the HTTP request when using the same model. The prompt cache is separate from the connection-local cache of response IDs.
+
 ## Compaction and creating new responses
 
 If you are using compaction, there are two different continuation patterns:
@@ -640,6 +642,8 @@ When you enable server-side compaction (`context_management` with `compact_thres
 
 The standalone [`/responses/compact` endpoint](https://developers.openai.com/api/reference/resources/responses/methods/compact) returns a new compacted input window, not a response ID. After compaction, create a new response on your WebSocket connection using the compacted window as `input` (plus the next user/tool items).
 
+If the window contains tool images, check [`image.context_compression`](https://developers.openai.com/api/docs/guides/prompt-caching.md#switching-between-websocket-and-http-with-tool-images) on the WebSocket response. If it reports `enabled` or `disabled`, pass that value on the HTTP compact request when using the same model. This helps the compact request reuse the cached prefix of the original history. The compacted window can change the prefix for later requests.
+
 Start a new chain by omitting `previous_response_id` or setting it to `null`. Pass the compacted output as-is; do not prune the returned window.
 
 ```typescript
@@ -647,7 +651,7 @@ import { toResponseInputItems } from "openai/lib/responses/ResponseInputItems";
 
 // Compact your current window with an HTTP request.
 const compacted = await client.responses.compact({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: longInputItems,
 });
 const nextInput = toResponseInputItems(compacted.output);
@@ -663,7 +667,7 @@ try {
   ws.send({
     type: "response.create",
     stream_id: "main",
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     store: false,
     input: nextInput,
     tools: [],
@@ -700,7 +704,7 @@ from openai.types.responses import ResponseInputParam
 
 # Compact your current window (HTTP call).
 compacted = client.responses.compact(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=long_input_items_array,
 )
 next_input = cast(
@@ -719,7 +723,7 @@ next_input.append(
 with client.responses.connect() as connection:
     connection.response.create(
         stream_id="main",
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         store=False,
         input=next_input,
         tools=[],
@@ -751,7 +755,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	client := openai.NewClient()
-	compacted, err := client.Responses.Compact(ctx, responses.ResponseCompactParams{Model: "gpt-6.2-astra", Input: responses.ResponseCompactParamsInputUnion{OfResponseInputItemArray: responses.ResponseInputParam{responses.ResponseInputItemParamOfMessage("Find the failing test.", responses.EasyInputMessageRoleUser)}}})
+	compacted, err := client.Responses.Compact(ctx, responses.ResponseCompactParams{Model: "gpt-6.3-astra", Input: responses.ResponseCompactParamsInputUnion{OfResponseInputItemArray: responses.ResponseInputParam{responses.ResponseInputItemParamOfMessage("Find the failing test.", responses.EasyInputMessageRoleUser)}}})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -769,7 +773,7 @@ func main() {
 		log.Fatal(err)
 	}
 	defer conn.Close()
-	if err := conn.Create(ctx, responses.ResponsesClientEventResponseCreateParam{StreamID: openai.String("main"), Model: "gpt-6.2-astra", Store: openai.Bool(false), Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input}, Tools: []responses.ToolUnionParam{}}); err != nil {
+	if err := conn.Create(ctx, responses.ResponsesClientEventResponseCreateParam{StreamID: openai.String("main"), Model: "gpt-6.3-astra", Store: openai.Bool(false), Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input}, Tools: []responses.ToolUnionParam{}}); err != nil {
 		log.Fatal(err)
 	}
 	response, err := conn.FinalResponse(ctx)
@@ -803,7 +807,7 @@ try {
           .responses()
           .compact(
               ResponseCompactParams.builder()
-                  .model("gpt-6.2-astra")
+                  .model("gpt-6.3-astra")
                   .inputOfResponseInputItems(input)
                   .build());
   var next = new ArrayList<ResponseInputItem>();
@@ -819,7 +823,7 @@ try {
     connection.send(
         ResponsesClientEvent.ofResponseCreate(
             ResponsesClientEvent.ResponseCreate.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .streamId("main")
                 .store(false)
                 .inputOfResponse(next)
@@ -856,7 +860,7 @@ end
 
 client = OpenAI::Client.new
 compacted = client.responses.compact(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :user,
@@ -874,7 +878,7 @@ Sync do |task|
   task.with_timeout(120) do
     client.responses.connect(request_options: { timeout: 10 }) do |connection|
       connection.response.create(
-        stream_id: "main", model: "gpt-6.2-astra", store: false,
+        stream_id: "main", model: "gpt-6.3-astra", store: false,
         input: next_input, tools: []
       )
       puts(wait_for_response(connection).output_text)
@@ -967,7 +971,7 @@ function sendCreate(
   ws.send({
     type: "response.create",
     stream_id: streamId,
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     store: false,
     input: [
       {
@@ -1090,7 +1094,7 @@ def send_create(
         previous_response_id = latest_response_id_by_lane.get(stream_id)
     connection.response.create(
         stream_id=stream_id,
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         store=False,
         input=[
             {
@@ -1184,7 +1188,7 @@ import (
 
 func sendCreate(ctx context.Context, conn *responses.ResponseConnection, lane, text, parent string) error {
 	input := responses.ResponseInputParam{responses.ResponseInputItemParamOfMessage(text, responses.EasyInputMessageRoleUser)}
-	command := responses.ResponsesClientEventResponseCreateParam{StreamID: openai.String(lane), Model: "gpt-6.2-astra", Store: openai.Bool(false), Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input}}
+	command := responses.ResponsesClientEventResponseCreateParam{StreamID: openai.String(lane), Model: "gpt-6.3-astra", Store: openai.Bool(false), Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input}}
 	if parent != "" {
 		command.PreviousResponseID = openai.String(parent)
 	}
@@ -1305,7 +1309,7 @@ static void send(ResponseConnection.Lane lane, String streamId, String text, Str
   var builder =
       ResponsesClientEvent.ResponseCreate.builder()
           .streamId(streamId)
-          .model("gpt-6.2-astra")
+          .model("gpt-6.3-astra")
           .store(false)
           .inputOfResponse(
               List.of(
@@ -1344,7 +1348,7 @@ require "json"
 def send_create(connection, stream_id, text, previous_response_id = nil)
   payload = {
     stream_id: stream_id,
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     store: false,
     input: [
       {
@@ -1491,7 +1495,7 @@ When the server can associate an error with a named lane, the error event includ
 
 ## Related guides
 
-- [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-- [Streaming API responses](https://developers.openai.com/api/docs/guides/streaming-responses)
-- [Responses streaming events reference](https://developers.openai.com/api/reference/resources/responses)
+- [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state.md)
+- [Streaming API responses](https://developers.openai.com/api/docs/guides/streaming-responses.md)
+- [Responses streaming events reference](https://developers.openai.com/api/reference/resources/responses/streaming-events)
 - [Responses WebSocket events reference](https://developers.openai.com/api/reference/resources/responses/websocket-events)

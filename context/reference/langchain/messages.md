@@ -51,7 +51,7 @@ is encoded inside the `content` field.
 
 Class
 
-### [ToolCall](https://reference.langchain.com/python/langchain-core/messages/content/ToolCall)
+### [ToolCall](https://reference.langchain.com/python/langchain-core/messages/tool/ToolCall)
 
 Represents an AI's request to call a tool.
 
@@ -66,13 +66,12 @@ Here we add an `error` key to surface errors made during generation
 
 Class
 
-### [ToolCallChunk](https://reference.langchain.com/python/langchain-core/messages/content/ToolCallChunk)
+### [ToolCallChunk](https://reference.langchain.com/python/langchain-core/messages/tool/ToolCallChunk)
 
 A chunk of a tool call (yielded when streaming).
 
-When merging `ToolCallChunks` (e.g., via `AIMessageChunk.__add__`),
-all string attributes are concatenated. Chunks are only merged if their
-values of
+When merging `ToolCallChunk` objects (e.g., via `AIMessageChunk.__add__`), all
+string attributes are concatenated. Chunks are only merged if their val
 
 Class
 

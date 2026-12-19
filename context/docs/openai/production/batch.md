@@ -2,11 +2,11 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-Learn how to use OpenAI's Batch API to send asynchronous groups of requests with 50% lower costs, a queued-token limit separate from per-minute limits, and a clear 24-hour turnaround time. The service is ideal for processing jobs that don't require immediate responses. You can also [explore the API reference directly here](https://developers.openai.com/api/reference/resources/batches).
+Learn how to use OpenAI's Batch API to send asynchronous groups of requests with 50% lower costs, a queued-token limit separate from per-minute limits, and a 24-hour completion window. The service is ideal for processing jobs that don't require immediate responses. See the API reference to [create a batch](https://developers.openai.com/api/reference/resources/batches/methods/create) or [check its status](https://developers.openai.com/api/reference/resources/batches/methods/retrieve).
 
 ## Overview
 
-While some uses of the OpenAI Platform require you to send synchronous requests, there are many cases where requests do not need an immediate response or [rate limits](https://developers.openai.com/api/docs/guides/rate-limits) prevent you from executing a large number of queries quickly. Batch processing jobs are often helpful in use cases like:
+While some uses of the OpenAI Platform require you to send synchronous requests, there are many cases where requests do not need an immediate response or [rate limits](https://developers.openai.com/api/docs/guides/rate-limits.md) prevent you from executing a large number of queries quickly. Batch processing jobs are often helpful in use cases like:
 
 1. Running evaluations
 2. Classifying large datasets
@@ -18,7 +18,7 @@ Compared to using standard endpoints directly, Batch API has:
 
 1. **Better cost efficiency:** 50% cost discount compared to synchronous APIs
 2. **Higher rate limits:** [Substantially more headroom](https://platform.openai.com/settings/organization/limits) compared to the synchronous APIs
-3. **Fast completion times:** Each batch completes within 24 hours (and often more quickly)
+3. **24-hour completion window:** Batches that do not finish within the window [expire](#batch-expiration), with completed results still available
 
 ## Getting started
 
@@ -26,19 +26,19 @@ Compared to using standard endpoints directly, Batch API has:
 
 Batches start with a `.jsonl` file where each line contains the details of an individual request to the API. For now, the available endpoints are:
 
-- `/v1/responses` ([Responses API](https://developers.openai.com/api/reference/resources/responses))
-- `/v1/chat/completions` ([Chat Completions API](https://developers.openai.com/api/reference/resources/chat))
-- `/v1/embeddings` ([Embeddings API](https://developers.openai.com/api/reference/resources/embeddings))
-- `/v1/completions` ([Completions API](https://developers.openai.com/api/reference/resources/completions))
-- `/v1/moderations` ([Moderation guide](https://developers.openai.com/api/docs/guides/moderation))
-- `/v1/images/generations` ([Images API](https://developers.openai.com/api/reference/resources/images))
-- `/v1/images/edits` ([Images API](https://developers.openai.com/api/reference/resources/images))
+- `/v1/responses` ([Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create))
+- `/v1/chat/completions` ([Chat Completions API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create))
+- `/v1/embeddings` ([Embeddings API](https://developers.openai.com/api/reference/resources/embeddings/methods/create))
+- `/v1/completions` ([Completions API](https://developers.openai.com/api/reference/resources/completions/methods/create))
+- `/v1/moderations` ([Moderation guide](https://developers.openai.com/api/docs/guides/moderation.md))
+- `/v1/images/generations` ([Images API](https://developers.openai.com/api/reference/resources/images/methods/generate))
+- `/v1/images/edits` ([Images API](https://developers.openai.com/api/reference/resources/images/methods/edit))
 
 For a given input file, the parameters in each line's `body` field are the same as the parameters for the underlying endpoint. Each request must include a unique `custom_id` value, which you can use to reference results after completion. Here's an example of an input file with 2 requests. Note that each input file can only include requests to a single model.
 
 When targeting `/v1/moderations`, include an `input` field in every request body. Batch accepts plain-text inputs and content arrays with text or image inputs using `omni-moderation-latest`. The Batch worker rejects requests that set `stream=true`, matching the synchronous moderation endpoint.
 
-The Batch API doesn't support `omni-moderation-csam-latest`. Approved organizations can use the [CSAM classifier](https://developers.openai.com/api/docs/guides/csam-classifier) with a synchronous request.
+The Batch API doesn't support `omni-moderation-csam-latest`. Approved organizations can use the [CSAM classifier](https://developers.openai.com/api/docs/guides/csam-classifier.md) with a synchronous request.
 
 ```jsonl
 {"custom_id": "request-1", "method": "POST", "url": "/v1/responses", "body": {"model": "gpt-6-luna", "input": "Reply with the word blue.", "reasoning": {"effort": "none"}, "max_output_tokens": 64}}
@@ -60,7 +60,7 @@ Prefer referencing remote assets with `image_url` (instead of base64 blobs) to
 
 ### 2. Upload your batch input file
 
-Similar to our [Fine-tuning API](https://developers.openai.com/api/docs/guides/model-optimization), you must first upload your input file so that you can reference it correctly when kicking off batches. Upload your `.jsonl` file using the [Files API](https://developers.openai.com/api/reference/resources/files).
+Similar to our [Fine-tuning API](https://developers.openai.com/api/docs/guides/model-optimization.md), you must first upload your input file so that you can reference it correctly when kicking off batches. Upload your `.jsonl` file using the [Files API](https://developers.openai.com/api/reference/resources/files/methods/create).
 
 Upload files for Batch API
 
@@ -273,7 +273,7 @@ openai batches create \
 ```
 
 
-This request will return a [Batch object](https://developers.openai.com/api/reference/resources/batches) with metadata about your batch:
+This request will return a [Batch object](https://developers.openai.com/api/reference/resources/batches/methods/retrieve#%28resource%29%20batches%20%3E%20%28model%29%20batch%20%3E%20%28schema%29) with metadata about your batch:
 
 ```json
 {
@@ -386,7 +386,7 @@ The status of a given Batch object can be any of the following:
 
 ### 5. Retrieve the results
 
-Once the batch is complete, you can download the output by making a request against the [Files API](https://developers.openai.com/api/reference/resources/files) via the `output_file_id` field from the Batch object and writing it to a file on your machine, in this case `batch_output.jsonl`
+Once the batch is complete, you can download the output by making a request against the [Files API](https://developers.openai.com/api/reference/resources/files/methods/content) via the `output_file_id` field from the Batch object and writing it to a file on your machine, in this case `batch_output.jsonl`
 
 Retrieving the batch results
 
@@ -453,6 +453,23 @@ try (HttpResponse content = client.files().content(fileId)) {
   Files.copy(
       content.body(), Path.of("batch_output.jsonl"), StandardCopyOption.REPLACE_EXISTING);
 }
+```
+
+```csharp
+using OpenAI.Files;
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
+    ?? throw new InvalidOperationException("Set OPENAI_API_KEY before running this sample.");
+OpenAIFileClient client = new(key);
+
+// Replace with the output_file_id from your completed batch.
+string fileId = "file-xyz123";
+BinaryData content = await client.DownloadFileAsync(fileId);
+if (content.ToMemory().IsEmpty)
+{
+    throw new InvalidDataException("The batch output file is empty.");
+}
+await File.WriteAllBytesAsync("batch_output.jsonl", content.ToArray());
 ```
 
 ```ruby
@@ -566,6 +583,8 @@ openai batches cancel \
 ```
 
 
+After the status changes to `cancelled`, check the Batch object's `output_file_id`. If present, [retrieve the partial results](#5-retrieve-the-results). [Completed work is still billed](https://help.openai.com/en/articles/9197833-batch-api-faq). Before retrying, match results to input requests by `custom_id` and resubmit only requests that did not succeed.
+
 ### 7. Get a list of all batches
 
 At any time, you can see all your batches. For users with many batches, you can use the `limit` and `after` parameters to paginate your results.
@@ -663,16 +682,16 @@ openai batches list \
 
 ## Model availability
 
-Most models support the Batch API. Check the [model reference](https://developers.openai.com/api/docs/models) for your model. GPT-6.2 Astra and GPT-6.2 Sol support US and EU data residency with Batch processing. GPT-6 Sol and Luna support EU data residency with Standard, Flex, and Batch processing. See [data residency eligibility](https://developers.openai.com/api/docs/guides/data-residency#which-models-and-features-are-eligible-for-data-residency).
+Most models support the Batch API. Check the [model reference](https://developers.openai.com/api/docs/models) for your model. GPT-6.2 Astra and GPT-6.2 Sol support US and EU data residency with Batch processing. GPT-6 Sol and Luna support EU data residency with Standard, Flex, and Batch processing. See [data residency eligibility](https://developers.openai.com/api/docs/guides/data-residency.md#which-models-and-features-are-eligible-for-data-residency).
 
-GPT-Image-2.5 supports batch image generation and editing with `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst`, including their `2026-09-08` snapshots. Use `/v1/images/generations` or `/v1/images/edits` and see [image generation pricing](https://developers.openai.com/api/docs/pricing?multimodal-image-pricing=batch#image-generation) for Batch rates.
+GPT-Image-2.5 supports batch image generation and editing with `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst`, including their `2026-09-08` snapshots. Use `/v1/images/generations` or `/v1/images/edits` and see [image generation pricing](https://developers.openai.com/api/docs/pricing.md?multimodal-image-pricing=batch#image-generation) for Batch rates.
 
 ## Rate limits
 
 The Batch API has three types of limits:
 
 1. **Per-batch limits:** A single batch may include up to 50,000 requests, and a batch input file can be up to 200 MB in size. Note that `/v1/embeddings` batches are also restricted to a maximum of 50,000 embedding inputs across all requests in the batch.
-2. **Queued input tokens per model:** Batch API jobs share the [Batch/Background Rate Limit](https://developers.openai.com/api/docs/guides/rate-limits#how-do-these-rate-limits-work) with Background mode requests using `2h` or `8h` completion windows. The API counts input tokens at submission. You can find your limits in [Settings > Organization > Limits](https://platform.openai.com/settings/organization/limits).
+2. **Queued input tokens per model:** Batch API jobs share the [Batch/Background Rate Limit](https://developers.openai.com/api/docs/guides/rate-limits.md#how-do-these-rate-limits-work) with Background mode requests using `2h` or `8h` completion windows. The API counts input tokens at submission. You can find your limits in [Settings > Organization > Limits](https://platform.openai.com/settings/organization/limits).
 3. **Batch creation rate limit:** You can create up to 2,000 batches per hour. If you need to submit more requests, increase the number of requests per batch.
 
 The Batch API currently has no output-token limit. Batch API jobs don't count toward standard per-model request or token rate limits.

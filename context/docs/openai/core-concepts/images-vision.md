@@ -6,7 +6,7 @@
 
 
 
-  - **[Create images](https://developers.openai.com/api/docs/guides/image-generation)**: Use GPT Image models to generate or edit images.
+  - **[Create images](https://developers.openai.com/api/docs/guides/image-generation.md)**: Use GPT Image models to generate or edit images.
 - **[Process image inputs](#analyze-images)**: Use our models' vision capabilities to analyze images.
 
 
@@ -17,17 +17,17 @@ Recent language models can process image inputs and analyze them—a capability 
 
 Choose an endpoint based on whether you want to analyze images or generate them:
 
-| API                                                  | Supported use cases                                                        |
-| ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| [Responses API](https://developers.openai.com/api/reference/resources/responses)   | Analyze images, or generate and edit images with the image generation tool |
-| [Images API](https://developers.openai.com/api/reference/resources/images)         | Generate images as output, optionally using images as input                |
-| [Chat Completions API](https://developers.openai.com/api/reference/resources/chat) | Analyze images and generate text responses                                 |
+| API                                                                                           | Supported use cases                                                                                                                         |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)                            | Analyze images, or generate and edit images with the image generation tool                                                                  |
+| Images API                                                                                    | [Generate images](https://developers.openai.com/api/reference/resources/images/methods/generate) or [edit existing images](https://developers.openai.com/api/reference/resources/images/methods/edit) |
+| [Chat Completions API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) | Analyze images and generate text responses                                                                                                  |
 
 To learn more about the input and output modalities supported by our models, refer to our [models page](https://developers.openai.com/api/docs/models).
 
 ## Generate or edit images
 
-With the Images API, choose `gpt-image-2.5-sunburst` to generate images from text or edit existing images. With the Responses API, choose a mainline model that supports the image generation tool; the tool handles GPT Image model selection.
+With the Images API, choose `gpt-image-2.6-sunburst` to generate images from text or edit existing images. With the Responses API, choose a mainline model that supports the image generation tool; the tool handles GPT Image model selection.
 
 
 
@@ -38,7 +38,7 @@ import OpenAI from "openai";
 const openai = new OpenAI();
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input:
     "Generate an image of gray tabby cat hugging an otter with an orange scarf",
   tools: [{ type: "image_generation" }],
@@ -64,7 +64,7 @@ import base64
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Generate an image of gray tabby cat hugging an otter with an orange scarf",
     tools=[{"type": "image_generation"}],
 )
@@ -98,7 +98,7 @@ func main() {
 	client := openai.NewClient()
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Generate an image of a gray tabby cat hugging an otter with an orange scarf."),
 		},
@@ -140,7 +140,7 @@ import java.util.Base64;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Generate an image of a gray tabby cat hugging an otter with an orange scarf.")
         .addTool(Tool.ImageGeneration.builder().build())
         .build();
@@ -163,7 +163,7 @@ ResponsesClient client = new(key);
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-6.2-astra",
+    Model = "gpt-6.3-astra",
 };
 options.InputItems.Add(
     ResponseItem.CreateUserMessageItem(
@@ -171,7 +171,7 @@ options.InputItems.Add(
     )
 );
 options.Tools.Add(
-    ResponseTool.CreateImageGenerationTool(model: "gpt-image-2")
+    ResponseTool.CreateImageGenerationTool(model: "gpt-image-2.6-sunburst")
 );
 
 ResponseResult response = await client.CreateResponseAsync(options);
@@ -191,7 +191,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Generate an image of a gray tabby cat hugging an otter with an orange scarf.",
   tools: [{ type: :image_generation }]
 )
@@ -211,7 +211,7 @@ File.binwrite(
 
 ```bash
 openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --raw-output \
   --transform 'output.#(type=="image_generation_call").result' <<'YAML' | base64 --decode > cat_and_otter.png
 tools:
@@ -223,7 +223,7 @@ YAML
 
 
 You can learn more about image generation in our [Image
-  generation](https://developers.openai.com/api/docs/guides/image-generation) guide.
+  generation](https://developers.openai.com/api/docs/guides/image-generation.md) guide.
 
 ### Using world knowledge for image generation
 
@@ -237,13 +237,11 @@ Use a vision-capable model to describe images, read visible text, and answer que
 
 
 
-
-
 Provide an image for analysis in any of these ways:
 
 - By providing a fully qualified URL to an image file
 - By providing an image as a Base64-encoded data URL
-- By providing a file ID (created with the [Files API](https://developers.openai.com/api/reference/resources/files))
+- By providing a file ID (created with the [Files API](https://developers.openai.com/api/reference/resources/files/methods/create))
 
 You can provide multiple images as input in a single request by including multiple images in the `content` array, but keep in mind that [images count as tokens](#calculating-costs) and will be billed accordingly.
 
@@ -259,7 +257,7 @@ import OpenAI from "openai";
 const openai = new OpenAI();
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "user",
@@ -285,7 +283,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "user",
@@ -318,7 +316,7 @@ func main() {
 	client := openai.NewClient()
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfInputItemList: responses.ResponseInputParam{
 				responses.ResponseInputItemParamOfMessage(
@@ -365,7 +363,7 @@ ResponseInputItem imageInput =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(List.of(imageInput))
         .build();
 
@@ -388,7 +386,7 @@ Uri imageUrl = new(
 );
 
 ResponseResult response = await client.CreateResponseAsync(
-    "gpt-6.2-astra",
+    "gpt-6.3-astra",
     [
         ResponseItem.CreateUserMessageItem(
             [
@@ -408,7 +406,7 @@ require "openai"
 client = OpenAI::Client.new
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :user,
@@ -435,7 +433,7 @@ curl https://api.openai.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -d '{
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "input": [
       {
         "role": "user",
@@ -453,7 +451,7 @@ curl https://api.openai.com/v1/responses \
 
 ```bash
 openai responses create \
-  --model gpt-6.2-astra \
+  --model gpt-6.3-astra \
   --raw-output \
   --transform 'output.#(type=="message").content.0.text' <<'YAML'
 input:
@@ -485,7 +483,7 @@ const imagePath = "fixtures/example.jpg";
 const base64Image = fs.readFileSync(imagePath, "base64");
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "user",
@@ -525,7 +523,7 @@ base64_image = encode_image(image_path)
 
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "user",
@@ -565,7 +563,7 @@ func main() {
 	imageURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString(image)
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfInputItemList: responses.ResponseInputParam{
 				responses.ResponseInputItemParamOfMessage(
@@ -620,7 +618,7 @@ ResponseInputItem imageInput =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(List.of(imageInput))
         .build();
 
@@ -649,7 +647,7 @@ using Stream stream = await http.GetStreamAsync(imageUrl);
 BinaryData imageData = BinaryData.FromStream(stream, "image/png");
 
 ResponseResult response1 = await client.CreateResponseAsync(
-    "gpt-6.2-astra",
+    "gpt-6.3-astra",
     [
         ResponseItem.CreateUserMessageItem(
             [
@@ -667,7 +665,7 @@ byte[] bytes = await http.GetByteArrayAsync(imageUrl);
 imageData = BinaryData.FromBytes(bytes, "image/png");
 
 ResponseResult response2 = await client.CreateResponseAsync(
-    "gpt-6.2-astra",
+    "gpt-6.3-astra",
     [
         ResponseItem.CreateUserMessageItem(
             [
@@ -689,7 +687,7 @@ client = OpenAI::Client.new
 image = Base64.strict_encode64(File.binread("image.png"))
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :user,
@@ -740,7 +738,7 @@ async function createFile(filePath: fs.PathLike) {
 const fileId = await createFile("fixtures/example.jpg");
 
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: "user",
@@ -779,7 +777,7 @@ def create_file(file_path):
 file_id = create_file("path_to_your_image.jpg")
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "user",
@@ -826,7 +824,7 @@ func main() {
 	}
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfInputItemList: responses.ResponseInputParam{
 				responses.ResponseInputItemParamOfMessage(
@@ -875,7 +873,7 @@ var response =
         .responses()
         .create(
             ResponseCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .inputOfResponse(
                     List.of(
                         ResponseInputItem.ofMessage(
@@ -923,7 +921,7 @@ OpenAIFile file = await files.UploadFileAsync(
 );
 
 ResponseResult response = await client.CreateResponseAsync(
-    "gpt-6.2-astra",
+    "gpt-6.3-astra",
     [
         ResponseItem.CreateUserMessageItem(
             [
@@ -948,7 +946,7 @@ uploaded = client.files.create(
 )
 
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [
     {
       role: :user,
@@ -973,6 +971,8 @@ puts(response.output_text)
 
 
 
+
+
 ### Image input requirements
 
 Use supported image files that are clear enough for the model to analyze.
@@ -989,11 +989,13 @@ Lower model- and detail-specific resizing budgets still apply. Images that excee
 
 Image tokens and the rest of your prompt must also fit the model's input and context limits. A token estimate does not guarantee that a request meets every input limit. Image use must comply with our [usage policies](https://openai.com/policies/usage-policies/).
 
+To check image URLs before sending a request, pass a message's `content` array to `check_image_content` in the [Python example](https://github.com/openai/openai-python/blob/main/examples/README.md#check-job-inputs-offline) or `checkImageContent` in the [TypeScript example](https://github.com/openai/openai-node/blob/main/examples/client/job-inputs.md#check-image-inputs). If you copy either script, keep `job_input_rules.json` alongside it.
+
+An `image_url_syntax` warning at `/content/1/image_url` points to the second content part in Responses. In Chat Completions, the path is `/content/1/image_url/url`. Replace a relative path with the full image URL. Keep signed URLs intact and out of logs. These local checks don't fetch images, so they can't tell whether the API can access them.
+
 ### Choose an image detail level
 
 The `detail` parameter controls image preprocessing. Supported values depend on the model: `low`, `high`, `original`, or `auto`. If you omit the parameter, it defaults to `auto` in both the Responses API and the Chat Completions API. The [model sizing table](#model-sizing-behavior) shows the corresponding behavior.
-
-
 
 
 ```plain
@@ -1006,6 +1008,8 @@ The `detail` parameter controls image preprocessing. Supported values depend on 
 
 
 
+
+
 Use the following guidance to choose a detail level:
 
 | Detail level | Best for                                                                                                                    |
@@ -1015,7 +1019,7 @@ Use the following guidance to choose a detail level:
 | `original`   | Large, dense, spatially sensitive, or computer-use images, when supported by the model.                                     |
 | `auto`       | Use the model's default sizing behavior, shown in the model sizing table.                                                   |
 
-For tasks that require fine visual detail or precise coordinates, such as optical character recognition (OCR), small-object detection, or computer use, use `"detail": "original"` when supported. Original detail can still resize images to meet the model's pixel-dimension limit or resizing patch budget, but not to meet the separate 30,000-patch rejection limit. For coordinate-sensitive tasks, resize images to fit those limits before sending them and map returned coordinates back to the original image. See the [Computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use) for coordinate handling.
+For tasks that require fine visual detail or precise coordinates, such as optical character recognition (OCR), small-object detection, or computer use, use `"detail": "original"` when supported. Original detail can still resize images to meet the model's pixel-dimension limit or resizing patch budget, but not to meet the separate 30,000-patch rejection limit. For coordinate-sensitive tasks, resize images to fit those limits before sending them and map returned coordinates back to the original image. See the [Computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use.md) for coordinate handling.
 
 ### Model sizing behavior
 
@@ -1130,13 +1134,13 @@ The following table summarizes sizing behavior for general-purpose vision models
 
 ## Calculating costs
 
-Vision models convert image inputs into billable input tokens. The [image input cost calculator](https://developers.openai.com/api/docs/guides/image-cost-calculator) and patch/tile rules in this section cover vision-model inputs, not GPT Image generation or editing. See [GPT Image model inputs](#gpt-image-model-inputs) for that separate pricing.
+Vision models convert image inputs into billable input tokens. The [image input cost calculator](https://developers.openai.com/api/docs/guides/image-cost-calculator.md) and patch/tile rules in this section cover vision-model inputs, not GPT Image generation or editing. See [GPT Image model inputs](#gpt-image-model-inputs) for that separate pricing.
 
-Image tokens also count toward your [tokens per minute (TPM) limits](https://developers.openai.com/api/docs/guides/rate-limits). The calculator estimates one image at standard input rates; it does not include the rest of your prompt or model output.
+Image tokens also count toward your [tokens per minute (TPM) limits](https://developers.openai.com/api/docs/guides/rate-limits.md). The calculator estimates one image at standard input rates; it does not include the rest of your prompt or model output.
 
 ### Image input cost calculator
 
-Use the [image input cost calculator](https://developers.openai.com/api/docs/guides/image-cost-calculator) to estimate input tokens and cost for one image by model, image size, and detail level.
+Use the [image input cost calculator](https://developers.openai.com/api/docs/guides/image-cost-calculator.md) to estimate input tokens and cost for one image by model, image size, and detail level.
 
 ### Patch-based image tokenization
 
@@ -1187,7 +1191,7 @@ D. Multiply the patch count by the model's multiplier and round up to get the bi
 
 _For `gpt-4.1-mini`, this applies to the 2025-04-14 snapshot._
 
-\* Deprecated and scheduled for shutdown. See the [deprecation schedule](https://developers.openai.com/api/docs/deprecations) for dates and replacements. These models aren't included in the calculator or the model sizing table above.
+\* Deprecated and scheduled for shutdown. See the [deprecation schedule](https://developers.openai.com/api/docs/deprecations.md) for dates and replacements. These models aren't included in the calculator or the model sizing table above.
 
 **Image token calculation examples for `gpt-6-astra` with `detail: high`**
 
@@ -1213,7 +1217,7 @@ The models in this table use a base token count plus tokens for image tiles:
 | `gpt-4o-mini`              | 2833        | 5667        |
 | `o1`\*, `o1-pro`\*, `o3`\* | 75          | 150         |
 
-\* Deprecated and scheduled for shutdown. See the [deprecation schedule](https://developers.openai.com/api/docs/deprecations) for dates and replacements. These models aren't included in the calculator or the model sizing table above.
+\* Deprecated and scheduled for shutdown. See the [deprecation schedule](https://developers.openai.com/api/docs/deprecations.md) for dates and replacements. These models aren't included in the calculator or the model sizing table above.
 
 With `"detail": "low"`, an image costs only the model's base tokens, regardless of dimensions. With `"detail": "high"` or `"detail": "auto"`:
 
@@ -1224,11 +1228,13 @@ With `"detail": "low"`, an image costs only the model's base tokens, regardless 
 
 ### GPT Image model inputs
 
-GPT Image models use separate image-token pricing for generation and editing. The vision calculator does not estimate their input or output costs. For current rates, see [image generation pricing](https://developers.openai.com/api/docs/pricing#image-generation); for generation and editing workflows, see the [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation).
+The vision calculator doesn't cover GPT Image models. The [image generation calculator](https://developers.openai.com/api/docs/guides/image-generation.md#calculating-costs) estimates output costs only.
+
+After an [Images API edit](https://developers.openai.com/api/reference/resources/images/methods/edit), check `usage.input_tokens_details` in the response. When present, its `image_tokens` field counts input tokens across all images in the request. For current rates, see [image generation pricing](https://developers.openai.com/api/docs/pricing.md#image-generation).
 
 #### GPT Image 1
 
-`gpt-image-1` was shut down on October 23, 2026. The following input-token rules are retained for historical cost comparisons. See the [deprecation notice](https://developers.openai.com/api/docs/deprecations#2026-04-22-legacy-gpt-model-snapshots) for replacement models.
+`gpt-image-1` was shut down on October 23, 2026. The following input-token rules are retained for historical cost comparisons. See the [deprecation notice](https://developers.openai.com/api/docs/deprecations.md#2026-04-22-legacy-gpt-model-snapshots) for replacement models.
 
 For legacy requests, use tile-based image sizing, but scale the shortest side down to 512px instead of 768px. Token use depends on the image dimensions and the `input_fidelity` parameter in the [Images API](https://developers.openai.com/api/reference/resources/images/methods/edit).
 

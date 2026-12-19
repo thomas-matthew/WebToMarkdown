@@ -4,15 +4,15 @@
 
 **Function calling** (also known as **tool calling**) provides a powerful and flexible way for OpenAI models to interface with external systems and access data outside their training data. This guide shows how you can connect a model to data and actions provided by your application. We'll show how to use function tools (defined by a JSON schema) and custom tools which work with free form text inputs and outputs.
 
-For Agents API sessions, use [Functions](https://developers.openai.com/api/docs/guides/agents-api/tools/functions) to register functions and handle session action requests. The examples in this guide show the Responses API and Chat Completions integrations.
+For Agents API sessions, use [Functions](https://developers.openai.com/api/docs/guides/agents-api/tools/functions.md) to register functions and handle session action requests. The examples in this guide show the Responses API and Chat Completions integrations.
 
-If your application has many functions or large schemas, you can pair function calling with [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search) to defer rarely used tools and load them only when the model needs them. Only `gpt-5.4` and later models support `tool_search`.
+If your application has many functions or large schemas, you can pair function calling with [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search.md) to defer rarely used tools and load them only when the model needs them. Only `gpt-5.4` and later models support `tool_search`.
 
 GPT-6 Astra and [GPT-6.1
-  Sol](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra#gpt-61-sol) require the
+  Sol](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md#gpt-61-sol) require the
   Responses API for tool calling. The Chat Completions examples use GPT-5.6
   Terra with reasoning disabled. See the [migration
-  guide](https://developers.openai.com/api/docs/guides/migrate-to-responses) to update an existing
+  guide](https://developers.openai.com/api/docs/guides/migrate-to-responses.md) to update an existing
   integration.
 
 ## How it works
@@ -66,7 +66,7 @@ To complete our weather example:
 
 - The model has access to a `get_weather` **tool** that takes `location` as an argument.
 - In response to a prompt like "what's the weather in Paris?" the model returns a **tool call** that contains a `location` argument with a value of `Paris`
-- The **tool call output** might return a JSON object (for example, `{"temperature": "25", "unit": "C"}`, indicating a current temperature of 25 degrees), [Image contents](https://developers.openai.com/api/docs/guides/images-vision), or [File contents](https://developers.openai.com/api/docs/guides/file-inputs).
+- The **tool call output** might return a JSON object (for example, `{"temperature": "25", "unit": "C"}`, indicating a current temperature of 25 degrees), [Image contents](https://developers.openai.com/api/docs/guides/images-vision.md), or [File contents](https://developers.openai.com/api/docs/guides/file-inputs.md).
 
 We then send all of the tool definition, the original prompt, the model's tool call, and the tool call output back to the model to finally receive a text response like:
 
@@ -86,7 +86,7 @@ The weather in Paris today is 25C.
 
 - A function is a specific kind of tool, defined by a JSON schema. A function definition allows the model to pass data to your application, where your code can access data or take actions suggested by the model.
 - In addition to function tools, there are custom tools (described in this guide) that work with free text inputs and outputs.
-- The OpenAI platform also provides [built-in tools](https://developers.openai.com/api/docs/guides/tools). These tools enable the model to [search the web](https://developers.openai.com/api/docs/guides/tools-web-search), [run code](https://developers.openai.com/api/docs/guides/tools-code-interpreter), access the functionality of an [MCP server](https://developers.openai.com/api/docs/guides/tools-connectors-mcp), and more.
+- The OpenAI platform also provides [built-in tools](https://developers.openai.com/api/docs/guides/tools.md). These tools enable the model to [search the web](https://developers.openai.com/api/docs/guides/tools-web-search.md), [run code](https://developers.openai.com/api/docs/guides/tools-code-interpreter.md), access the functionality of an [MCP server](https://developers.openai.com/api/docs/guides/tools-connectors-mcp.md), and more.
 
 
 
@@ -104,12 +104,17 @@ Tool calling is a multi-step conversation between your application and a model v
 
 ![Function Calling Diagram Steps](https://cdn.openai.com/API/docs/images/function-calling-diagram-steps.png)
 
-With Responses, your application can continue this flow for as many tool calls as the task requires. If you want a framework that packages recurring orchestration around that loop, see [how the Responses API compares with the Agents SDK](https://developers.openai.com/api/docs/guides/agents#agents-sdk-vs-responses-api).
+Set a deadline and a maximum number of function calls for the whole task. A single response can request several calls. Count each call before you run it. Set a timeout for each call that fits within the remaining time.
+
+Stop if you reach either limit, the model refuses the request, or the response is incomplete. Tell the caller why you stopped.
+
+In the Responses API, [`max_tool_calls`](https://developers.openai.com/api/reference/resources/responses/methods/create) limits built-in tool calls in one response. Your application enforces the limits for custom functions across turns.
+
+To decide whether to manage the loop yourself, [compare the Responses API and the Agents SDK](https://developers.openai.com/api/docs/guides/agents.md#agents-sdk-vs-responses-api).
 
 ## Function tool example
 
 Let's look at an end-to-end tool calling flow for a `get_horoscope` function that gets a daily horoscope for an astrological sign.
-
 
 
   Complete tool calling example
@@ -154,7 +159,7 @@ let input: OpenAI.Responses.ResponseInput = [
 
 // 2. Prompt the model with tools defined
 let response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   tools,
   input,
 });
@@ -183,7 +188,7 @@ console.log("Final input:");
 console.log(JSON.stringify(input, null, 2));
 
 response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions: "Respond only with a horoscope generated by a tool.",
   tools,
   input,
@@ -231,7 +236,7 @@ input_list = [{"role": "user", "content": "What is my horoscope? I am an Aquariu
 
 # 2. Prompt the model with tools defined
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=tools,
     input=input_list,
 )
@@ -256,7 +261,7 @@ for item in response.output:
             )
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     instructions="Respond only with a horoscope generated by a tool.",
     tools=tools,
     input=input_list,
@@ -282,7 +287,7 @@ func main() {
 	client := openai.NewClient()
 	tool := horoscopeResponseTool()
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("What is my horoscope? I am an Aquarius.")},
 		Tools: []responses.ToolUnionParam{tool},
 	})
@@ -313,7 +318,7 @@ func main() {
 	}
 
 	response, err = client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model:              "gpt-6.2-astra",
+		Model:              "gpt-6.3-astra",
 		PreviousResponseID: openai.String(response.ID),
 		Instructions:       openai.String("Respond only with a horoscope generated by a tool."),
 		Input:              responses.ResponseNewParamsInputUnion{OfInputItemList: responses.ResponseInputParam{functionOutput}},
@@ -381,7 +386,7 @@ var firstResponse =
         .responses()
         .create(
             ResponseCreateParams.builder()
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .input("What is my horoscope? I am an Aquarius.")
                 .addTool(horoscope)
                 .build());
@@ -398,7 +403,7 @@ record HoroscopeArguments(String sign) {}
 String sign = functionCall.arguments(HoroscopeArguments.class).sign();
 ResponseCreateParams followUp =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .instructions("Respond only with a horoscope generated by a tool.")
         .previousResponseId(firstResponse.id())
         .inputOfResponse(
@@ -430,7 +435,7 @@ BinaryData schema = BinaryData.FromString("""
 {"type":"object","properties":{"sign":{"type":"string","description":"An astrological sign like Taurus or Aquarius"}},"required":["sign"],"additionalProperties":false}
 """);
 List<ResponseItem> history = [ResponseItem.CreateUserMessageItem("What is my horoscope? I am an Aquarius.")];
-CreateResponseOptions options = new("gpt-6.2-astra", history);
+CreateResponseOptions options = new("gpt-6.3-astra", history);
 options.Tools.Add(ResponseTool.CreateFunctionTool("get_horoscope", schema,
     strictModeEnabled: true, functionDescription: "Get today's horoscope for an astrological sign."));
 ResponseResult response = await client.CreateResponseAsync(options);
@@ -472,7 +477,7 @@ tools = [
 ]
 
 first_response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is my horoscope? I am an Aquarius.",
   tools: tools
 )
@@ -487,7 +492,7 @@ end
 arguments = JSON.parse(function_call.arguments, symbolize_names: true)
 sign = arguments.fetch(:sign)
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   previous_response_id: first_response.id,
   input: [
     {
@@ -504,15 +509,16 @@ puts(response.output_text)
 
 
 
+
 Note that for reasoning models like GPT-5 or o4-mini, any reasoning items
   returned in model responses with tool calls must also be passed back with tool
   call outputs. For guidance on preserving the history that produced those
   items, see [Best practices for prefix
-  changes](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged).
+  changes](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged.md).
 
 ## Defining functions
 
-Functions are usually declared in the `tools` parameter of each API request. With [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search), your application can also load deferred functions later in the interaction. Either way, each callable function uses the same schema shape. A function definition has the following properties:
+Functions are usually declared in the `tools` parameter of each API request. With [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search.md), your application can also load deferred functions later in the interaction. Either way, each callable function uses the same schema shape. A function definition has the following properties:
 
 | Field         | Description                                                                     |
 | ------------- | ------------------------------------------------------------------------------- |
@@ -594,7 +600,7 @@ Use namespaces to group related tools by domain, such as `crm`, `billing`, or `s
 
 ## Tool search
 
-If you need to give the model access to a large ecosystem of tools, you can defer loading some or all of those tools with `tool_search`. The `tool_search` tool lets the model search for relevant tools, add them to the model context, and then use them. Only `gpt-5.4` and later models support it. Read the [tool search guide](https://developers.openai.com/api/docs/guides/tools-tool-search) to learn more.
+If you need to give the model access to a large ecosystem of tools, you can defer loading some or all of those tools with `tool_search`. The `tool_search` tool lets the model search for relevant tools, add them to the model context, and then use them. Only `gpt-5.4` and later models support it. Read the [tool search guide](https://developers.openai.com/api/docs/guides/tools-tool-search.md) to learn more.
 
 
 
@@ -603,7 +609,7 @@ If you need to give the model access to a large ecosystem of tools, you can defe
 1. **Write clear and detailed function names, parameter descriptions, and instructions.**
    - **Explicitly describe the purpose of the function and each parameter** (and its format), and what the output represents.
    - **Use the system prompt to describe when (and when not) to use each function.** Generally, tell the model _exactly_ what to do.
-   - **Include examples and edge cases**, especially to rectify any recurring failures. (**Note:** Adding examples may hurt performance for [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).)
+   - **Include examples and edge cases**, especially to rectify any recurring failures. (**Note:** Adding examples may hurt performance for [reasoning models](https://developers.openai.com/api/docs/guides/reasoning.md).)
    - **For deferred tools, put detailed guidance in the function description and keep the namespace description concise.** The namespace helps the model choose what to load; the function description helps it use the loaded tool correctly.
 
 1. **Apply software engineering best practices.**
@@ -622,18 +628,17 @@ If you need to give the model access to a large ecosystem of tools, you can defe
 
 1. **Leverage OpenAI resources.**
    - **Generate and iterate on function schemas** in the [Playground](https://platform.openai.com/playground).
-   - **Consider [fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization) to increase function calling accuracy** for large numbers of functions or difficult tasks. ([cookbook](https://developers.openai.com/cookbook/examples/fine_tuning_for_function_calling))
+   - **Consider [fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization.md) to increase function calling accuracy** for large numbers of functions or difficult tasks. ([cookbook](https://developers.openai.com/cookbook/examples/fine_tuning_for_function_calling))
 
 ### Token Usage
 
-Under the hood, functions are injected into the system message in a syntax the model has been trained on. This means callable function definitions count against the model's context limit and are billed as input tokens. If you run into token limits, we suggest limiting the number of functions loaded up front, shortening descriptions where possible, or using [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search) so deferred tools are loaded only when needed.
+Under the hood, functions are injected into the system message in a syntax the model has been trained on. This means callable function definitions count against the model's context limit and are billed as input tokens. If you run into token limits, we suggest limiting the number of functions loaded up front, shortening descriptions where possible, or using [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search.md) so deferred tools are loaded only when needed.
 
-It is also possible to use [fine-tuning](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data) to reduce the number of tokens used if you have many functions defined in your tools specification.
+It is also possible to use [fine-tuning](https://developers.openai.com/api/docs/guides/supervised-fine-tuning.md#formatting-your-data) to reduce the number of tokens used if you have many functions defined in your tools specification.
 
 ## Handling function calls
 
-When the model calls a function, you must execute it and return the result. Since model responses can include zero, one, or multiple calls, it is best practice to assume there are several.
-
+A response can include zero, one, or multiple function calls. Check your [task limits](#the-tool-calling-flow) before running each function. If you continue the conversation, return a result for each call.
 
 
 The response `output` array contains an entry with the `type` having a value of `function_call`. Each entry with a `call_id` (used later to submit the function result), `name`, and JSON-encoded `arguments`.
@@ -667,7 +672,7 @@ Sample response with multiple function calls
 ```
 
 
-If you are using [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search), you may also see `tool_search_call` and `tool_search_output` items before a `function_call`. Once the function is loaded, handle the function call in the same way shown here.
+If you are using [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search.md), you may also see `tool_search_call` and `tool_search_output` items before a `function_call`. Once the function is loaded, handle the function call in the same way shown here.
 
 Execute function calls and append results
 
@@ -816,6 +821,7 @@ end
 
 
 
+
 In the example above, we have a hypothetical `call_function` to route each call. Here’s a possible implementation:
 
 Execute function calls and append results
@@ -937,12 +943,11 @@ end
 
 The result you pass in the `function_call_output` message should typically be a string, where the format is up to you (JSON, error codes, plain text, etc.). The model will interpret that string as needed.
 
-For functions that return images or files, you can pass an [array of image or file objects](https://developers.openai.com/api/reference/resources/responses/methods/create#responses_create-input-input_item_list-item-function_tool_call_output-output) instead of a string.
+For functions that return images or files, you can pass an [array of image or file objects](https://developers.openai.com/api/reference/resources/responses/methods/create#%28resource%29%20responses%20%3E%20%28model%29%20response_input%20%3E%20%28schema%29%20%3E%20%28items%29%20%3E%20%28variant%29%208%20%3E%20%28property%29%20output) instead of a string.
 
 If your function has no return value (for example, `send_email`), return a string that indicates success or failure, such as `"success"`.
 
 ### Incorporating results into response
-
 
 
 After appending the results to your `input`, you can send them back to the model to get a final response.
@@ -951,7 +956,7 @@ Send results back to model
 
 ```typescript
 const response = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input,
   tools,
 });
@@ -959,7 +964,7 @@ const response = await openai.responses.create({
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=input_messages,
     tools=responses_tools,
 )
@@ -967,7 +972,7 @@ response = client.responses.create(
 
 ```go
 response, err = client.Responses.New(context.Background(), responses.ResponseNewParams{
-	Model: "gpt-6.2-astra",
+	Model: "gpt-6.3-astra",
 	Input: responses.ResponseNewParamsInputUnion{OfInputItemList: input},
 	Tools: tools,
 })
@@ -1005,7 +1010,7 @@ FunctionTool weather =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofEasyInputMessage(
@@ -1074,13 +1079,14 @@ tools = [
   }
 ]
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: input,
   tools: tools
 )
 
 puts(response.output_text)
 ```
+
 
 
 
@@ -1108,7 +1114,7 @@ By default the model will determine when and how many tools to use. You can forc
 **When to use `allowed_tools`**
 
 You might want to configure an `allowed_tools` list in case you want to make only
-a subset of tools available across model requests, but not modify the list of tools you pass in, so you can maximize savings from [prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
+a subset of tools available across model requests, but not modify the list of tools you pass in, so you can maximize savings from [prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching.md).
 
 ```json
 "tool_choice": {
@@ -1129,7 +1135,7 @@ When you use tool search, `tool_choice` still applies to the tools that are curr
 ### Parallel function calling
 
 On supported models beginning with GPT-5, functions can be called in parallel
-  when [built-in tools](https://developers.openai.com/api/docs/guides/tools) are also available. Built-in
+  when [built-in tools](https://developers.openai.com/api/docs/guides/tools.md) are also available. Built-in
   tools cannot be included in a parallel function-call batch.
 
 The model may choose to call multiple functions in a single turn. You can prevent this by setting `parallel_tool_calls` to `false`, which ensures exactly zero or one tool is called.
@@ -1142,12 +1148,12 @@ The model may choose to call multiple functions in a single turn. You can preven
 
 Setting `strict` to `true` will ensure function calls reliably adhere to the function schema, instead of being best effort. We recommend always enabling strict mode.
 
-Under the hood, strict mode works by leveraging our [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs) feature and therefore introduces a couple requirements:
+Under the hood, strict mode works by leveraging our [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs.md) feature and therefore introduces a couple requirements:
 
 1. `additionalProperties` must be set to `false` for each object in the `parameters`.
 1. All fields in `properties` must be marked as `required`.
 
-You can denote optional fields by adding `null` as a `type` option (see example below).
+To represent an optional value, keep the field in `required` and include `"null"` in its `type` array. If the field uses `enum`, include `null` in the enum as well.
 
 If you send `strict: true` and your schema does not meet the requirements above,
 the request will be rejected with details about the missing constraints. If
@@ -1162,7 +1168,6 @@ calling, explicitly set `strict: false`.
 
 
 
-
 Strict mode enabled
 
 ```json
@@ -1170,9 +1175,7 @@ Strict mode enabled
     "type": "function",
     "name": "get_weather",
     "description": "Retrieves current weather for the given location.",
-    //highlight-start
     "strict": true,
-    //highlight-end
     "parameters": {
         "type": "object",
         "properties": {
@@ -1181,17 +1184,13 @@ Strict mode enabled
                 "description": "City and country e.g. Bogotá, Colombia"
             },
             "units": {
-                //highlight-start
                 "type": ["string", "null"],
-                //highlight-end
-                "enum": ["celsius", "fahrenheit"],
+                "enum": ["celsius", "fahrenheit", null],
                 "description": "Units the temperature will be returned in."
             }
         },
-        //highlight-start
         "required": ["location", "units"],
         "additionalProperties": false
-        //highlight-end
     }
 }
 ```
@@ -1208,6 +1207,7 @@ Strict mode disabled
     "type": "function",
     "name": "get_weather",
     "description": "Retrieves current weather for the given location.",
+    "strict": false,
     "parameters": {
         "type": "object",
         "properties": {
@@ -1216,19 +1216,16 @@ Strict mode disabled
                 "description": "City and country e.g. Bogotá, Colombia"
             },
             "units": {
-                //highlight-start
                 "type": "string",
-                //highlight-end
                 "enum": ["celsius", "fahrenheit"],
                 "description": "Units the temperature will be returned in."
             }
         },
-        //highlight-start
-        "required": ["location"],
-        //highlight-end
+        "required": ["location"]
     }
 }
 ```
+
 
 
 
@@ -1239,15 +1236,14 @@ All schemas generated in the
 
 While we recommend you enable strict mode, it has a few limitations:
 
-1. Some features of JSON schema are not supported. (See [supported schemas](https://developers.openai.com/api/docs/guides/structured-outputs?context=with_parse#supported-schemas).)
+1. Some features of JSON schema are not supported. (See [supported schemas](https://developers.openai.com/api/docs/guides/structured-outputs.md?context=with_parse#supported-schemas).)
 
 Specifically for fine tuned models:
 
 1. Schemas undergo additional processing on the first request (and are then cached). If your schemas vary from request to request, this may result in higher latencies.
-2. Schemas are cached for performance, and are not eligible for [zero data retention](https://developers.openai.com/api/docs/guides/your-data#zero-data-retention).
+2. Schemas are cached for performance, and are not eligible for [zero data retention](https://developers.openai.com/api/docs/guides/your-data.md#zero-data-retention).
 
 ## Streaming
-
 
 
 Streaming can be used to surface progress by showing which function is called as the model fills its arguments, and even displaying the arguments in real time.
@@ -1280,7 +1276,7 @@ const tools: OpenAI.Responses.Tool[] = [
 ];
 
 const stream = await openai.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: [{ role: "user", content: "What's the weather like in Paris today?" }],
   tools,
   tool_choice: "required",
@@ -1319,7 +1315,7 @@ tools = [
 ]
 
 stream = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[{"role": "user", "content": "What's the weather like in Paris today?"}],
     tools=tools,
     stream=True,
@@ -1352,7 +1348,7 @@ func main() {
 	}
 	tool := responses.ToolParamOfFunction("get_weather", parameters, true)
 	stream := client.Responses.NewStreaming(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("What's the weather like in Paris today?")},
 		Tools: []responses.ToolUnionParam{tool},
 	})
@@ -1392,7 +1388,7 @@ FunctionTool weather =
         .build();
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is the weather in Paris?")
         .addTool(weather)
         .build();
@@ -1408,7 +1404,7 @@ using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
-string model = "gpt-6.2-astra";
+string model = "gpt-6.3-astra";
 ResponsesClient client = new(key);
 
 BinaryData schema = BinaryData.FromString("""
@@ -1417,7 +1413,8 @@ BinaryData schema = BinaryData.FromString("""
 CreateResponseOptions options = new(model, [ResponseItem.CreateUserMessageItem("What's the weather like in Paris today?")]);
 options.StreamingEnabled = true;
 options.Tools.Add(ResponseTool.CreateFunctionTool("get_weather", schema, true, "Get current temperature for a given location."));
-await foreach (StreamingResponseUpdate update in client.CreateResponseStreamingAsync(options))
+await using var stream = await client.CreateResponseStreamingAsync(options);
+await foreach (StreamingResponseUpdate update in stream)
 {
     Console.WriteLine(ModelReaderWriter.Write(update));
 }
@@ -1428,7 +1425,7 @@ require "openai"
 
 client = OpenAI::Client.new
 stream = client.responses.stream(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is the weather in Paris?",
   tools: [
     {
@@ -1550,7 +1547,7 @@ func main() {
 	}
 	tool := responses.ToolParamOfFunction("get_weather", parameters, true)
 	stream := client.Responses.NewStreaming(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("What's the weather like in Paris today?"),
 		},
@@ -1608,7 +1605,7 @@ FunctionTool weather =
         .build();
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("What is the weather in Paris?")
         .addTool(weather)
         .build();
@@ -1648,7 +1645,7 @@ using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
-string model = "gpt-6.2-astra";
+string model = "gpt-6.3-astra";
 ResponsesClient client = new(key);
 
 BinaryData schema = BinaryData.FromString("""
@@ -1658,7 +1655,8 @@ CreateResponseOptions options = new(model, [ResponseItem.CreateUserMessageItem("
 options.StreamingEnabled = true;
 options.Tools.Add(ResponseTool.CreateFunctionTool("get_weather", schema, true, "Get current temperature for a given location."));
 JsonObject calls = new();
-await foreach (StreamingResponseUpdate update in client.CreateResponseStreamingAsync(options))
+await using var stream = await client.CreateResponseStreamingAsync(options);
+await foreach (StreamingResponseUpdate update in stream)
 {
     if (update is StreamingResponseOutputItemAddedUpdate added && added.Item is FunctionCallResponseItem)
     {
@@ -1680,7 +1678,7 @@ require "openai"
 
 client = OpenAI::Client.new
 stream = client.responses.stream(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "What is the weather in Paris?",
   tools: [
     {
@@ -1738,6 +1736,7 @@ When the model has finished calling the functions an event of type `response.fun
 
 
 
+
 ## Custom tools
 
 Custom tools work in much the same way as JSON schema-driven function tools. But rather than providing the model explicit instructions on what input your tool requires, the model can pass an arbitrary string back to your tool as input. This is useful to avoid unnecessarily wrapping a response in JSON, or to apply a custom grammar to the response (more on this below).
@@ -1751,7 +1750,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Use the code_exec tool to print hello world to the console.",
   tools: [
     {
@@ -1771,7 +1770,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Use the code_exec tool to print hello world to the console.",
     tools=[
         {
@@ -1801,7 +1800,7 @@ func main() {
 	tool.OfCustom.Description = openai.String("Executes arbitrary Python code.")
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Use the code_exec tool to print hello world to the console.")},
 		Tools: []responses.ToolUnionParam{tool},
 	})
@@ -1820,7 +1819,7 @@ import com.openai.models.responses.ResponseCreateParams;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Use code_exec to print hello world.")
         .addTool(
             CustomTool.builder()
@@ -1839,7 +1838,7 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new("gpt-6.2-astra", [ResponseItem.CreateUserMessageItem("Use the code_exec tool to print hello world to the console.")]);
+CreateResponseOptions options = new("gpt-6.3-astra", [ResponseItem.CreateUserMessageItem("Use the code_exec tool to print hello world to the console.")]);
 options.Tools.Add(new CustomTool("code_exec")
 {
     ToolDescription = "Executes arbitrary Python code.",
@@ -1856,7 +1855,7 @@ require "openai"
 
 client = OpenAI::Client.new
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Use code_exec to print hello world.",
   tools: [
     {
@@ -1920,7 +1919,7 @@ MUL: "*"
 `;
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Use the math_exp tool to add four plus four.",
   tools: [
     {
@@ -1958,7 +1957,7 @@ MUL: "*"
 """
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Use the math_exp tool to add four plus four.",
     tools=[
         {
@@ -2005,7 +2004,7 @@ MUL: "*"
 	tool.OfCustom.Format = shared.CustomToolInputFormatParamOfGrammar(grammar, "lark")
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Use the math_exp tool to add four plus four.")},
 		Tools: []responses.ToolUnionParam{tool},
 	})
@@ -2035,7 +2034,7 @@ String grammar =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Use math_exp to add four plus four.")
         .addTool(
             CustomTool.builder()
@@ -2072,7 +2071,7 @@ MUL: "*"
 %import common.INT
 """;
 
-CreateResponseOptions options = new("gpt-6.2-astra", [ResponseItem.CreateUserMessageItem("Use the math_exp tool to add four plus four.")]);
+CreateResponseOptions options = new("gpt-6.3-astra", [ResponseItem.CreateUserMessageItem("Use the math_exp tool to add four plus four.")]);
 options.Tools.Add(new CustomTool("math_exp")
 {
     ToolDescription = "Creates valid mathematical expressions",
@@ -2098,7 +2097,7 @@ grammar = <<~LARK
   %import common.INT
 LARK
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Use math_exp to add four plus four.",
   tools: [
     {
@@ -2238,7 +2237,7 @@ const grammar =
   "^(?P<month>January|February|March|April|May|June|July|August|September|October|November|December)\\s+(?P<day>\\d{1,2})(?:st|nd|rd|th)?\\s+(?P<year>\\d{4})\\s+at\\s+(?P<hour>0?[1-9]|1[0-2])(?P<ampm>AM|PM)$";
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input:
     "Use the timestamp tool to save a timestamp for August 7th 2025 at 10AM.",
   tools: [
@@ -2266,7 +2265,7 @@ client = OpenAI()
 grammar = r"^(?P<month>January|February|March|April|May|June|July|August|September|October|November|December)\s+(?P<day>\d{1,2})(?:st|nd|rd|th)?\s+(?P<year>\d{4})\s+at\s+(?P<hour>0?[1-9]|1[0-2])(?P<ampm>AM|PM)$"
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Use the timestamp tool to save a timestamp for August 7th 2025 at 10AM.",
     tools=[
         {
@@ -2304,7 +2303,7 @@ func main() {
 	tool.OfCustom.Format = shared.CustomToolInputFormatParamOfGrammar(grammar, "regex")
 
 	response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Use the timestamp tool to save a timestamp for August 7th 2025 at 10AM.")},
 		Tools: []responses.ToolUnionParam{tool},
 	})
@@ -2328,7 +2327,7 @@ String grammar =
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .input("Use timestamp to save August 7th 2025 at 10AM.")
         .addTool(
             CustomTool.builder()
@@ -2356,7 +2355,7 @@ string grammar = """
 ^(?P<month>January|February|March|April|May|June|July|August|September|October|November|December)\s+(?P<day>\d{1,2})(?:st|nd|rd|th)?\s+(?P<year>\d{4})\s+at\s+(?P<hour>0?[1-9]|1[0-2])(?P<ampm>AM|PM)$
 """;
 
-CreateResponseOptions options = new("gpt-6.2-astra", [ResponseItem.CreateUserMessageItem("Use the timestamp tool to save a timestamp for August 7th 2025 at 10AM.")]);
+CreateResponseOptions options = new("gpt-6.3-astra", [ResponseItem.CreateUserMessageItem("Use the timestamp tool to save a timestamp for August 7th 2025 at 10AM.")]);
 options.Tools.Add(new CustomTool("timestamp")
 {
     ToolDescription = "Saves a timestamp in date + time in 24-hr format.",
@@ -2375,7 +2374,7 @@ require "openai"
 client = OpenAI::Client.new
 grammar = "^(January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}(st|nd|rd|th)? \\d{4} at (0?[1-9]|1[0-2])(AM|PM)$"
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Use timestamp to save August 7th 2025 at 10AM.",
   tools: [
     {

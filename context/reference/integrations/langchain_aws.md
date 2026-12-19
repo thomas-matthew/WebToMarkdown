@@ -38,6 +38,82 @@ Class
 
 Class
 
+### [LineIterator](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/LineIterator)
+
+A helper class for parsing the byte stream input.
+
+```
+The output of the model will be in the following format:
+
+b'{"outputs": [" a"]}
+```
+
+'
+b'{"outputs": [" challenging"]}
+'
+b'{"outputs": ["
+
+Class
+
+### [ContentHandlerBase](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/ContentHandlerBase)
+
+A handler class to transform input from LLM to a
+format that SageMaker endpoint expects.
+
+Similarly, the class handles transforming output from the
+SageMaker endpoint to a format that LLM class expect
+
+Class
+
+### [LLMContentHandler](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/LLMContentHandler)
+
+Content handler for LLM class.
+
+Class
+
+### [SagemakerEndpoint](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/SagemakerEndpoint)
+
+Sagemaker Inference Endpoint models.
+
+To use, you must supply the endpoint name from your deployed
+Sagemaker model & the region where it is deployed.
+
+To authenticate, the AWS client uses the followin
+
+Class
+
+### [AnthropicTool](https://reference.langchain.com/python/langchain-aws/llms/bedrock/AnthropicTool)
+
+Class
+
+### [LLMInputOutputAdapter](https://reference.langchain.com/python/langchain-aws/llms/bedrock/LLMInputOutputAdapter)
+
+Adapter class to prepare the inputs from Langchain to a format
+that LLM model expects.
+
+It also provides helper function to extract
+the generated text from the model response.
+
+Class
+
+### [BedrockBase](https://reference.langchain.com/python/langchain-aws/llms/bedrock/BedrockBase)
+
+Base class for Bedrock models.
+
+Class
+
+### [BedrockLLM](https://reference.langchain.com/python/langchain-aws/llms/bedrock/BedrockLLM)
+
+Bedrock models.
+
+To authenticate, the AWS client uses the following methods to
+automatically load credentials:
+https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html
+
+If a spec
+
+Class
+
 ### [BedrockAgentFinish](https://reference.langchain.com/python/langchain-aws/agents/types/BedrockAgentFinish)
 
 AgentFinish with session id information.
@@ -73,60 +149,6 @@ Class
 ### [BedrockInlineAgentsRunnable](https://reference.langchain.com/python/langchain-aws/agents/base/BedrockInlineAgentsRunnable)
 
 Invoke Bedrock Inline Agent as a Runnable.
-
-Class
-
-### [BedrockRerank](https://reference.langchain.com/python/langchain-aws/document_compressors/rerank/BedrockRerank)
-
-Document compressor that uses AWS Bedrock Rerank API.
-
-Class
-
-### [AmazonQ](https://reference.langchain.com/python/langchain-aws/runnables/q_business/AmazonQ)
-
-Amazon Q Runnable wrapper.
-
-To authenticate, the AWS client uses the following methods to
-automatically load credentials:
-https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html
-
-Class
-
-### [BedrockEmbeddings](https://reference.langchain.com/python/langchain-aws/embeddings/bedrock/BedrockEmbeddings)
-
-Bedrock embedding models.
-
-To authenticate, the AWS client uses the following methods to
-automatically load credentials:
-https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html
-
-Class
-
-### [NeptuneRdfGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_rdf_graph/NeptuneRdfGraph)
-
-Neptune wrapper for RDF graph operations.
-
-Class
-
-### [NeptuneQueryException](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/NeptuneQueryException)
-
-Exception for the Neptune queries.
-
-Class
-
-### [BaseNeptuneGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/BaseNeptuneGraph)
-
-Class
-
-### [NeptuneAnalyticsGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/NeptuneAnalyticsGraph)
-
-Neptune Analytics wrapper for graph operations.
-
-Class
-
-### [NeptuneGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/NeptuneGraph)
-
-Neptune wrapper for graph operations.
 
 Class
 
@@ -184,6 +206,12 @@ Schema for MemoryDB index.
 
 Class
 
+### [InMemorySemanticCache](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/cache/InMemorySemanticCache)
+
+Cache that uses MemoryDB as a vector-store backend.
+
+Class
+
 ### [InMemoryDBFilterOperator](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/filters/InMemoryDBFilterOperator)
 
 InMemoryDBFilterOperator enumerator is used to create
@@ -230,12 +258,6 @@ complex logical expressions that evaluate to the InMemoryDB Query langu
 
 Class
 
-### [InMemorySemanticCache](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/cache/InMemorySemanticCache)
-
-Cache that uses MemoryDB as a vector-store backend.
-
-Class
-
 ### [InMemoryVectorStore](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/base/InMemoryVectorStore)
 
 InMemoryVectorStore vector database.
@@ -255,109 +277,19 @@ Retriever for InMemoryVectorStore.
 
 Class
 
-### [AnthropicTool](https://reference.langchain.com/python/langchain-aws/llms/bedrock/AnthropicTool)
+### [BedrockEmbeddings](https://reference.langchain.com/python/langchain-aws/embeddings/bedrock/BedrockEmbeddings)
 
-Class
-
-### [LLMInputOutputAdapter](https://reference.langchain.com/python/langchain-aws/llms/bedrock/LLMInputOutputAdapter)
-
-Adapter class to prepare the inputs from Langchain to a format
-that LLM model expects.
-
-It also provides helper function to extract
-the generated text from the model response.
-
-Class
-
-### [BedrockBase](https://reference.langchain.com/python/langchain-aws/llms/bedrock/BedrockBase)
-
-Base class for Bedrock models.
-
-Class
-
-### [BedrockLLM](https://reference.langchain.com/python/langchain-aws/llms/bedrock/BedrockLLM)
-
-Bedrock models.
+Bedrock embedding models.
 
 To authenticate, the AWS client uses the following methods to
 automatically load credentials:
 https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html
 
-If a spec
-
 Class
 
-### [LineIterator](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/LineIterator)
+### [BedrockRerank](https://reference.langchain.com/python/langchain-aws/document_compressors/rerank/BedrockRerank)
 
-A helper class for parsing the byte stream input.
-
-```
-The output of the model will be in the following format:
-
-b'{"outputs": [" a"]}
-```
-
-'
-b'{"outputs": [" challenging"]}
-'
-b'{"outputs": ["
-
-Class
-
-### [ContentHandlerBase](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/ContentHandlerBase)
-
-A handler class to transform input from LLM to a
-format that SageMaker endpoint expects.
-
-Similarly, the class handles transforming output from the
-SageMaker endpoint to a format that LLM class expect
-
-Class
-
-### [LLMContentHandler](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/LLMContentHandler)
-
-Content handler for LLM class.
-
-Class
-
-### [SagemakerEndpoint](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/SagemakerEndpoint)
-
-Sagemaker Inference Endpoint models.
-
-To use, you must supply the endpoint name from your deployed
-Sagemaker model & the region where it is deployed.
-
-To authenticate, the AWS client uses the followin
-
-Class
-
-### [SearchFilter](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/SearchFilter)
-
-Filter configuration for retrieval.
-
-Class
-
-### [VectorSearchConfig](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/VectorSearchConfig)
-
-Configuration for vector search.
-
-Class
-
-### [RetrievalConfig](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/RetrievalConfig)
-
-Configuration for retrieval.
-
-Class
-
-### [AmazonKnowledgeBasesRetriever](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/AmazonKnowledgeBasesRetriever)
-
-`Amazon Bedrock Knowledge Bases` retrieval.
-
-See https://aws.amazon.com/bedrock/knowledge-bases for more info.
-
-Args:
-knowledge_base_id: Knowledge Base ID.
-region_name: The aws
+Document compressor that uses AWS Bedrock Rerank API.
 
 Class
 
@@ -433,6 +365,45 @@ Class
 
 Class
 
+### [SearchFilter](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/SearchFilter)
+
+Filter configuration for retrieval.
+
+Class
+
+### [VectorSearchConfig](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/VectorSearchConfig)
+
+Configuration for vector search.
+
+Class
+
+### [RetrievalConfig](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/RetrievalConfig)
+
+Configuration for retrieval.
+
+Class
+
+### [AmazonKnowledgeBasesRetriever](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/AmazonKnowledgeBasesRetriever)
+
+`Amazon Bedrock Knowledge Bases` retrieval.
+
+See https://aws.amazon.com/bedrock/knowledge-bases for more info.
+
+Args:
+knowledge_base_id: Knowledge Base ID.
+region_name: The aws
+
+Class
+
+### [ChatBedrockConverse](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock_converse/ChatBedrockConverse)
+
+Bedrock chat model integration built on the Bedrock converse API.
+
+This implementation will eventually replace the existing ChatBedrock implementation
+once the Bedrock converse API has feature parity
+
+Class
+
 ### [ChatPromptAdapter](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock/ChatPromptAdapter)
 
 Adapter class to prepare the inputs from Langchain to prompt format
@@ -446,26 +417,47 @@ A chat model that uses the Bedrock API.
 
 Class
 
-### [ChatBedrockConverse](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock_converse/ChatBedrockConverse)
+### [AmazonQ](https://reference.langchain.com/python/langchain-aws/runnables/q_business/AmazonQ)
 
-Bedrock chat model integration built on the Bedrock converse API.
+Amazon Q Runnable wrapper.
 
-This implementation will eventually replace the existing ChatBedrock implementation
-once the Bedrock converse API has feature parity
+To authenticate, the AWS client uses the following methods to
+automatically load credentials:
+https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html
+
+Class
+
+### [NeptuneQueryException](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/NeptuneQueryException)
+
+Exception for the Neptune queries.
+
+Class
+
+### [BaseNeptuneGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/BaseNeptuneGraph)
+
+Class
+
+### [NeptuneAnalyticsGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/NeptuneAnalyticsGraph)
+
+Neptune Analytics wrapper for graph operations.
+
+Class
+
+### [NeptuneGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph/NeptuneGraph)
+
+Neptune wrapper for graph operations.
+
+Class
+
+### [NeptuneRdfGraph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_rdf_graph/NeptuneRdfGraph)
+
+Neptune wrapper for RDF graph operations.
 
 ## Functions
 
 Function
 
 ### [setup_logging](https://reference.langchain.com/python/langchain-aws/setup_logging)
-
-Function
-
-### [get_system_message](https://reference.langchain.com/python/langchain-aws/function_calling/get_system_message)
-
-Function
-
-### [convert_to_anthropic_tool](https://reference.langchain.com/python/langchain-aws/function_calling/convert_to_anthropic_tool)
 
 Function
 
@@ -499,6 +491,24 @@ Check if the thinking parameter is enabled in the request.
 
 Function
 
+### [get_system_message](https://reference.langchain.com/python/langchain-aws/function_calling/get_system_message)
+
+Function
+
+### [convert_to_anthropic_tool](https://reference.langchain.com/python/langchain-aws/function_calling/convert_to_anthropic_tool)
+
+Function
+
+### [enforce_stop_tokens](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/enforce_stop_tokens)
+
+Cut off the text as soon as any stop words occur.
+
+Function
+
+### [extract_tool_calls](https://reference.langchain.com/python/langchain-aws/llms/bedrock/extract_tool_calls)
+
+Function
+
 ### [get_boto_session](https://reference.langchain.com/python/langchain-aws/agents/utils/get_boto_session)
 
 Construct the boto3 session
@@ -508,62 +518,6 @@ Function
 ### [parse_agent_response](https://reference.langchain.com/python/langchain-aws/agents/utils/parse_agent_response)
 
 Parses the raw response from Bedrock Agent
-
-Function
-
-### [extract_sparql](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql/extract_sparql)
-
-Extract SPARQL code from a text.
-
-Function
-
-### [get_prompt](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql/get_prompt)
-
-Selects the final prompt.
-
-Function
-
-### [create_neptune_sparql_qa_chain](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql/create_neptune_sparql_qa_chain)
-
-Chain for question-answering against a Neptune graph
-by generating SPARQL statements.
-
-*Security note*: Make sure that the database connection uses credentials
-that are narrowly-scoped to only inc
-
-Function
-
-### [trim_query](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/trim_query)
-
-Trim the query to only include Cypher keywords.
-
-Function
-
-### [extract_cypher](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/extract_cypher)
-
-Extract Cypher code from text using Regex.
-
-Function
-
-### [use_simple_prompt](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/use_simple_prompt)
-
-Decides whether to use the simple prompt
-
-Function
-
-### [get_prompt](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/get_prompt)
-
-Selects the final prompt
-
-Function
-
-### [create_neptune_opencypher_qa_chain](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/create_neptune_opencypher_qa_chain)
-
-Chain for question-answering against a Neptune graph
-by generating openCypher statements.
-
-*Security note*: Make sure that the database connection uses credentials
-that are narrowly-scoped to only
 
 Function
 
@@ -585,16 +539,6 @@ Function
 ### [check_index_exists](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/base/check_index_exists)
 
 Check if MemoryDB index exists.
-
-Function
-
-### [extract_tool_calls](https://reference.langchain.com/python/langchain-aws/llms/bedrock/extract_tool_calls)
-
-Function
-
-### [enforce_stop_tokens](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint/enforce_stop_tokens)
-
-Cut off the text as soon as any stop words occur.
 
 Function
 
@@ -641,11 +585,71 @@ Function
 
 Convert a list of messages to a prompt for DeepSeek-R1.
 
+Function
+
+### [trim_query](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/trim_query)
+
+Trim the query to only include Cypher keywords.
+
+Function
+
+### [extract_cypher](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/extract_cypher)
+
+Extract Cypher code from text using Regex.
+
+Function
+
+### [use_simple_prompt](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/use_simple_prompt)
+
+Decides whether to use the simple prompt
+
+Function
+
+### [get_prompt](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/get_prompt)
+
+Selects the final prompt
+
+Function
+
+### [create_neptune_opencypher_qa_chain](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher/create_neptune_opencypher_qa_chain)
+
+Chain for question-answering against a Neptune graph
+by generating openCypher statements.
+
+*Security note*: Make sure that the database connection uses credentials
+that are narrowly-scoped to only
+
+Function
+
+### [extract_sparql](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql/extract_sparql)
+
+Extract SPARQL code from a text.
+
+Function
+
+### [get_prompt](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql/get_prompt)
+
+Selects the final prompt.
+
+Function
+
+### [create_neptune_sparql_qa_chain](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql/create_neptune_sparql_qa_chain)
+
+Chain for question-answering against a Neptune graph
+by generating SPARQL statements.
+
+*Security note*: Make sure that the database connection uses credentials
+that are narrowly-scoped to only inc
+
 ## Modules
 
 Module
 
 ### [langchain_aws](https://reference.langchain.com/python/langchain-aws/langchain_aws)
+
+Module
+
+### [utils](https://reference.langchain.com/python/langchain-aws/utils)
 
 Module
 
@@ -656,7 +660,17 @@ for supported model providers
 
 Module
 
-### [utils](https://reference.langchain.com/python/langchain-aws/utils)
+### [llms](https://reference.langchain.com/python/langchain-aws/llms)
+
+Module
+
+### [sagemaker_endpoint](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint)
+
+Sagemaker InvokeEndpoint API.
+
+Module
+
+### [bedrock](https://reference.langchain.com/python/langchain-aws/llms/bedrock)
 
 Module
 
@@ -664,73 +678,15 @@ Module
 
 Module
 
-### [types](https://reference.langchain.com/python/langchain-aws/agents/types)
-
-Module
-
 ### [utils](https://reference.langchain.com/python/langchain-aws/agents/utils)
 
 Module
 
+### [types](https://reference.langchain.com/python/langchain-aws/agents/types)
+
+Module
+
 ### [base](https://reference.langchain.com/python/langchain-aws/agents/base)
-
-Module
-
-### [document_compressors](https://reference.langchain.com/python/langchain-aws/document_compressors)
-
-Module
-
-### [rerank](https://reference.langchain.com/python/langchain-aws/document_compressors/rerank)
-
-Module
-
-### [runnables](https://reference.langchain.com/python/langchain-aws/runnables)
-
-Module
-
-### [q_business](https://reference.langchain.com/python/langchain-aws/runnables/q_business)
-
-Module
-
-### [chains](https://reference.langchain.com/python/langchain-aws/chains)
-
-Module
-
-### [graph_qa](https://reference.langchain.com/python/langchain-aws/chains/graph_qa)
-
-Module
-
-### [neptune_sparql](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql)
-
-Question answering over an RDF or OWL graph using SPARQL.
-
-Module
-
-### [prompts](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/prompts)
-
-Module
-
-### [neptune_cypher](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher)
-
-Module
-
-### [embeddings](https://reference.langchain.com/python/langchain-aws/embeddings)
-
-Module
-
-### [bedrock](https://reference.langchain.com/python/langchain-aws/embeddings/bedrock)
-
-Module
-
-### [graphs](https://reference.langchain.com/python/langchain-aws/graphs)
-
-Module
-
-### [neptune_rdf_graph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_rdf_graph)
-
-Module
-
-### [neptune_graph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph)
 
 Module
 
@@ -742,19 +698,19 @@ Module
 
 Module
 
-### [constants](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/constants)
-
-Module
-
 ### [schema](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/schema)
 
 Module
 
-### [filters](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/filters)
+### [cache](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/cache)
 
 Module
 
-### [cache](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/cache)
+### [constants](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/constants)
+
+Module
+
+### [filters](https://reference.langchain.com/python/langchain-aws/vectorstores/inmemorydb/filters)
 
 Module
 
@@ -764,17 +720,19 @@ Wrapper around MemoryDB vector database.
 
 Module
 
-### [llms](https://reference.langchain.com/python/langchain-aws/llms)
+### [embeddings](https://reference.langchain.com/python/langchain-aws/embeddings)
 
 Module
 
-### [bedrock](https://reference.langchain.com/python/langchain-aws/llms/bedrock)
+### [bedrock](https://reference.langchain.com/python/langchain-aws/embeddings/bedrock)
 
 Module
 
-### [sagemaker_endpoint](https://reference.langchain.com/python/langchain-aws/llms/sagemaker_endpoint)
+### [document_compressors](https://reference.langchain.com/python/langchain-aws/document_compressors)
 
-Sagemaker InvokeEndpoint API.
+Module
+
+### [rerank](https://reference.langchain.com/python/langchain-aws/document_compressors/rerank)
 
 Module
 
@@ -782,11 +740,11 @@ Module
 
 Module
 
-### [bedrock](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock)
+### [kendra](https://reference.langchain.com/python/langchain-aws/retrievers/kendra)
 
 Module
 
-### [kendra](https://reference.langchain.com/python/langchain-aws/retrievers/kendra)
+### [bedrock](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock)
 
 Module
 
@@ -794,11 +752,53 @@ Module
 
 Module
 
+### [bedrock_converse](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock_converse)
+
+Module
+
 ### [bedrock](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock)
 
 Module
 
-### [bedrock_converse](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock_converse)
+### [runnables](https://reference.langchain.com/python/langchain-aws/runnables)
+
+Module
+
+### [q_business](https://reference.langchain.com/python/langchain-aws/runnables/q_business)
+
+Module
+
+### [graphs](https://reference.langchain.com/python/langchain-aws/graphs)
+
+Module
+
+### [neptune_graph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_graph)
+
+Module
+
+### [neptune_rdf_graph](https://reference.langchain.com/python/langchain-aws/graphs/neptune_rdf_graph)
+
+Module
+
+### [chains](https://reference.langchain.com/python/langchain-aws/chains)
+
+Module
+
+### [graph_qa](https://reference.langchain.com/python/langchain-aws/chains/graph_qa)
+
+Module
+
+### [prompts](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/prompts)
+
+Module
+
+### [neptune_cypher](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_cypher)
+
+Module
+
+### [neptune_sparql](https://reference.langchain.com/python/langchain-aws/chains/graph_qa/neptune_sparql)
+
+Question answering over an RDF or OWL graph using SPARQL.
 
 ## Types
 
@@ -808,12 +808,12 @@ Type
 
 Type
 
-### [FilterValue](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/FilterValue)
-
-Type
-
 ### [DocumentAttributeValueType](https://reference.langchain.com/python/langchain-aws/retrievers/kendra/DocumentAttributeValueType)
 
 Possible types of a DocumentAttributeValue.
 
 Dates are also represented as str.
+
+Type
+
+### [FilterValue](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/FilterValue)

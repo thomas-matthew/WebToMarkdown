@@ -1,4 +1,4 @@
-Functionv1.2.24 (latest)●Since v1.2
+Functionv1.3.5 (latest)●Since v1.3
 
 # add_messages
 
@@ -133,6 +133,6 @@ Copy
 | `right`* | `Messages` | The list of `Messages` (or single `Message`) to merge into the base list. |
 | `format` | `Literal['langchain-openai'] | None` | Default:`None`  The format to return messages in. If `None` then `Messages` will be returned as is. If `langchain-openai` then `Messages` will be returned as `BaseMessage` objects with their contents formatted to match OpenAI message format, meaning contents can be string, `'text'` blocks, or `'image_url'` blocks and tool responses are returned as their own `ToolMessage` objects.  Requirement  Must have `langchain-core>=0.3.11` installed to use this feature. |
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/graph/message.py#L64)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/graph/message.py#L68)
 
 Version History

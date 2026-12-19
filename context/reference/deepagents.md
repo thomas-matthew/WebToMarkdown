@@ -118,21 +118,21 @@ AgentState with `DeltaChannel` on messages to reduce checkpoint growth from O(N�
 
 Class
 
-### [WindowsProcessReader](https://reference.langchain.com/python/deepagents/backends/_windows_process/WindowsProcessReader)
+### [FilesystemBackend](https://reference.langchain.com/python/deepagents/backends/filesystem/FilesystemBackend)
 
-Read both captured pipes by polling instead of with reader threads.
+Backend that reads and writes files directly from the filesystem.
 
-`subprocess.communicate` starts a thread for each pipe on Windows. Those
-threads hold the pipe until the write end closes, so a cal
+Files are accessed using their actual filesystem paths. Relative paths are
+resolved relative to the current working directory. Conten
 
 Class
 
-### [BaseSandbox](https://reference.langchain.com/python/deepagents/backends/sandbox/BaseSandbox)
+### [PosixProcessReader](https://reference.langchain.com/python/deepagents/backends/_posix_process/PosixProcessReader)
 
-Base sandbox implementation with `execute()` as the core abstract method.
+Collect text-mode output across polling attempts, joining only at EOF.
 
-This class provides default implementations for all protocol methods.
-File listing, grep, and glob use shell commands via `ex
+Unlike `Popen.communicate`, a timed-out attempt does not build a snapshot of
+all output read so far. Chunks stay buffered for th
 
 Class
 
@@ -146,46 +146,27 @@ working. Callers that catch this specific type can label the failure a
 
 Class
 
-### [ContextHubBackend](https://reference.langchain.com/python/deepagents/backends/context_hub/ContextHubBackend)
+### [BaseSandbox](https://reference.langchain.com/python/deepagents/backends/sandbox/BaseSandbox)
 
-Backend that stores files in a LangSmith Hub agent repo (persistent).
+Base sandbox implementation with `execute()` as the core abstract method.
 
-Class
-
-### [CompositeBackend](https://reference.langchain.com/python/deepagents/backends/composite/CompositeBackend)
-
-Routes file operations to different backends by path prefix.
-
-Matches paths against route prefixes (longest first) and delegates to the
-corresponding backend. Unmatched paths use the default backend.
+This class provides default implementations for all protocol methods.
+File listing, grep, and glob use shell commands via `ex
 
 Class
 
-### [StateBackend](https://reference.langchain.com/python/deepagents/backends/state/StateBackend)
+### [LangSmithSandbox](https://reference.langchain.com/python/deepagents/backends/langsmith/LangSmithSandbox)
 
-Backend that stores files in agent state (ephemeral).
-
-Uses LangGraph's state management and checkpointing. Files persist within
-a conversation thread but not across threads. State is automatically
-ch
+LangSmith sandbox implementation conforming to `SandboxBackendProtocol`.
 
 Class
 
-### [LocalShellBackend](https://reference.langchain.com/python/deepagents/backends/local_shell/LocalShellBackend)
+### [StoreBackend](https://reference.langchain.com/python/deepagents/backends/store/StoreBackend)
 
-Filesystem backend with unrestricted local shell command execution.
+Backend that stores files in LangGraph's BaseStore (persistent).
 
-This backend extends `FilesystemBackend` to add shell command execution
-capabilities. Commands are executed directly on the host sy
-
-Class
-
-### [FilesystemBackend](https://reference.langchain.com/python/deepagents/backends/filesystem/FilesystemBackend)
-
-Backend that reads and writes files directly from the filesystem.
-
-Files are accessed using their actual filesystem paths. Relative paths are
-resolved relative to the current working directory. Conten
+Uses LangGraph's Store for persistent, cross-conversation storage.
+Files are organized via namespaces and persist across all threads.
 
 Class
 
@@ -337,397 +318,46 @@ Adds `execute()`/`aexecute()` for shell comm
 
 Class
 
-### [PosixProcessReader](https://reference.langchain.com/python/deepagents/backends/_posix_process/PosixProcessReader)
+### [CompositeBackend](https://reference.langchain.com/python/deepagents/backends/composite/CompositeBackend)
 
-Collect text-mode output across polling attempts, joining only at EOF.
+Routes file operations to different backends by path prefix.
 
-Unlike `Popen.communicate`, a timed-out attempt does not build a snapshot of
-all output read so far. Chunks stay buffered for th
-
-Class
-
-### [StoreBackend](https://reference.langchain.com/python/deepagents/backends/store/StoreBackend)
-
-Backend that stores files in LangGraph's BaseStore (persistent).
-
-Uses LangGraph's Store for persistent, cross-conversation storage.
-Files are organized via namespaces and persist across all threads.
+Matches paths against route prefixes (longest first) and delegates to the
+corresponding backend. Unmatched paths use the default backend.
 
 Class
 
-### [LangSmithSandbox](https://reference.langchain.com/python/deepagents/backends/langsmith/LangSmithSandbox)
+### [StateBackend](https://reference.langchain.com/python/deepagents/backends/state/StateBackend)
 
-LangSmith sandbox implementation conforming to `SandboxBackendProtocol`.
+Backend that stores files in agent state (ephemeral).
 
-Class
-
-### [VideoExtractionError](https://reference.langchain.com/python/deepagents/middleware/_video/VideoExtractionError)
-
-Raised when PyAV cannot produce frames for the requested window.
+Uses LangGraph's state management and checkpointing. Files persist within
+a conversation thread but not across threads. State is automatically
+ch
 
 Class
 
-### [CompactConversationSchema](https://reference.langchain.com/python/deepagents/middleware/summarization/CompactConversationSchema)
+### [LocalShellBackend](https://reference.langchain.com/python/deepagents/backends/local_shell/LocalShellBackend)
 
-Input schema for the `compact_conversation` tool.
+Filesystem backend with unrestricted local shell command execution.
 
-Class
-
-### [SummarizationEvent](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationEvent)
-
-Represents a summarization event.
+This backend extends `FilesystemBackend` to add shell command execution
+capabilities. Commands are executed directly on the host sy
 
 Class
 
-### [TriggerClause](https://reference.langchain.com/python/deepagents/middleware/summarization/TriggerClause)
+### [ContextHubBackend](https://reference.langchain.com/python/deepagents/backends/context_hub/ContextHubBackend)
 
-Dictionary-based summarization trigger with AND semantics.
-
-Class
-
-### [TruncateArgsSettings](https://reference.langchain.com/python/deepagents/middleware/summarization/TruncateArgsSettings)
-
-Settings for truncating large tool-call arguments in older messages.
-
-This is a lightweight, pre-summarization optimization that fires at a lower
-token threshold than full conversation compaction. Whe
+Backend that stores files in a LangSmith Hub agent repo (persistent).
 
 Class
 
-### [SummarizationState](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationState)
+### [WindowsProcessReader](https://reference.langchain.com/python/deepagents/backends/_windows_process/WindowsProcessReader)
 
-State for the summarization middleware.
+Read both captured pipes by polling instead of with reader threads.
 
-Extends AgentState with a private field for tracking summarization events.
-
-Class
-
-### [SummarizationDefaults](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationDefaults)
-
-Default settings computed from model profile.
-
-Class
-
-### [SummarizationToolMiddleware](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationToolMiddleware)
-
-Middleware that provides a `compact_conversation` tool for manual compaction.
-
-This middleware composes with a `SummarizationMiddleware` instance, reusing
-its summarization engine (model, backend, tri
-
-Class
-
-### [CriterionPass](https://reference.langchain.com/python/deepagents/middleware/rubric/CriterionPass)
-
-Per-criterion grader verdict when the criterion passes.
-
-Class
-
-### [CriterionFail](https://reference.langchain.com/python/deepagents/middleware/rubric/CriterionFail)
-
-Per-criterion grader verdict when the criterion fails.
-
-Class
-
-### [RubricEvaluation](https://reference.langchain.com/python/deepagents/middleware/rubric/RubricEvaluation)
-
-One grader evaluation, appended to `_rubric_evaluations` each iteration.
-
-Consumers can read any field without guarding against absence since all
-fields are always populated by `_build_evaluation` and
-
-Class
-
-### [RubricState](https://reference.langchain.com/python/deepagents/middleware/rubric/RubricState)
-
-State schema for `RubricMiddleware`.
-
-Only `rubric` is part of the public I/O schema -- callers write a
-rubric and read the improved agent response back from `messages`.
-
-Everything else is bookkeepin
-
-Class
-
-### [GraderResponse](https://reference.langchain.com/python/deepagents/middleware/rubric/GraderResponse)
-
-Structured output the grader sub-agent must emit.
-
-Passed as `response_format=GraderResponse` to `create_agent` so the
-underlying provider's structured output strategy is auto-selected.
-
-Class
-
-### [RubricMiddleware](https://reference.langchain.com/python/deepagents/middleware/rubric/RubricMiddleware)
-
-Middleware that drives self-evaluated iteration against a rubric.
-
-The middleware activates only when a caller passes a `rubric` on
-invocation state. With no rubric, both `before_agent` and `after_age
-
-Class
-
-### [UnsupportedContentMiddleware](https://reference.langchain.com/python/deepagents/middleware/unsupported_content/UnsupportedContentMiddleware)
-
-Replace multimodal input blocks the active model can't accept with a text notice.
-
-Without it, a request carrying content the model can't accept (e.g. an image sent
-to a text-only model) fails, and si
-
-Class
-
-### [SkillMetadata](https://reference.langchain.com/python/deepagents/middleware/skills/SkillMetadata)
-
-Metadata for a skill per Agent Skills specification (https://agentskills.io/specification).
-
-Class
-
-### [SkillsState](https://reference.langchain.com/python/deepagents/middleware/skills/SkillsState)
-
-State for the skills middleware.
-
-Class
-
-### [SkillsStateUpdate](https://reference.langchain.com/python/deepagents/middleware/skills/SkillsStateUpdate)
-
-State update for the skills middleware.
-
-Class
-
-### [SkillsMiddleware](https://reference.langchain.com/python/deepagents/middleware/skills/SkillsMiddleware)
-
-Middleware for loading and exposing agent skills to the system prompt.
-
-Loads skills from backend sources and injects them into the system prompt
-using progressive disclosure (metadata first, full con
-
-Class
-
-### [ContentPreview](https://reference.langchain.com/python/deepagents/middleware/_message_eviction/ContentPreview)
-
-A rendered preview plus a record of what was left out to build it.
-
-The flags are reported by the code that built `text`, never inferred from
-the rendered bytes — a literal `... [N lines truncated] ..
-
-Class
-
-### [PatchToolCallsMiddleware](https://reference.langchain.com/python/deepagents/middleware/patch_tool_calls/PatchToolCallsMiddleware)
-
-Middleware to patch dangling tool calls in the messages history.
-
-Class
-
-### [FilesystemPermission](https://reference.langchain.com/python/deepagents/middleware/filesystem/FilesystemPermission)
-
-A single access rule for filesystem operations.
-
-With `FilesystemBackend` (directly or behind a `CompositeBackend` route),
-rules are matched against both the requested path and its symlink-resolved
-ta
-
-Class
-
-### [FilesystemState](https://reference.langchain.com/python/deepagents/middleware/filesystem/FilesystemState)
-
-State for the filesystem middleware.
-
-Class
-
-### [LsSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/LsSchema)
-
-Input schema for the `ls` tool.
-
-Class
-
-### [ReadFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/ReadFileSchema)
-
-Input schema for the `read_file` tool.
-
-Class
-
-### [ReadVideoFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/ReadVideoFileSchema)
-
-Input schema for `read_file` when the optional video frame extraction is available.
-
-Identical to `ReadFileSchema`; only the `offset`/`limit` descriptions differ
-to document their video semantics (int
-
-Class
-
-### [WriteFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/WriteFileSchema)
-
-Input schema for the `write_file` tool.
-
-Class
-
-### [EditFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/EditFileSchema)
-
-Input schema for the `edit_file` tool.
-
-Class
-
-### [DeleteSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/DeleteSchema)
-
-Input schema for the `delete` tool.
-
-Class
-
-### [GlobSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/GlobSchema)
-
-Input schema for the `glob` tool.
-
-Class
-
-### [GrepSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/GrepSchema)
-
-Input schema for the `grep` tool.
-
-Class
-
-### [ExecuteSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/ExecuteSchema)
-
-Input schema for the `execute` tool.
-
-Class
-
-### [FilesystemMiddleware](https://reference.langchain.com/python/deepagents/middleware/filesystem/FilesystemMiddleware)
-
-Middleware for providing filesystem and optional execution tools to an agent.
-
-This middleware adds filesystem tools to the agent: `ls`, `read_file`, `write_file`,
-`edit_file`, `glob`, and `grep`.
-
-Fi
-
-Class
-
-### [MemoryState](https://reference.langchain.com/python/deepagents/middleware/memory/MemoryState)
-
-State schema for `MemoryMiddleware`.
-
-Class
-
-### [MemoryStateUpdate](https://reference.langchain.com/python/deepagents/middleware/memory/MemoryStateUpdate)
-
-State update for `MemoryMiddleware`.
-
-Class
-
-### [MemoryMiddleware](https://reference.langchain.com/python/deepagents/middleware/memory/MemoryMiddleware)
-
-Middleware for loading agent memory from `AGENTS.md` files.
-
-Loads memory content from configured sources and injects into the system
-prompt. Supports multiple sources that are combined together. See
-
-Class
-
-### [AsyncSubAgent](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncSubAgent)
-
-Specification for an async subagent running on a remote Agent Protocol server.
-
-Async subagents connect to any Agent Protocol-compliant server via the
-
-Class
-
-### [AsyncTask](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncTask)
-
-A tracked async subagent task persisted in agent state.
-
-Class
-
-### [AsyncSubAgentState](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncSubAgentState)
-
-State extension for async subagent task tracking.
-
-Class
-
-### [StartAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/StartAsyncTaskSchema)
-
-Input schema for the `start_async_task` tool.
-
-Class
-
-### [CheckAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/CheckAsyncTaskSchema)
-
-Input schema for the `check_async_task` tool.
-
-Class
-
-### [UpdateAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/UpdateAsyncTaskSchema)
-
-Input schema for the `update_async_task` tool.
-
-Class
-
-### [CancelAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/CancelAsyncTaskSchema)
-
-Input schema for the `cancel_async_task` tool.
-
-Class
-
-### [ListAsyncTasksSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/ListAsyncTasksSchema)
-
-Input schema for the `list_async_tasks` tool.
-
-Class
-
-### [TaskEvent](https://reference.langchain.com/python/deepagents/middleware/async_subagents/TaskEvent)
-
-How an async subagent's task ended or paused, as reported to the agent that started it.
-
-A notification message carries it as notification metadata with source
-`"async_subagent"`; read it with `get_no
-
-Class
-
-### [AsyncSubAgentMiddleware](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncSubAgentMiddleware)
-
-Middleware for async subagents running on remote Agent Protocol servers.
-
-This middleware adds tools for launching, monitoring, and updating
-background tasks on remote Agent Protocol servers. Unlike t
-
-Class
-
-### [SubAgent](https://reference.langchain.com/python/deepagents/middleware/subagents/SubAgent)
-
-Specification for a declarative subagent.
-
-By default the subagent is isolated: it receives only the delegated task
-description. Setting `mode="fork"` makes it continue the parent's
-conversation inste
-
-Class
-
-### [CompiledSubAgent](https://reference.langchain.com/python/deepagents/middleware/subagents/CompiledSubAgent)
-
-A pre-compiled agent spec.
-
-Note
-
-The `runnable`'s state schema must include a 'messages' key.
-
-This is required for the subagent to communicate results back to
-the main agent.
-
-Class
-
-### [TaskToolSchema](https://reference.langchain.com/python/deepagents/middleware/subagents/TaskToolSchema)
-
-Input schema for the `task` tool.
-
-Class
-
-### [SubAgentMiddleware](https://reference.langchain.com/python/deepagents/middleware/subagents/SubAgentMiddleware)
-
-Middleware for providing subagents to an agent via a `task` tool.
-
-This middleware adds a `task` tool to the agent that can be used
-to invoke subagents.
-
-Subagents are useful for handling complex task
+`subprocess.communicate` starts a thread for each pipe on Windows. Those
+threads hold the pipe until the write end closes, so a cal
 
 Class
 
@@ -862,6 +492,382 @@ Class
 ### [FinalAnswerGuardMiddleware](https://reference.langchain.com/python/deepagents/profiles/harness/_nvidia_nemotron_3_ultra/FinalAnswerGuardMiddleware)
 
 Send Ultra3 back once when a final answer drops obvious required details.
+
+Class
+
+### [FilesystemPermission](https://reference.langchain.com/python/deepagents/middleware/filesystem/FilesystemPermission)
+
+A single access rule for filesystem operations.
+
+With `FilesystemBackend` (directly or behind a `CompositeBackend` route),
+rules are matched against both the requested path and its symlink-resolved
+ta
+
+Class
+
+### [FilesystemState](https://reference.langchain.com/python/deepagents/middleware/filesystem/FilesystemState)
+
+State for the filesystem middleware.
+
+Class
+
+### [LsSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/LsSchema)
+
+Input schema for the `ls` tool.
+
+Class
+
+### [ReadFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/ReadFileSchema)
+
+Input schema for the `read_file` tool.
+
+Class
+
+### [ReadVideoFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/ReadVideoFileSchema)
+
+Input schema for `read_file` when the optional video frame extraction is available.
+
+Identical to `ReadFileSchema`; only the `offset`/`limit` descriptions differ
+to document their video semantics (int
+
+Class
+
+### [WriteFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/WriteFileSchema)
+
+Input schema for the `write_file` tool.
+
+Class
+
+### [EditFileSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/EditFileSchema)
+
+Input schema for the `edit_file` tool.
+
+Class
+
+### [DeleteSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/DeleteSchema)
+
+Input schema for the `delete` tool.
+
+Class
+
+### [GlobSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/GlobSchema)
+
+Input schema for the `glob` tool.
+
+Class
+
+### [GrepSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/GrepSchema)
+
+Input schema for the `grep` tool.
+
+Class
+
+### [ExecuteSchema](https://reference.langchain.com/python/deepagents/middleware/filesystem/ExecuteSchema)
+
+Input schema for the `execute` tool.
+
+Class
+
+### [FilesystemMiddleware](https://reference.langchain.com/python/deepagents/middleware/filesystem/FilesystemMiddleware)
+
+Middleware for providing filesystem and optional execution tools to an agent.
+
+This middleware adds filesystem tools to the agent: `ls`, `read_file`, `write_file`,
+`edit_file`, `glob`, and `grep`.
+
+Fi
+
+Class
+
+### [AsyncSubAgent](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncSubAgent)
+
+Specification for an async subagent running on a remote Agent Protocol server.
+
+Async subagents connect to any Agent Protocol-compliant server via the
+
+Class
+
+### [AsyncTask](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncTask)
+
+A tracked async subagent task persisted in agent state.
+
+Class
+
+### [AsyncSubAgentState](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncSubAgentState)
+
+State extension for async subagent task tracking.
+
+Class
+
+### [StartAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/StartAsyncTaskSchema)
+
+Input schema for the `start_async_task` tool.
+
+Class
+
+### [CheckAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/CheckAsyncTaskSchema)
+
+Input schema for the `check_async_task` tool.
+
+Class
+
+### [UpdateAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/UpdateAsyncTaskSchema)
+
+Input schema for the `update_async_task` tool.
+
+Class
+
+### [CancelAsyncTaskSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/CancelAsyncTaskSchema)
+
+Input schema for the `cancel_async_task` tool.
+
+Class
+
+### [ListAsyncTasksSchema](https://reference.langchain.com/python/deepagents/middleware/async_subagents/ListAsyncTasksSchema)
+
+Input schema for the `list_async_tasks` tool.
+
+Class
+
+### [TaskEvent](https://reference.langchain.com/python/deepagents/middleware/async_subagents/TaskEvent)
+
+How an async subagent's task ended or paused, as reported to the agent that started it.
+
+A notification message carries it as notification metadata with source
+`"async_subagent"`; read it with `get_no
+
+Class
+
+### [AsyncSubAgentMiddleware](https://reference.langchain.com/python/deepagents/middleware/async_subagents/AsyncSubAgentMiddleware)
+
+Middleware for async subagents running on remote Agent Protocol servers.
+
+This middleware adds tools for launching, monitoring, and updating
+background tasks on remote Agent Protocol servers. Unlike t
+
+Class
+
+### [CompactConversationSchema](https://reference.langchain.com/python/deepagents/middleware/summarization/CompactConversationSchema)
+
+Input schema for the `compact_conversation` tool.
+
+Class
+
+### [SummarizationEvent](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationEvent)
+
+Represents a summarization event.
+
+Class
+
+### [TriggerClause](https://reference.langchain.com/python/deepagents/middleware/summarization/TriggerClause)
+
+Dictionary-based summarization trigger with AND semantics.
+
+Class
+
+### [TruncateArgsSettings](https://reference.langchain.com/python/deepagents/middleware/summarization/TruncateArgsSettings)
+
+Settings for truncating large tool-call arguments in older messages.
+
+This is a lightweight, pre-summarization optimization that fires at a lower
+token threshold than full conversation compaction. Whe
+
+Class
+
+### [SummarizationState](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationState)
+
+State for the summarization middleware.
+
+Extends AgentState with a private field for tracking summarization events.
+
+Class
+
+### [SummarizationDefaults](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationDefaults)
+
+Default settings computed from model profile.
+
+Class
+
+### [SummarizationToolMiddleware](https://reference.langchain.com/python/deepagents/middleware/summarization/SummarizationToolMiddleware)
+
+Middleware that provides a `compact_conversation` tool for manual compaction.
+
+This middleware composes with a `SummarizationMiddleware` instance, reusing
+its summarization engine (model, backend, tri
+
+Class
+
+### [ContentPreview](https://reference.langchain.com/python/deepagents/middleware/_message_eviction/ContentPreview)
+
+A rendered preview plus a record of what was left out to build it.
+
+The flags are reported by the code that built `text`, never inferred from
+the rendered bytes — a literal `... [N lines truncated] ..
+
+Class
+
+### [SkillMetadata](https://reference.langchain.com/python/deepagents/middleware/skills/SkillMetadata)
+
+Metadata for a skill per Agent Skills specification (https://agentskills.io/specification).
+
+Class
+
+### [SkillsState](https://reference.langchain.com/python/deepagents/middleware/skills/SkillsState)
+
+State for the skills middleware.
+
+Class
+
+### [SkillsStateUpdate](https://reference.langchain.com/python/deepagents/middleware/skills/SkillsStateUpdate)
+
+State update for the skills middleware.
+
+Class
+
+### [SkillsMiddleware](https://reference.langchain.com/python/deepagents/middleware/skills/SkillsMiddleware)
+
+Middleware for loading and exposing agent skills to the system prompt.
+
+Loads skills from backend sources and injects them into the system prompt
+using progressive disclosure (metadata first, full con
+
+Class
+
+### [VideoExtractionError](https://reference.langchain.com/python/deepagents/middleware/_video/VideoExtractionError)
+
+Raised when PyAV cannot produce frames for the requested window.
+
+Class
+
+### [SubAgent](https://reference.langchain.com/python/deepagents/middleware/subagents/SubAgent)
+
+Specification for a declarative subagent.
+
+By default the subagent is isolated: it receives only the delegated task
+description. Setting `mode="fork"` makes it continue the parent's
+conversation inste
+
+Class
+
+### [CompiledSubAgent](https://reference.langchain.com/python/deepagents/middleware/subagents/CompiledSubAgent)
+
+A pre-compiled agent spec.
+
+Note
+
+The `runnable`'s state schema must include a 'messages' key.
+
+This is required for the subagent to communicate results back to
+the main agent.
+
+Class
+
+### [TaskToolSchema](https://reference.langchain.com/python/deepagents/middleware/subagents/TaskToolSchema)
+
+Input schema for the `task` tool.
+
+Class
+
+### [SubAgentMiddleware](https://reference.langchain.com/python/deepagents/middleware/subagents/SubAgentMiddleware)
+
+Middleware for providing subagents to an agent via a `task` tool.
+
+This middleware adds a `task` tool to the agent that can be used
+to invoke subagents.
+
+Subagents are useful for handling complex task
+
+Class
+
+### [UnsupportedContentMiddleware](https://reference.langchain.com/python/deepagents/middleware/unsupported_content/UnsupportedContentMiddleware)
+
+Replace multimodal input blocks the active model can't accept with a text notice.
+
+Without it, a request carrying content the model can't accept (e.g. an image sent
+to a text-only model) fails, and si
+
+Class
+
+### [CriterionPass](https://reference.langchain.com/python/deepagents/middleware/rubric/CriterionPass)
+
+Per-criterion grader verdict when the criterion passes.
+
+Class
+
+### [CriterionFail](https://reference.langchain.com/python/deepagents/middleware/rubric/CriterionFail)
+
+Per-criterion grader verdict when the criterion fails.
+
+Class
+
+### [RubricEvaluation](https://reference.langchain.com/python/deepagents/middleware/rubric/RubricEvaluation)
+
+One grader evaluation, appended to `_rubric_evaluations` each iteration.
+
+Consumers can read any field without guarding against absence since all
+fields are always populated by `_build_evaluation` and
+
+Class
+
+### [RubricState](https://reference.langchain.com/python/deepagents/middleware/rubric/RubricState)
+
+State schema for `RubricMiddleware`.
+
+Only `rubric` is part of the public I/O schema -- callers write a
+rubric and read the improved agent response back from `messages`.
+
+Everything else is bookkeepin
+
+Class
+
+### [GraderResponse](https://reference.langchain.com/python/deepagents/middleware/rubric/GraderResponse)
+
+Structured output the grader sub-agent must emit.
+
+Passed as `response_format=GraderResponse` to `create_agent` so the
+underlying provider's structured output strategy is auto-selected.
+
+Class
+
+### [RubricMiddleware](https://reference.langchain.com/python/deepagents/middleware/rubric/RubricMiddleware)
+
+Middleware that drives self-evaluated iteration against a rubric.
+
+The middleware activates only when a caller passes a `rubric` on
+invocation state. With no rubric, both `before_agent` and `after_age
+
+Class
+
+### [ToolDisclosure](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/ToolDisclosure)
+
+The tools one model call discloses mid-conversation, and where each is anchored.
+
+Class
+
+### [MemoryState](https://reference.langchain.com/python/deepagents/middleware/memory/MemoryState)
+
+State schema for `MemoryMiddleware`.
+
+Class
+
+### [MemoryStateUpdate](https://reference.langchain.com/python/deepagents/middleware/memory/MemoryStateUpdate)
+
+State update for `MemoryMiddleware`.
+
+Class
+
+### [MemoryMiddleware](https://reference.langchain.com/python/deepagents/middleware/memory/MemoryMiddleware)
+
+Middleware for loading agent memory from `AGENTS.md` files.
+
+Loads memory content from configured sources and injects into the system
+prompt. Supports multiple sources that are combined together. See
+
+Class
+
+### [PatchToolCallsMiddleware](https://reference.langchain.com/python/deepagents/middleware/patch_tool_calls/PatchToolCallsMiddleware)
+
+Middleware to patch dangling tool calls in the messages history.
 
 ## Functions
 
@@ -1027,10 +1033,10 @@ Function
 
 Return structured grep matches from an in-memory files mapping.
 
-Performs literal text search (not regex).
+Performs literal text search (not regex). With `ignore_case`, both sides are
+compared with `str.casefold`.
 
-Returns a `GrepResult` with matches on success. When `max_count` is set, at
-most that many m
+Returns a `GrepResult` with
 
 Function
 
@@ -1065,103 +1071,18 @@ may not accept the `timeout` keyword added to
 
 Function
 
-### [video_dependencies_available](https://reference.langchain.com/python/deepagents/middleware/_video/video_dependencies_available)
+### [warn_deprecated](https://reference.langchain.com/python/deepagents/_api/deprecation/warn_deprecated)
 
-Return whether the optional video dependencies appear to be installed.
-
-Uses `importlib.util.find_spec`, which checks that `av` and Pillow are
-*discoverable* rather than performing a full import. A di
+Emit a deprecation warning with caller-controlled stack attribution.
 
 Function
 
-### [extract_video_frames](https://reference.langchain.com/python/deepagents/middleware/_video/extract_video_frames)
+### [reset_deprecation_dedupe](https://reference.langchain.com/python/deepagents/_api/deprecation/reset_deprecation_dedupe)
 
-Decode sampled frames from a video byte payload.
+Reset the `@deprecated` decorator's dedupe flag for testing.
 
-Function
-
-### [compute_summarization_defaults](https://reference.langchain.com/python/deepagents/middleware/summarization/compute_summarization_defaults)
-
-Compute default summarization settings based on model profile.
-
-Function
-
-### [create_summarization_middleware](https://reference.langchain.com/python/deepagents/middleware/summarization/create_summarization_middleware)
-
-Create a Deep Agents `SummarizationMiddleware` with model-aware defaults.
-
-Why this exists in `deepagents`
-
-The Deep Agents `SummarizationMiddleware` wraps
-`langchain.agents.middleware.Summarizatio
-
-Function
-
-### [create_summarization_tool_middleware](https://reference.langchain.com/python/deepagents/middleware/summarization/create_summarization_tool_middleware)
-
-Create a `SummarizationToolMiddleware` with model-aware defaults.
-
-Convenience factory: builds a `SummarizationMiddleware` via
-[`create_summarization_middleware`][deepagents.middleware.summarization.c
-
-Function
-
-### [private_state_field_names](https://reference.langchain.com/python/deepagents/middleware/_state/private_state_field_names)
-
-Return fields annotated with `PrivateStateAttr` across state schemas.
-
-Annotations are resolved at runtime, so a schema whose `PrivateStateAttr`
-annotation references a `TYPE_CHECKING`-only name canno
-
-Function
-
-### [append_to_system_message](https://reference.langchain.com/python/deepagents/middleware/_utils/append_to_system_message)
-
-Append text to a system message.
-
-Function
-
-### [is_anthropic_chat_model](https://reference.langchain.com/python/deepagents/middleware/_utils/is_anthropic_chat_model)
-
-Return whether `model` is a `langchain_anthropic` chat model.
-
-Reads `sys.modules` rather than importing `langchain_anthropic`: an instance
-of `ChatAnthropic` implies its module is loaded, and importi
-
-Function
-
-### [disclosed_skill_tool_names](https://reference.langchain.com/python/deepagents/middleware/skills/disclosed_skill_tool_names)
-
-Return the names of the skill tools disclosed to the latest model call.
-
-Use it in middleware that gates tool calls itself, so the gate admits the
-skill tools the model has been shown. The agent's own
-
-Function
-
-### [append_prompt_caching_middleware](https://reference.langchain.com/python/deepagents/middleware/_prompt_caching/append_prompt_caching_middleware)
-
-Append provider-specific prompt caching middleware.
-
-Function
-
-### [supports_execution](https://reference.langchain.com/python/deepagents/middleware/filesystem/supports_execution)
-
-Check if a backend supports command execution.
-
-For `CompositeBackend`,
-checks if the default backend supports execution.
-For other backends, checks i
-
-Function
-
-### [create_sub_agent](https://reference.langchain.com/python/deepagents/middleware/subagents/create_sub_agent)
-
-Create a runnable agent from a raw `SubAgent` spec.
-
-This is the shared entrypoint for the `create_agent` path used by
-raw subagent specs. Pre-compiled `CompiledSubAgent` runnables are already
-created
+The langchain_core `@deprecated` decorator emits each warning at most once
+per process via a closure-bound `warned` flag. Tests that asser
 
 Function
 
@@ -1174,24 +1095,9 @@ Providers must not contain colons, while model identifiers m
 
 Function
 
-### [check_openrouter_version](https://reference.langchain.com/python/deepagents/profiles/provider/_openrouter/check_openrouter_version)
+### [register](https://reference.langchain.com/python/deepagents/profiles/provider/_openai/register)
 
-Raise if the installed `langchain-openrouter` is below the minimum.
-
-If the package is not installed at all the check is skipped;
-`init_chat_model` will surface its own missing-dependency error downst
-
-Function
-
-### [register](https://reference.langchain.com/python/deepagents/profiles/provider/_openrouter/register)
-
-Register the built-in OpenRouter provider profile.
-
-Function
-
-### [register](https://reference.langchain.com/python/deepagents/profiles/provider/_nvidia/register)
-
-Register the built-in NVIDIA provider profile.
+Register the built-in OpenAI provider profile.
 
 Function
 
@@ -1228,15 +1134,24 @@ future releases. Refer to the [ver
 
 Function
 
-### [register](https://reference.langchain.com/python/deepagents/profiles/provider/_openai/register)
+### [register](https://reference.langchain.com/python/deepagents/profiles/provider/_nvidia/register)
 
-Register the built-in OpenAI provider profile.
+Register the built-in NVIDIA provider profile.
 
 Function
 
-### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_openai_codex/register)
+### [check_openrouter_version](https://reference.langchain.com/python/deepagents/profiles/provider/_openrouter/check_openrouter_version)
 
-Register the built-in Codex harness profile for each Codex spec.
+Raise if the installed `langchain-openrouter` is below the minimum.
+
+If the package is not installed at all the check is skipped;
+`init_chat_model` will surface its own missing-dependency error downst
+
+Function
+
+### [register](https://reference.langchain.com/python/deepagents/profiles/provider/_openrouter/register)
+
+Register the built-in OpenRouter provider profile.
 
 Function
 
@@ -1251,15 +1166,15 @@ future releases. Refer to the [versioning docu
 
 Function
 
-### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_anthropic_haiku_4_5/register)
+### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_nvidia_nemotron_3_ultra/register)
 
-Register the built-in Claude Haiku 4.5 harness profile.
+Register the built-in Nemotron 3 Ultra harness profile.
 
 Function
 
-### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_anthropic_sonnet_4_6/register)
+### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_openai_gpt_6_1_sol/register)
 
-Register the built-in Claude Sonnet 4.6 harness profile.
+Register the built-in GPT-6.1 Sol harness profile.
 
 Function
 
@@ -1269,24 +1184,190 @@ Register the built-in Claude Opus 4.7 harness profile.
 
 Function
 
-### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_nvidia_nemotron_3_ultra/register)
+### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_anthropic_sonnet_4_6/register)
 
-Register the built-in Nemotron 3 Ultra harness profile.
-
-Function
-
-### [warn_deprecated](https://reference.langchain.com/python/deepagents/_api/deprecation/warn_deprecated)
-
-Emit a deprecation warning with caller-controlled stack attribution.
+Register the built-in Claude Sonnet 4.6 harness profile.
 
 Function
 
-### [reset_deprecation_dedupe](https://reference.langchain.com/python/deepagents/_api/deprecation/reset_deprecation_dedupe)
+### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_openai_codex/register)
 
-Reset the `@deprecated` decorator's dedupe flag for testing.
+Register the built-in Codex harness profile for each Codex spec.
 
-The langchain_core `@deprecated` decorator emits each warning at most once
-per process via a closure-bound `warned` flag. Tests that asser
+Function
+
+### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_fireworks_kimi_k3p1_pro/register)
+
+Register the built-in Kimi K3.1 Pro harness profile.
+
+Function
+
+### [register](https://reference.langchain.com/python/deepagents/profiles/harness/_anthropic_haiku_4_5/register)
+
+Register the built-in Claude Haiku 4.5 harness profile.
+
+Function
+
+### [supports_execution](https://reference.langchain.com/python/deepagents/middleware/filesystem/supports_execution)
+
+Check if a backend supports command execution.
+
+For `CompositeBackend`,
+checks if the default backend supports execution.
+For other backends, checks i
+
+Function
+
+### [compute_summarization_defaults](https://reference.langchain.com/python/deepagents/middleware/summarization/compute_summarization_defaults)
+
+Compute default summarization settings based on model profile.
+
+Function
+
+### [create_summarization_middleware](https://reference.langchain.com/python/deepagents/middleware/summarization/create_summarization_middleware)
+
+Create a Deep Agents `SummarizationMiddleware` with model-aware defaults.
+
+Why this exists in `deepagents`
+
+The Deep Agents `SummarizationMiddleware` wraps
+`langchain.agents.middleware.Summarizatio
+
+Function
+
+### [create_summarization_tool_middleware](https://reference.langchain.com/python/deepagents/middleware/summarization/create_summarization_tool_middleware)
+
+Create a `SummarizationToolMiddleware` with model-aware defaults.
+
+Convenience factory: builds a `SummarizationMiddleware` via
+[`create_summarization_middleware`][deepagents.middleware.summarization.c
+
+Function
+
+### [disclosed_skill_tool_names](https://reference.langchain.com/python/deepagents/middleware/skills/disclosed_skill_tool_names)
+
+Return the names of the skill tools disclosed to the latest model call.
+
+Use it in middleware that gates tool calls itself, so the gate admits the
+skill tools the model has been shown. The agent's own
+
+Function
+
+### [video_dependencies_available](https://reference.langchain.com/python/deepagents/middleware/_video/video_dependencies_available)
+
+Return whether the optional video dependencies appear to be installed.
+
+Uses `importlib.util.find_spec`, which checks that `av` and Pillow are
+*discoverable* rather than performing a full import. A di
+
+Function
+
+### [extract_video_frames](https://reference.langchain.com/python/deepagents/middleware/_video/extract_video_frames)
+
+Decode sampled frames from a video byte payload.
+
+Function
+
+### [create_sub_agent](https://reference.langchain.com/python/deepagents/middleware/subagents/create_sub_agent)
+
+Create a runnable agent from a raw `SubAgent` spec.
+
+This is the shared entrypoint for the `create_agent` path used by
+raw subagent specs. Pre-compiled `CompiledSubAgent` runnables are already
+created
+
+Function
+
+### [append_to_system_message](https://reference.langchain.com/python/deepagents/middleware/_utils/append_to_system_message)
+
+Append text to a system message.
+
+Function
+
+### [is_anthropic_chat_model](https://reference.langchain.com/python/deepagents/middleware/_utils/is_anthropic_chat_model)
+
+Return whether `model` is a `langchain_anthropic` chat model.
+
+Reads `sys.modules` rather than importing `langchain_anthropic`: an instance
+of `ChatAnthropic` implies its module is loaded, and importi
+
+Function
+
+### [disclose_tools](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/disclose_tools)
+
+Return `request` disclosing `disclosure`'s tools.
+
+Tools whose schema the provider would reject are first discarded from
+`disclosure`, so it ends up equal to what the model is shown. The rest are
+plac
+
+Function
+
+### [tool_name](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/tool_name)
+
+Return a bound tool's name, whether it is a `BaseTool` or a provider dict.
+
+Function
+
+### [insertion_point](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/insertion_point)
+
+Index after the anchor's tool-result batch and any follow-ups queued behind it.
+
+Anthropic needs the disclosure after a user turn and before an assistant turn,
+so it may not split a tool-result batch
+
+Function
+
+### [insert_disclosures](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/insert_disclosures)
+
+Insert one `SystemMessage` per insertion point, carrying the tools anchored there.
+
+Each message lands at the same index with the same bytes on every call while
+its anchor stays visible, so the provid
+
+Function
+
+### [bind_disclosures](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/bind_disclosures)
+
+Return `request_tools` with deferred disclosures undeferred and added ones appended.
+
+Function
+
+### [discard_rejected_schemas](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/discard_rejected_schemas)
+
+Withhold each disclosed tool whose schema `model`'s provider rejects, failing the whole request.
+
+Anthropic rejects a root `oneOf`, `anyOf` or `allOf` in a tool's input schema,
+in `tools` and inline a
+
+Function
+
+### [inline_block_builder](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/inline_block_builder)
+
+Return how `model` is given a tool mid-conversation, or `None` if it can't be.
+
+Function
+
+### [unwrap_bound](https://reference.langchain.com/python/deepagents/middleware/_tool_disclosure/unwrap_bound)
+
+Return the chat model inside `model.bind(...)` or `model.with_config(...)`.
+
+Chained calls merge into one `RunnableBinding`, so one unwrap is enough.
+
+Function
+
+### [append_prompt_caching_middleware](https://reference.langchain.com/python/deepagents/middleware/_prompt_caching/append_prompt_caching_middleware)
+
+Append provider-specific prompt caching middleware.
+
+Function
+
+### [private_state_field_names](https://reference.langchain.com/python/deepagents/middleware/_state/private_state_field_names)
+
+Return fields annotated with `PrivateStateAttr` across state schemas.
+
+Annotations are resolved at runtime, so a schema whose `PrivateStateAttr`
+annotation references a `TYPE_CHECKING`-only name canno
 
 Function
 
@@ -1327,14 +1408,9 @@ Memory backends for pluggable file storage.
 
 Module
 
-### [sandbox](https://reference.langchain.com/python/deepagents/backends/sandbox)
+### [filesystem](https://reference.langchain.com/python/deepagents/backends/filesystem)
 
-Base sandbox implementation.
-
-`BaseSandbox` implements
-`SandboxBackendProtocol`.
-
-File listing, grep,
+`FilesystemBackend`: Read and write files directly from the filesystem.
 
 Module
 
@@ -1347,9 +1423,35 @@ helpers used by backends and the composite router. Structured helpe
 
 Module
 
-### [context_hub](https://reference.langchain.com/python/deepagents/backends/context_hub)
+### [sandbox](https://reference.langchain.com/python/deepagents/backends/sandbox)
 
-`ContextHubBackend`: Store files in a LangSmith Hub agent repo (persistent).
+Base sandbox implementation.
+
+`BaseSandbox` implements
+`SandboxBackendProtocol`.
+
+File listing, grep,
+
+Module
+
+### [langsmith](https://reference.langchain.com/python/deepagents/backends/langsmith)
+
+LangSmith sandbox backend implementation.
+
+Module
+
+### [store](https://reference.langchain.com/python/deepagents/backends/store)
+
+`StoreBackend`: Adapter for LangGraph's BaseStore (persistent, cross-thread).
+
+Module
+
+### [protocol](https://reference.langchain.com/python/deepagents/backends/protocol)
+
+Protocol definition for pluggable memory backends.
+
+This module defines the `BackendProtocol` that all backend implementations
+must follow. Backends can store files in different locations (state, file
 
 Module
 
@@ -1377,120 +1479,22 @@ the local host system. It provides NO sandb
 
 Module
 
-### [filesystem](https://reference.langchain.com/python/deepagents/backends/filesystem)
+### [context_hub](https://reference.langchain.com/python/deepagents/backends/context_hub)
 
-`FilesystemBackend`: Read and write files directly from the filesystem.
-
-Module
-
-### [protocol](https://reference.langchain.com/python/deepagents/backends/protocol)
-
-Protocol definition for pluggable memory backends.
-
-This module defines the `BackendProtocol` that all backend implementations
-must follow. Backends can store files in different locations (state, file
+`ContextHubBackend`: Store files in a LangSmith Hub agent repo (persistent).
 
 Module
 
-### [store](https://reference.langchain.com/python/deepagents/backends/store)
+### [deprecation](https://reference.langchain.com/python/deepagents/_api/deprecation)
 
-`StoreBackend`: Adapter for LangGraph's BaseStore (persistent, cross-thread).
+Adapter for `langchain_core`'s private deprecation helpers.
 
-Module
+Centralizes the import surface so an upstream rename or move is a one-file
+change.
 
-### [langsmith](https://reference.langchain.com/python/deepagents/backends/langsmith)
+Re-exports:
 
-LangSmith sandbox backend implementation.
-
-Module
-
-### [middleware](https://reference.langchain.com/python/deepagents/middleware)
-
-Middleware for the Deep Agents agent.
-
-Overview
-
-The LLM receives tools through two paths:
-
-1. **SDK middleware** (this package) -- tools, system-prompt injection, and
-   request interception that
-
-Module
-
-### [summarization](https://reference.langchain.com/python/deepagents/middleware/summarization)
-
-Summarization middleware for automatic and tool-based conversation compaction.
-
-This module provides two middleware classes and a convenience factory:
-
-* `SummarizationMiddleware` — automatically comp
-
-Module
-
-### [permissions](https://reference.langchain.com/python/deepagents/middleware/permissions)
-
-Backward-compatible re-export for filesystem permissions.
-
-Module
-
-### [rubric](https://reference.langchain.com/python/deepagents/middleware/rubric)
-
-Rubric middleware for self-evaluated agent iteration.
-
-`RubricMiddleware` lets a caller declare *what done looks like* via a
-rubric. Each time the agent would otherwise finish — i.e. the model
-returns
-
-Module
-
-### [unsupported_content](https://reference.langchain.com/python/deepagents/middleware/unsupported_content)
-
-Replace input content blocks the active model can't accept.
-
-Module
-
-### [skills](https://reference.langchain.com/python/deepagents/middleware/skills)
-
-Skills middleware for loading and exposing agent skills to the system prompt.
-
-This module implements Anthropic's agent skills pattern with progressive disclosure,
-loading skills from backend storage
-
-Module
-
-### [patch_tool_calls](https://reference.langchain.com/python/deepagents/middleware/patch_tool_calls)
-
-Middleware to patch dangling tool calls in the messages history.
-
-Module
-
-### [filesystem](https://reference.langchain.com/python/deepagents/middleware/filesystem)
-
-Middleware for providing filesystem tools to an agent.
-
-Module
-
-### [memory](https://reference.langchain.com/python/deepagents/middleware/memory)
-
-Middleware for loading agent memory/context from AGENTS.md files.
-
-This module implements support for the AGENTS.md specification (https://agents.md/),
-loading memory/context from configurable sources
-
-Module
-
-### [async_subagents](https://reference.langchain.com/python/deepagents/middleware/async_subagents)
-
-Middleware for async subagents running on remote Agent Protocol servers.
-
-Async subagents use the LangGraph SDK to launch background runs on remote
-[Agent Protocol](https://github.com/langchain-ai/age
-
-Module
-
-### [subagents](https://reference.langchain.com/python/deepagents/middleware/subagents)
-
-Middleware for providing subagents to an agent via a `task` tool.
+* `deprecated`: decorator for callables, cl
 
 Module
 
@@ -1542,16 +1546,93 @@ future releases. Refer to the [versioning documentat
 
 Module
 
-### [deprecation](https://reference.langchain.com/python/deepagents/_api/deprecation)
+### [middleware](https://reference.langchain.com/python/deepagents/middleware)
 
-Adapter for `langchain_core`'s private deprecation helpers.
+Middleware for the Deep Agents agent.
 
-Centralizes the import surface so an upstream rename or move is a one-file
-change.
+Overview
 
-Re-exports:
+The LLM receives tools through two paths:
 
-* `deprecated`: decorator for callables, cl
+1. **SDK middleware** (this package) -- tools, system-prompt injection, and
+   request interception that
+
+Module
+
+### [filesystem](https://reference.langchain.com/python/deepagents/middleware/filesystem)
+
+Middleware for providing filesystem tools to an agent.
+
+Module
+
+### [async_subagents](https://reference.langchain.com/python/deepagents/middleware/async_subagents)
+
+Middleware for async subagents running on remote Agent Protocol servers.
+
+Async subagents use the LangGraph SDK to launch background runs on remote
+[Agent Protocol](https://github.com/langchain-ai/age
+
+Module
+
+### [summarization](https://reference.langchain.com/python/deepagents/middleware/summarization)
+
+Summarization middleware for automatic and tool-based conversation compaction.
+
+This module provides two middleware classes and a convenience factory:
+
+* `SummarizationMiddleware` — automatically comp
+
+Module
+
+### [skills](https://reference.langchain.com/python/deepagents/middleware/skills)
+
+Skills middleware for loading and exposing agent skills to the system prompt.
+
+This module implements Anthropic's agent skills pattern with progressive disclosure,
+loading skills from backend storage
+
+Module
+
+### [permissions](https://reference.langchain.com/python/deepagents/middleware/permissions)
+
+Backward-compatible re-export for filesystem permissions.
+
+Module
+
+### [subagents](https://reference.langchain.com/python/deepagents/middleware/subagents)
+
+Middleware for providing subagents to an agent via a `task` tool.
+
+Module
+
+### [unsupported_content](https://reference.langchain.com/python/deepagents/middleware/unsupported_content)
+
+Replace input content blocks the active model can't accept.
+
+Module
+
+### [rubric](https://reference.langchain.com/python/deepagents/middleware/rubric)
+
+Rubric middleware for self-evaluated agent iteration.
+
+`RubricMiddleware` lets a caller declare *what done looks like* via a
+rubric. Each time the agent would otherwise finish — i.e. the model
+returns
+
+Module
+
+### [memory](https://reference.langchain.com/python/deepagents/middleware/memory)
+
+Middleware for loading agent memory/context from AGENTS.md files.
+
+This module implements support for the AGENTS.md specification (https://agents.md/),
+loading memory/context from configurable sources
+
+Module
+
+### [patch_tool_calls](https://reference.langchain.com/python/deepagents/middleware/patch_tool_calls)
+
+Middleware to patch dangling tool calls in the messages history.
 
 ## Types
 
@@ -1566,6 +1647,15 @@ Composite glob supports both current `GlobResult` values and legacy
 
 Type
 
+### [SkillSource](https://reference.langchain.com/python/deepagents/middleware/skills/SkillSource)
+
+A skill source: either a bare path or a `(path, label)` pair.
+
+When only a path is given, the label is derived from the final path
+component. Supply a tuple to override the default (e.g. to distinguis
+
+Type
+
 ### [RubricResult](https://reference.langchain.com/python/deepagents/middleware/rubric/RubricResult)
 
 Status recorded on each evaluation.
@@ -1574,12 +1664,3 @@ Superset of `GraderVerdict` with two middleware-synthesized terminal
 statuses the grader cannot emit itself:
 
 * `max_iterations_reached`: the iteration cap fired o
-
-Type
-
-### [SkillSource](https://reference.langchain.com/python/deepagents/middleware/skills/SkillSource)
-
-A skill source: either a bare path or a `(path, label)` pair.
-
-When only a path is given, the label is derived from the final path
-component. Supply a tuple to override the default (e.g. to distinguis

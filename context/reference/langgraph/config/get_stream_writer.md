@@ -1,4 +1,4 @@
-Functionv1.2.24 (latest)●Since v1.2
+Functionv1.3.5 (latest)●Since v1.3
 
 # get_stream_writer
 
@@ -6,11 +6,6 @@ Access LangGraph [`StreamWriter`](https://reference.langchain.com/python/langgra
 
 Can be called from inside any [`StateGraph`](https://reference.langchain.com/python/langgraph/graph/state/StateGraph) node or
 functional API [`task`](https://reference.langchain.com/python/langgraph/func/task).
-
-Async with Python < 3.11
-
-If you are using Python < 3.11 and are running LangGraph asynchronously,
-`get_stream_writer()` won't work since it uses [`contextvar`](https://docs.python.org/3/library/contextvars.html) propagation (only available in [Python >= 3.11](https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task)).
 
 ```
 get_stream_writer() -> StreamWriter
@@ -80,10 +75,11 @@ Copy
 
 ## Used in Docs
 
+* [Custom stream channels](https://docs.langchain.com/oss/python/langgraph/frontend/custom-stream-channels)
 * [Event streaming](https://docs.langchain.com/oss/python/langgraph/event-streaming)
 * [Streaming](https://docs.langchain.com/oss/python/langchain/streaming)
 * [Streaming](https://docs.langchain.com/oss/python/langgraph/streaming)
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/config.py#L126)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/config.py#L110)
 
 Version History

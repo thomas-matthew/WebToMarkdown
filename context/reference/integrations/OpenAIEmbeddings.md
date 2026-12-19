@@ -1,4 +1,4 @@
-Classv1.8.5 (latest)●Since v1.3
+Classv1.8.11 (latest)●Since v1.3
 
 # OpenAIEmbeddings
 
@@ -132,11 +132,11 @@ Copy
 
 * [Custom workflow](https://docs.langchain.com/oss/python/langchain/multi-agent/custom-workflow)
 * [Direct model access](https://docs.langchain.com/langsmith/llm-gateway-direct-model-access)
+* [Prebuilt middleware](https://docs.langchain.com/oss/python/langchain/middleware/built-in)
 * [Astra DB integration](https://docs.langchain.com/oss/python/integrations/vectorstores/astradb)
 * [Azure AI Search integration](https://docs.langchain.com/oss/python/integrations/vectorstores/azuresearch)
-* [Chroma integration](https://docs.langchain.com/oss/python/integrations/vectorstores/chroma)
 
-+15 more(3 more not shown)
++15 more(4 more not shown)
 
 ## Attributes
 
@@ -383,6 +383,6 @@ aembed_query
 
 Call out to OpenAI's embedding endpoint async for embedding query text.
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/71c30f2212abbf140b4b97d9c41184682db3696b/libs/partners/openai/langchain_openai/embeddings/base.py#L85)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/b445d57f8171af0d5206035bc8ed8033009c39ae/libs/partners/openai/langchain_openai/embeddings/base.py#L85)
 
 Version History

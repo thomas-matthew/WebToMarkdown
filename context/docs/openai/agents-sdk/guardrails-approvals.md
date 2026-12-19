@@ -226,6 +226,15 @@ Agent-level guardrails don't run everywhere:
 
 If you need checks around every custom tool call in a manager-style workflow, don't rely only on agent-level input or output guardrails. Put validation next to the tool that creates the side effect.
 
+## Protect data across workflow steps
+
+Keep developer instructions under your application's control. Pass user text in user messages. Treat retrieved documents, tool results, and text from other agents as untrusted input, even when they arrive through an authenticated service.
+
+- **Constrain handoffs.** If one agent routes a request to another, have it return a structured field with allowed values. Validate the field in code before selecting the next agent or tool.
+- **Limit what tools receive.** Build MCP tool arguments from the fields the tool needs. For example, send an order ID to a lookup tool and keep the rest of the customer's conversation private. Enforce the user's permissions on your server.
+- **Review sensitive actions.** Before sending an email or sharing a file, show the reviewer the recipient and the content being sent. Bind approval to those arguments and request a new decision if they change.
+- **Test the boundaries.** Include cases where a retrieved document asks the agent to reveal private data, a handoff produces an unexpected value, or a reviewer declines an action. Check the trace and the tool's side effects to confirm the workflow stopped where you expected.
+
 ## Review cybersecurity actions before execution
 
 For authorized cybersecurity workflows, evaluate each sensitive tool call
@@ -262,16 +271,16 @@ Once the control boundaries are clear, continue with the guide that covers the r
 
 
 
-  [Running agents](https://developers.openai.com/api/docs/guides/agents/running-agents)
+  [Running agents](https://developers.openai.com/api/docs/guides/agents/running-agents.md)
 
 See how interruptions and resumptions fit into the runtime loop.
 
 
-  [Results and state](https://developers.openai.com/api/docs/guides/agents/results)
+  [Results and state](https://developers.openai.com/api/docs/guides/agents/results.md)
 
 Learn which result surfaces paused runs return to your application.
 
 
-  [Using tools](https://developers.openai.com/api/docs/guides/tools#usage-in-the-agents-sdk)
+  [Using tools](https://developers.openai.com/api/docs/guides/tools.md#usage-in-the-agents-sdk)
 
 Decide which tool surfaces need validation or approval before side effects happen.

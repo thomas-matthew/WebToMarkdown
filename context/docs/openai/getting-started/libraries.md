@@ -2,7 +2,7 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-This page covers the main ways to build with the [OpenAI API](https://developers.openai.com/api/reference/overview): official SDKs for application code, the OpenAI CLI for shell-native workflows, the Agents SDK for orchestration, or your own preferred HTTP client.
+This page covers the main ways to build with the [OpenAI API](https://developers.openai.com/api/reference/overview): official SDKs for application code, the [OpenAI CLI](https://developers.openai.com/api/docs/libraries/openai-cli.md) for shell-native workflows, the Agents SDK for orchestration, or your own preferred HTTP client.
 
 ## Create and export an API key
 
@@ -62,7 +62,7 @@ import OpenAI from "openai";
 const client = new OpenAI();
 
 const response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a one-sentence bedtime story about a unicorn.",
 });
 
@@ -109,7 +109,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Write a one-sentence bedtime story about a unicorn.",
 )
 
@@ -141,7 +141,7 @@ dotnet add package OpenAI
 ```
 
 
-A simple API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) would look like this:
+An API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) would look like this:
 
 Test a basic API request
 
@@ -153,7 +153,7 @@ string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
 ResponseResult response = await client.CreateResponseAsync(
-    "gpt-6.2-astra",
+    "gpt-6.3-astra",
     "Say 'this is a test.'"
 );
 
@@ -171,19 +171,21 @@ Java
 
     
 
-OpenAI provides an API helper for the Java programming language. You can include the Maven dependency using the following configuration:
+Add the OpenAI Java SDK to your project's `pom.xml`.
 
 ```xml
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java</artifactId>
-  <version>4.113.0</version>
+  <version>5.10.0</version>
 </dependency>
 ```
 
 
 
-An API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) looks like this:
+If you're upgrading from v4, see [Migrate to OpenAI SDK v5 for Java](https://developers.openai.com/api/docs/guides/java-sdk-migration.md).
+
+An API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) looks like this:
 
 Test a basic API request
 
@@ -198,7 +200,7 @@ public class Main {
     OpenAIClient client = OpenAIOkHttpClient.fromEnv();
 
     ResponseCreateParams params =
-        ResponseCreateParams.builder().input("Say this is a test").model("gpt-6.2-astra").build();
+        ResponseCreateParams.builder().input("Say this is a test").model("gpt-6.3-astra").build();
 
     Response response = client.responses().create(params);
     response.output().stream()
@@ -228,7 +230,7 @@ Go
 
     
 
-Use the Go SDK to make your first request to the [Responses API](https://developers.openai.com/api/reference/resources/responses):
+Use the Go SDK to make your first request to the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create):
 
 Test a basic API request
 
@@ -247,7 +249,7 @@ func main() {
 	client := openai.NewClient()
 
 	resp, err := client.Responses.New(context.TODO(), responses.ResponseNewParams{
-		Model: "gpt-6.2-astra",
+		Model: "gpt-6.3-astra",
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String("Say this is a test")},
 	})
 	if err != nil {
@@ -276,7 +278,7 @@ Ruby
 
     
 
-The official [OpenAI SDK for Ruby](https://github.com/openai/openai-ruby) requires Ruby 3.3.0 or later. If you use an earlier version of the gem, read the [Ruby SDK 1.0 migration guide](https://developers.openai.com/api/docs/guides/ruby-sdk-migration). To get started, add the gem to your application:
+The official [OpenAI SDK for Ruby](https://github.com/openai/openai-ruby) requires Ruby 3.3.0 or later. If you use an earlier version of the gem, read the [Ruby SDK 1.0 migration guide](https://developers.openai.com/api/docs/guides/ruby-sdk-migration.md). To get started, add the gem to your application:
 
 Install the OpenAI SDK with Bundler
 
@@ -296,7 +298,7 @@ require "openai"
 openai = OpenAI::Client.new
 
 response = openai.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "Write a one-sentence bedtime story about a unicorn."
 )
 
@@ -337,7 +339,7 @@ Test a basic API request
 
 ```bash
 openai responses create \
-  --model "gpt-6.2-astra" \
+  --model "gpt-6.3-astra" \
   --input "Write a one-sentence bedtime story about a unicorn." \
   --raw-output \
   --transform 'output.#(type=="message").content.0.text'
@@ -347,7 +349,7 @@ openai responses create \
 
 Use the CLI for repeatable terminal workflows such as extracting structured data from files, generating images, creating speech, and composing API calls with shell tools like `jq`.
 
-[OpenAI CLI guide](https://developers.openai.com/api/docs/libraries/openai-cli)
+[OpenAI CLI guide](https://developers.openai.com/api/docs/libraries/openai-cli.md)
 
 Learn more about CLI workflows and command patterns.
 
@@ -360,9 +362,9 @@ when your application needs code-first orchestration for agents, tools,
 handoffs, guardrails, tracing, or sandbox execution.
 
 If you are deciding between direct API requests and code-first orchestration,
-see [how the Responses API compares with the Agents SDK](https://developers.openai.com/api/docs/guides/agents#agents-sdk-vs-responses-api).
+see [how the Responses API compares with the Agents SDK](https://developers.openai.com/api/docs/guides/agents.md#agents-sdk-vs-responses-api).
 
-[Agents SDK quickstart](https://developers.openai.com/api/docs/guides/agents/quickstart)
+[Agents SDK quickstart](https://developers.openai.com/api/docs/guides/agents/quickstart.md)
 
 Build your first agent with the Agents SDK.
 

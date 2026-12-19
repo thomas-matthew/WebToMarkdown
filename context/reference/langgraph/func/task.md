@@ -1,4 +1,4 @@
-Functionv1.2.24 (latest)●Since v1.2
+Functionv1.3.5 (latest)●Since v1.3
 
 # task
 
@@ -84,6 +84,6 @@ Copy
 | `cache_policy` | `CachePolicy[Callable[P, str | bytes]] | None` | Default:`None`  An optional cache policy to use for the task. This allows caching of the task results. |
 | `timeout` | `float | timedelta | TimeoutPolicy | None` | Default:`None`  Timeout for each task attempt. A number or `timedelta` is a hard wall-clock cap and is not refreshed. Use `TimeoutPolicy` to configure both a wall-clock `run_timeout` and an `idle_timeout` refreshed by progress signals. For long-running work that doesn't naturally emit progress, call `runtime.heartbeat()` from inside the task. When the timeout fires, `NodeTimeoutError` is raised and the retry policy (if any) decides whether to retry. Supported only for async tasks; sync tasks cannot be safely cancelled in-process. |
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/func/__init__.py#L132)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/func/__init__.py#L132)
 
 Version History

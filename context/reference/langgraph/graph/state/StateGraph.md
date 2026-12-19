@@ -1,4 +1,4 @@
-Classv1.2.24 (latest)●Since v1.2
+Classv1.3.5 (latest)●Since v1.3
 
 # StateGraph
 
@@ -83,7 +83,7 @@ Copy
 * [Checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers)
 * [Custom workflow](https://docs.langchain.com/oss/python/langchain/multi-agent/custom-workflow)
 
-+15 more(18 more not shown)
++15 more(17 more not shown)
 
 ## Parameters
 
@@ -238,6 +238,6 @@ Compiles the `StateGraph` into a `CompiledStateGraph` object.
 The compiled graph implements the `Runnable` interface and can be invoked,
 streamed, batched, and run asynchronously.
 
-[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/graph/state.py#L131)
+[View source on GitHub](https://github.com/langchain-ai/langgraph/blob/452cf7cd7941c826eac700af27374650198dca13/libs/langgraph/langgraph/graph/state.py#L135)
 
 Version History

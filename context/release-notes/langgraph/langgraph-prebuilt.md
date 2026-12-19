@@ -3,6 +3,12 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langgraph/releases
 
+## 1.2.0 — 2026-12-18
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/prebuilt%3D%3D1.2.0)
+
+- feat(prebuilt): name the tool call in the config ToolNode runs a tool with (#10192)
+
 ## 1.1.3 — 2026-11-19
 
 [Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/prebuilt%3D%3D1.1.3)

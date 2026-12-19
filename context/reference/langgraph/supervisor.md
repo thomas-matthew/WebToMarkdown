@@ -413,27 +413,6 @@ Copy
 
 Function
 
-### [create_handoff_tool](https://reference.langchain.com/python/langgraph-supervisor/handoff/create_handoff_tool)
-
-Create a tool that can handoff control to the requested agent.
-
-Function
-
-### [create_handoff_back_messages](https://reference.langchain.com/python/langgraph-supervisor/handoff/create_handoff_back_messages)
-
-Create a pair of (AIMessage, ToolMessage) to add to the message history when returning control to the supervisor.
-
-Function
-
-### [create_forward_message_tool](https://reference.langchain.com/python/langgraph-supervisor/handoff/create_forward_message_tool)
-
-Create a tool the supervisor can use to forward a worker message by name.
-
-This helps avoid information loss any time the supervisor rewrites a worker query
-to the user and also can save some tokens.
-
-Function
-
 ### [create_supervisor](https://reference.langchain.com/python/langgraph-supervisor/supervisor/create_supervisor)
 
 Create a multi-agent supervisor.
@@ -471,6 +450,27 @@ Attach formatted agent names to the messages passed to and from a language model
 
 This is useful for making a message history with multiple agents more coherent.
 
+Function
+
+### [create_handoff_tool](https://reference.langchain.com/python/langgraph-supervisor/handoff/create_handoff_tool)
+
+Create a tool that can handoff control to the requested agent.
+
+Function
+
+### [create_handoff_back_messages](https://reference.langchain.com/python/langgraph-supervisor/handoff/create_handoff_back_messages)
+
+Create a pair of (AIMessage, ToolMessage) to add to the message history when returning control to the supervisor.
+
+Function
+
+### [create_forward_message_tool](https://reference.langchain.com/python/langgraph-supervisor/handoff/create_forward_message_tool)
+
+Create a tool the supervisor can use to forward a worker message by name.
+
+This helps avoid information loss any time the supervisor rewrites a worker query
+to the user and also can save some tokens.
+
 ## Modules
 
 Module
@@ -479,12 +479,12 @@ Module
 
 Module
 
-### [handoff](https://reference.langchain.com/python/langgraph-supervisor/handoff)
-
-Module
-
 ### [supervisor](https://reference.langchain.com/python/langgraph-supervisor/supervisor)
 
 Module
 
 ### [agent_name](https://reference.langchain.com/python/langgraph-supervisor/agent_name)
+
+Module
+
+### [handoff](https://reference.langchain.com/python/langgraph-supervisor/handoff)

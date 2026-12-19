@@ -4,7 +4,9 @@
 
 Class
 
-### [ManagedValue](https://reference.langchain.com/python/langgraph/managed/base/ManagedValue)
+### [BaseChannel](https://reference.langchain.com/python/langgraph/channels/base/BaseChannel)
+
+Base class for all channels.
 
 Class
 
@@ -31,12 +33,6 @@ Class
 
 A checkpoint saver that stores checkpoints in a SQLite database.
 
-## Functions
-
-Function
-
-### [is_managed_value](https://reference.langchain.com/python/langgraph/managed/base/is_managed_value)
-
 ## Modules
 
 Module
@@ -51,19 +47,15 @@ Module
 
 Attribute
 
-### [V](https://reference.langchain.com/python/langgraph/managed/base/V)
+### [Value](https://reference.langchain.com/python/langgraph/channels/base/Value)
 
 Attribute
 
-### [U](https://reference.langchain.com/python/langgraph/managed/base/U)
+### [Update](https://reference.langchain.com/python/langgraph/channels/base/Update)
 
 Attribute
 
-### [ManagedValueSpec](https://reference.langchain.com/python/langgraph/managed/base/ManagedValueSpec)
-
-Attribute
-
-### [ManagedValueMapping](https://reference.langchain.com/python/langgraph/managed/base/ManagedValueMapping)
+### [Checkpoint](https://reference.langchain.com/python/langgraph/channels/base/Checkpoint)
 
 Attribute
 

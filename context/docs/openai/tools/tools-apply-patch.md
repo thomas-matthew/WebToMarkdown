@@ -2,7 +2,7 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-Use `apply_patch` with the Responses API to propose file creations, updates, and deletions as structured diffs. Your application applies each operation and returns its result. The examples use `gpt-6.2-astra`.
+Use `apply_patch` with the Responses API to propose file creations, updates, and deletions as structured diffs. Your application applies each operation and returns its result. The examples use `gpt-6.3-astra`.
 
 ## When to use
 
@@ -72,7 +72,7 @@ ${Object.entries(files)
 Help me rename the fib() function to fibonacci().`;
 
 let response = await client.responses.create({
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: fileContext,
   tools: [{ type: "apply_patch" }],
 });
@@ -114,7 +114,7 @@ Help me rename the fib() function to fibonacci()
 """
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=RESPONSE_INPUT,
     tools=[{"type": "apply_patch"}],
 )
@@ -129,7 +129,7 @@ patch_calls = [
 
 ```go
 response, err := client.Responses.New(ctx, responses.ResponseNewParams{
-	Model: "gpt-6.2-astra",
+	Model: "gpt-6.3-astra",
 	Input: responses.ResponseNewParamsInputUnion{OfString: openai.String(responseInput)},
 	Tools: []responses.ToolUnionParam{{OfApplyPatch: &responses.ApplyPatchToolParam{}}},
 })
@@ -144,17 +144,90 @@ import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.responses.ApplyPatchTool;
 import com.openai.models.responses.ResponseCreateParams;
 
+// Include the current files so the model can produce applicable updates.
+// An agent can instead use tools to inspect its workspace.
+String fileContext =
+    """
+    The user has the following files:
+    <BEGIN_FILES>
+    ===== lib/fib.py
+    def fib(n):
+        if n <= 1:
+            return n
+        return fib(n - 1) + fib(n - 2)
+
+    ===== run.py
+    from lib.fib import fib
+
+    print(fib(42))
+    <END_FILES>
+
+    Rename fib() to fibonacci() in lib/fib.py and update run.py to use the new name.
+    """
+        .strip();
+
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
-        .input(
-            "Rename fib() to fibonacci() in lib/fib.py and update run.py to use the new name.")
+        .model("gpt-6.3-astra")
+        .input(fileContext)
         .addTool(ApplyPatchTool.builder().build())
         .build();
 
 client.responses().create(params).output().stream()
     .flatMap(item -> item.applyPatchCall().stream())
     .forEach(System.out::println);
+```
+
+```csharp
+using System.ClientModel.Primitives;
+using OpenAI.Responses;
+#pragma warning disable OPENAI001
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
+    ?? throw new InvalidOperationException("Set OPENAI_API_KEY.");
+ResponsesClient client = new(key);
+
+// Include the current files so the model can produce applicable updates.
+// An agent can instead use tools to inspect its workspace.
+string fileContext = """
+The user has the following files:
+<BEGIN_FILES>
+===== lib/fib.py
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+===== run.py
+from lib.fib import fib
+
+print(fib(42))
+<END_FILES>
+
+Rename fib() to fibonacci() in lib/fib.py and update run.py to use the new name.
+""";
+
+CreateResponseOptions options = new() { Model = "gpt-6.3-astra" };
+options.InputItems.Add(ResponseItem.CreateUserMessageItem(fileContext));
+options.Tools.Add(ResponseTool.CreateApplyPatchTool());
+ResponseResult response = await client.CreateResponseAsync(options);
+
+if (!response.OutputItems.Any(item => item is ApplyPatchCallItem))
+{
+    string text = response.GetOutputText();
+    if (!string.IsNullOrWhiteSpace(text))
+        Console.WriteLine(text);
+}
+foreach (ResponseItem item in response.OutputItems)
+{
+    if (item is ApplyPatchCallItem patch)
+    {
+        // Preserve the SDK's wire representation, including call_id and operation.
+        Console.WriteLine(ModelReaderWriter.Write(patch).ToString());
+    }
+}
+
+#pragma warning restore OPENAI001
 ```
 
 ```ruby
@@ -167,7 +240,7 @@ files = {
 }
 context = files.map { |path, content| "===== #{path}\n#{content}" }.join
 response = client.responses.create(
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   input: "The user has the following files:\n<BEGIN_FILES>\n#{context}<END_FILES>\nHelp me rename fib() to fibonacci() in both existing files.",
   tools: [{ type: :apply_patch }]
 )
@@ -219,7 +292,7 @@ for (let turn = 0; patchCalls.length > 0; turn++) {
   });
 
   response = await client.responses.create({
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     previous_response_id: response.id,
     input: results,
     tools: [{ type: "apply_patch" }],
@@ -259,7 +332,7 @@ for turn in range(9):
         )
 
     response = client.responses.create(
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         previous_response_id=response.id,
         input=results,
         tools=[{"type": "apply_patch"}],
@@ -301,7 +374,7 @@ for turn := 0; ; turn++ {
 		results = append(results, result)
 	}
 	response, err = client.Responses.New(ctx, responses.ResponseNewParams{
-		Model:              "gpt-6.2-astra",
+		Model:              "gpt-6.3-astra",
 		PreviousResponseID: openai.String(response.ID),
 		Input:              responses.ResponseNewParamsInputUnion{OfInputItemList: results},
 		Tools:              []responses.ToolUnionParam{{OfApplyPatch: &responses.ApplyPatchToolParam{}}},
@@ -322,7 +395,7 @@ import java.util.List;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model("gpt-6.3-astra")
         .inputOfResponse(
             List.of(
                 ResponseInputItem.ofApplyPatchCallOutput(
@@ -340,6 +413,118 @@ client.responses().create(params).output().stream()
     .flatMap(message -> message.content().stream())
     .flatMap(content -> content.outputText().stream())
     .forEach(text -> System.out.println(text.text()));
+```
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using OpenAI.Responses;
+#pragma warning disable OPENAI001
+
+// Replace these illustrative values with the authenticated application's context.
+await ReturnAppliedPatchAsync("user_123", "resp_123", "apc_123");
+
+static CreateResponseOptions CreateOwnedResultOptions(
+    AppliedPatchResult result,
+    string authenticatedUserId,
+    string requestedResponseId,
+    string requestedCallId
+)
+{
+    // The caller obtains identity from authentication, never from the receipt or request body.
+    if (string.IsNullOrWhiteSpace(authenticatedUserId)
+        || string.IsNullOrWhiteSpace(result.OwnerId)
+        || !string.Equals(result.OwnerId, authenticatedUserId, StringComparison.Ordinal)
+        || string.IsNullOrWhiteSpace(result.PreviousResponseId)
+        || !string.Equals(result.PreviousResponseId, requestedResponseId, StringComparison.Ordinal)
+        || string.IsNullOrWhiteSpace(result.CallId)
+        || !string.Equals(result.CallId, requestedCallId, StringComparison.Ordinal)
+        || result.Status != "completed"
+        || string.IsNullOrWhiteSpace(result.Output))
+    {
+        throw new InvalidDataException("An owned, completed patch result with matching IDs is required.");
+    }
+
+    CreateResponseOptions options = new()
+    {
+        Model = "gpt-6.3-astra",
+        PreviousResponseId = result.PreviousResponseId,
+    };
+    options.Tools.Add(ResponseTool.CreateApplyPatchTool());
+    ApplyPatchCallOutputItem output = ResponseItem.CreateApplyPatchCallOutputItem(
+        result.CallId, ApplyPatchCallOutputStatus.Completed);
+    output.Output = result.Output;
+    options.InputItems.Add(output);
+    return options;
+}
+
+static async Task ReturnAppliedPatchAsync(
+    string authenticatedUserId,
+    string requestedResponseId,
+    string requestedCallId
+)
+{
+    // A trusted application executor creates this private result after applying the patch.
+    // Do not load a client-uploaded receipt or derive the authenticated identity from it.
+    AppliedPatchResult result = JsonSerializer.Deserialize<AppliedPatchResult>(
+        await File.ReadAllTextAsync("applied-patch.json"))
+        ?? throw new InvalidDataException("Missing application-owned patch result.");
+    CreateResponseOptions options = CreateOwnedResultOptions(
+        result, authenticatedUserId, requestedResponseId, requestedCallId);
+
+    string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
+        ?? throw new InvalidOperationException("Set OPENAI_API_KEY.");
+    ResponsesClient client = new(key);
+
+    ResponseResult response = await client.CreateResponseAsync(options);
+    for (int turn = 0; ; turn++)
+    {
+        ApplyPatchCallItem[] calls = response.OutputItems.OfType<ApplyPatchCallItem>().ToArray();
+        if (calls.Length == 0)
+        {
+            break;
+        }
+        if (turn == 8)
+        {
+            throw new InvalidOperationException("Patch workflow exceeded eight tool turns.");
+        }
+        // A completed receipt authorizes only its original call. New calls need
+        // separate application approval and execution; never invent success.
+        options = new() { Model = "gpt-6.3-astra", PreviousResponseId = response.Id };
+        options.Tools.Add(ResponseTool.CreateApplyPatchTool());
+        foreach (ApplyPatchCallItem call in calls)
+        {
+            ApplyPatchCallOutputItem rejected = ResponseItem.CreateApplyPatchCallOutputItem(
+                call.CallId, ApplyPatchCallOutputStatus.Failed);
+            rejected.Output = "This additional patch has not been approved or executed.";
+            options.InputItems.Add(rejected);
+        }
+        response = await client.CreateResponseAsync(options);
+    }
+    foreach (ResponseItem item in response.OutputItems)
+    {
+        if (item is MessageResponseItem message)
+        {
+            foreach (ResponseContentPart content in message.Content)
+            {
+                if (content.Kind == ResponseContentPartKind.OutputText)
+                {
+                    Console.WriteLine(content.Text);
+                }
+            }
+        }
+    }
+}
+
+internal sealed record AppliedPatchResult(
+    [property: JsonPropertyName("owner_id")] string OwnerId,
+    [property: JsonPropertyName("previous_response_id")] string PreviousResponseId,
+    [property: JsonPropertyName("call_id")] string CallId,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("output")] string Output
+);
+
+#pragma warning restore OPENAI001
 ```
 
 ```ruby
@@ -364,7 +549,7 @@ client.responses().create(params).output().stream()
     }
   end
   response = client.responses.create(
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     previous_response_id: response.id,
     input: results,
     tools: [{ type: :apply_patch }]
@@ -423,7 +608,7 @@ When using the `apply_patch` tool, you don’t provide an input schema; the mode
 
 ## Use the apply patch tool with the Agents SDK
 
-Alternatively, you can use the [Agents SDK](https://developers.openai.com/api/docs/guides/tools#usage-in-the-agents-sdk) to use the apply patch tool. You'll still have to implement the harness that handles the actual file operations but you can use the `applyDiff` function to handle the diff processing.
+Alternatively, you can use the [Agents SDK](https://developers.openai.com/api/docs/guides/tools.md#usage-in-the-agents-sdk) to use the apply patch tool. You'll still have to implement the harness that handles the actual file operations but you can use the `applyDiff` function to handle the diff processing.
 
 Use the apply patch tool with the Agents SDK
 
@@ -505,7 +690,7 @@ const editor = new WorkspaceEditor();
 
 const agent = new Agent({
   name: "Patch Assistant",
-  model: "gpt-6.2-astra",
+  model: "gpt-6.3-astra",
   instructions:
     "Use apply_patch to edit files in the workspace. Supply paths relative to that workspace.",
   tools: [
@@ -570,7 +755,7 @@ editor = WorkspaceEditor()
 
 agent = Agent(
     name="Patch Assistant",
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     instructions="Use apply_patch to edit files in the workspace. Supply paths relative to that workspace.",
     tools=[
         ApplyPatchTool(
@@ -680,17 +865,17 @@ The model can then adjust future diffs (for example, by re-reading a file in you
   <td>
     
 
-      [Responses](https://developers.openai.com/api/reference/resources/responses)
+      [Responses](https://developers.openai.com/api/reference/resources/responses/methods/create)
     
 
     
 
-      [Chat Completions](https://developers.openai.com/api/reference/resources/chat)
+      [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
     
 
     
 
-      [Assistants](https://developers.openai.com/api/reference/resources/beta/subresources/assistants)
+      [Assistants (retired)](https://developers.openai.com/api/docs/assistants/migration.md)
     
 
   </td>
@@ -712,6 +897,7 @@ The model can then adjust future diffs (for example, by re-reading a file in you
 - [`gpt-6.1-terra`](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
 - [`gpt-6.2-astra`](https://developers.openai.com/api/docs/models/gpt-6.2-astra)
 - [`gpt-6.2-sol`](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
+- [`gpt-6.3-astra`](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
   </td>
 </tr>
 

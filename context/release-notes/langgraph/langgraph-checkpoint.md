@@ -3,6 +3,19 @@
 Feature-focused release notes — new features and breaking changes only.
 Source: https://github.com/langchain-ai/langgraph/releases
 
+## 4.4.1 — 2026-12-16
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/checkpoint%3D%3D4.4.1)
+
+_Maintenance / bug-fix release — no feature changes._
+
+## 4.4.0 — 2026-12-14
+
+[Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/checkpoint%3D%3D4.4.0)
+
+- feat(langgraph): add TranscriptChannel (#10089)
+- feat(checkpoint): add transcript storage to the saver interface (#9725)
+
 ## 4.3.2 — 2026-11-14
 
 [Release on GitHub](https://github.com/langchain-ai/langgraph/releases/tag/checkpoint%3D%3D4.3.2)

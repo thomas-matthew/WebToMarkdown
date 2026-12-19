@@ -1,4 +1,4 @@
-Classv1.8.4 (latest)●Since v0.2
+Classv1.9.5 (latest)●Since v0.2
 
 # ToolException
 
@@ -17,6 +17,6 @@ ToolException()
 
 `Exception`
 
-[View source on GitHub](https://github.com/langchain-ai/langchain/blob/d4dafe5839c4a6b07d71cc78697df0de9e627e21/libs/core/langchain_core/tools/base.py#L372)
+[View source on GitHub](https://github.com/langchain-ai/langchain/blob/7f785342578c8a3b0353fdf2fa25438c57c8f84c/libs/core/langchain_core/tools/base.py#L372)
 
 Version History

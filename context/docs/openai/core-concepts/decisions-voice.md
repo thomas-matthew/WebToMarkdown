@@ -2,9 +2,11 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-Use the native [Decisions API](https://developers.openai.com/api/docs/guides/decisions) integration in [GPT-Live](https://developers.openai.com/api/docs/guides/live) to make low-latency decisions while your user is still speaking.
+Use the native [Decisions API](https://developers.openai.com/api/docs/guides/decisions.md) integration in [GPT-Live](https://developers.openai.com/api/docs/guides/live.md) to make low-latency decisions while your user is still speaking.
 
-Native delegation skips a round trip through your app. With [custom delegation](https://developers.openai.com/api/docs/guides/live-delegation?delegation-mode=client#configure-client-delegation), Live notifies your app, which then calls Decisions. With native delegation, Live calls Decisions directly.
+Native delegation skips a round trip through your app. With [custom delegation](https://developers.openai.com/api/docs/guides/live-delegation.md?delegation-mode=client#configure-client-delegation), Live notifies your app, which then calls Decisions. With native delegation, Live calls Decisions directly.
+
+**[Start the Decisions API training](https://developers.openai.com/api/training/decisions-api)** to learn how to choose between actions, set a threshold, and test your decisions against labeled examples.
 
 ## Choose when to decide
 
@@ -15,7 +17,7 @@ Native delegation skips a round trip through your app. With [custom delegation](
 
 ## Let Live delegate
 
-In one request, Live can ask Decisions to choose among actions you define and decide whether your app should call the [Responses API](https://developers.openai.com/api/reference/responses/overview).
+In one request, Live can ask Decisions to choose among actions you define and decide whether your app should call the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create).
 
 Say you are building a voice assistant for a car. A driver can ask to turn the temperature up or down, turn the windshield defogger on or off, or get directions and find a place to eat. A choice of `none` leaves that cabin control unchanged.
 
@@ -185,13 +187,13 @@ Live reports
 
 ### Configure delegation
 
-Start with a [working Live connection](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live#connect-a-browser-to-gpt-live) and `api.decisions.write` permission. Use your usual Live connection headers. You don’t need a Decisions-specific alpha header.
+Start with a [working Live connection](https://developers.openai.com/api/docs/guides/voice-webrtc.md?api=live#connect-a-browser-to-gpt-live) and `api.decisions.write` permission. Use your usual Live connection headers. You don’t need a Decisions-specific alpha header.
 
 In your WebRTC session request, put this object under `session`, alongside your existing `transport`. The session instructions tell Live _when_ to delegate. The choice questions tell Decisions _what_ to return. One native decision request answers all three questions independently.
 
 ```json
 {
-  "model": "gpt-live-1",
+  "model": "gpt-live-1.1",
   "instructions": "Delegate the driver’s whole request, including cabin controls, navigation, and local search. Wait for the app to report what happened, then tell the driver in natural language.",
   "delegation": {
     "type": "decisions",
@@ -257,7 +259,7 @@ For “I feel a little cold,” Decisions selects `temperature_up`, `none`, and 
 
 Append a compact snapshot of the full cabin state only when the dashboard state changes. Treat the newest snapshot as current. Keeping earlier inputs in place preserves the prefix for prompt caching.
 
-Wait for `decision.item.created`, then send the result to Live with [`session.commentary.append`](https://developers.openai.com/api/docs/guides/live-delegation#send-the-right-kind-of-update), using the delegation ID from this request.
+Wait for `decision.item.created`, then send the result to Live with [`session.commentary.append`](https://developers.openai.com/api/docs/guides/live-delegation.md#send-the-right-kind-of-update), using the delegation ID from this request.
 
 ```json
 {
@@ -307,7 +309,7 @@ curl https://api.openai.com/v1/responses \
 ```
 
 
-This is the initial request in the [Responses function-calling flow](https://developers.openai.com/api/docs/guides/function-calling#handling-function-calls). For each `function_call`, run the named function with the supplied arguments, then return a `function_call_output` with the actual result or error and the matching `call_id`. Continue until Responses returns its final answer.
+This is the initial request in the [Responses function-calling flow](https://developers.openai.com/api/docs/guides/function-calling.md#handling-function-calls). For each `function_call`, run the named function with the supplied arguments, then return a `function_call_output` with the actual result or error and the matching `call_id`. Continue until Responses returns its final answer.
 
 Send Live only the concise final answer from Responses and the confirmed cabin state. Use `session.commentary.append` with the same `delegation_id`.
 

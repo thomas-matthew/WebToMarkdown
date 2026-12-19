@@ -2,20 +2,21 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-Fast mode delivers up to 2.5× faster speeds and more consistent latency with pay-as-you-go pricing. Use it for user-facing applications with regular traffic where latency matters.
+Fast mode can reduce latency for user-facing applications with steady traffic. You pay more per token than with Standard processing. Speed gains vary by model, input length, and output length.
 
-For faster speeds with GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, or GPT-6.1 Sol, see [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode).
+To measure the difference, run representative prompts on the same model with both tiers. Compare [end-to-end latency](https://developers.openai.com/api/docs/guides/latency-optimization.md) for responses of similar length. If you stream responses, also compare time to first token.
 
-Priority processing was renamed Fast mode on July 30, 2026. We also increased
-  the speed at which Fast mode operates for `gpt-5.6-sol` to make it up to 2.5×
-  faster than Standard processing. You can use either `service_tier: "priority"`
-  or `service_tier: "fast"` in your API requests to access this functionality.
+For faster speeds with GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, or GPT-6.1 Sol, see [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode.md).
+
+Priority processing was renamed Fast mode on July 30, 2026. On supported
+  models, `service_tier: "priority"` and `service_tier: "fast"` have the same
+  effect.
 
 ## Configuring Fast mode
 
 You can configure requests to the Responses API or Chat Completions API to use Fast mode through either a request parameter or a project setting.
 
-To opt in to Fast mode for an individual request, set the [`service_tier` parameter](https://platform.openai.com/docs/api-reference/responses/create#responses-create-service_tier) to `fast`. Setting `service_tier` to `priority` provides the same behavior for supported models.
+To opt in to Fast mode for an individual request, set the [`service_tier` parameter](https://developers.openai.com/api/reference/resources/responses/methods/create#%28resource%29%20responses%20%3E%20%28method%29%20create%20%3E%20%28params%29%200.non_streaming%20%3E%20%28param%29%20service_tier%20%3E%20%28schema%29) to `fast`.
 
 Create a response with Fast mode
 
@@ -133,7 +134,7 @@ curl https://api.openai.com/v1/responses \
 
 To opt in at the project level, open **Settings**, select **General** under **Project**, and change **Project Service Tier** to **Fast**. Requests that don't specify a `service_tier` then default to Fast mode. Requests for the project transition gradually to Fast mode over time.
 
-The `service_tier` field in the [Responses](https://platform.openai.com/docs/api-reference/responses/object#responses/object-service_tier) or [Chat Completions](https://platform.openai.com/docs/api-reference/chat/object#chat/object-service_tier) response object identifies the tier used to process the request. For GPT-5.6 and earlier models, the response returns `priority` whether the request specifies `priority` or `fast`.
+The `service_tier` field in the [Responses](https://developers.openai.com/api/reference/resources/responses/methods/create#%28resource%29%20responses%20%3E%20%28model%29%20response%20%3E%20%28schema%29%20%3E%20%28property%29%20service_tier) or [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create#%28resource%29%20chat.completions%20%3E%20%28model%29%20chat_completion%20%3E%20%28schema%29%20%3E%20%28property%29%20service_tier) response object identifies the tier used to process the request. For GPT-5.6 and earlier models, the response returns `priority` whether the request specifies `priority` or `fast`.
 
 ## Rate limits and ramp rate
 
@@ -153,7 +154,7 @@ To avoid triggering the ramp rate limit:
 
 ## Usage considerations
 
-- Fast mode charges a per-token premium over Standard processing. See the [pricing page](https://developers.openai.com/api/docs/pricing?latest-pricing=fast) for details and supported models.
+- Fast mode charges a per-token premium over Standard processing. See the [pricing page](https://developers.openai.com/api/docs/pricing.md?latest-pricing=fast) for details and supported models.
 - Cached input discounts still apply to Fast mode requests.
 - Fast mode supports multimodal requests, including image inputs.
 - To view Fast mode requests in the usage dashboard, select the option to group by service tier. For GPT-5.6 and earlier models, these requests appear as `priority` even when you specify `fast`.
@@ -175,7 +176,7 @@ Scale Tier and Fast mode are separate. Fast mode requests have separate billing 
 
 Fast mode charges a per-token premium compared with Standard processing. All processing modes count toward your annual Enterprise spend commitment, and eligible cached input tokens receive the same discounts available for Standard processing.
 
-For GPT-5.6 Sol, Fast mode costs twice the corresponding Standard rate. Short-context requests cost $8 per 1 million input tokens and $40 per 1 million output tokens; long-context requests cost $16 per 1 million input tokens and $60 per 1 million output tokens. GPT-5.6 Sol’s promotional pricing is available at least through November 21, 2026. See [pricing details](https://developers.openai.com/api/docs/pricing?latest-pricing=fast).
+For GPT-5.6 Sol, Fast mode costs twice the corresponding Standard rate. Short-context requests cost $10 per million uncached input tokens and $60 per million output tokens. Long-context requests cost $20 per million uncached input tokens and $90 per million output tokens. See [pricing details](https://developers.openai.com/api/docs/pricing.md?latest-pricing=fast).
 
 To review usage, open the usage dashboard, select Responses or Chat Completions, and group by service tier. To review costs, group by line item.
 
@@ -193,4 +194,4 @@ Fast mode for GPT-6 Astra does not include a latency SLA. For GPT-5.6 and earlie
 
 ### Is Fast mode compatible with data residency, Zero Data Retention, and a BAA?
 
-Fast mode is compatible with data residency, Zero Data Retention, and a Business Associate Agreement (BAA), subject to model-specific availability. GPT-6.2 Astra and GPT-6.2 Sol support US and EU data residency with Fast mode. Fast mode supports EU data residency for GPT-6.1 Sol, GPT-6.1 Terra, and GPT-6 Luna. Fast mode is not available with EU data residency for GPT-6 Astra or GPT-6 Sol. Existing endpoint, tool, eligibility, and contractual requirements still apply. See the [Data residency guide](https://developers.openai.com/api/docs/guides/data-residency#which-models-and-features-are-eligible-for-data-residency) for details.
+Fast mode is compatible with data residency, Zero Data Retention, and a Business Associate Agreement (BAA), subject to model-specific availability. GPT-6.3 Astra, GPT-6.2 Astra, and GPT-6.2 Sol support US and EU data residency with Fast mode. Fast mode supports EU data residency for GPT-6.1 Sol, GPT-6.1 Terra, and GPT-6 Luna. Fast mode is not available with EU data residency for GPT-6 Astra or GPT-6 Sol. Existing endpoint, tool, eligibility, and contractual requirements still apply. See the [Data residency guide](https://developers.openai.com/api/docs/guides/data-residency.md#which-models-and-features-are-eligible-for-data-residency) for details.

@@ -234,10 +234,13 @@ ai_msg.response_metadata
 
 ## Used in Docs
 
+* [Amazon Bedrock AgentCore Payments checkout middleware integration](https://docs.langchain.com/oss/python/integrations/middleware/bedrock_agentcore_payments_checkout)
+* [Amazon Bedrock AgentCore Payments middleware integration](https://docs.langchain.com/oss/python/integrations/middleware/bedrock_agentcore_payments)
 * [Amazon neptune with cypher integration](https://docs.langchain.com/oss/python/integrations/graphs/amazon_neptune_open_cypher)
 * [AWS (Amazon) integrations](https://docs.langchain.com/oss/python/integrations/providers/aws)
 * [AWS middleware integration](https://docs.langchain.com/oss/python/integrations/middleware/aws)
-* [ChatBedrock integration](https://docs.langchain.com/oss/python/integrations/chat/bedrock)
+
++1 more
 
 ## Attributes
 
@@ -397,7 +400,7 @@ Validate that AWS credentials to and python package exists in environment.
 
 ### Attributes
 
-[rate_limiter](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/rate_limiter) [disable_streaming](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/disable_streaming) [output_version](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/output_version) [profile](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/profile) [OutputType](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/OutputType)
+[rate_limiter](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/rate_limiter) [disable_streaming](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/disable_streaming) [require_finish_signal](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/require_finish_signal) [output_version](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/output_version) [profile](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/profile) [OutputType](https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel/OutputType)
 
 ### Methods
 

@@ -2,6 +2,12 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
+GPT-5.3-Codex is
+  [deprecated](https://developers.openai.com/api/docs/deprecations#2026-10-01-gpt-53-codex-gpt-51-gpt-54-nano)
+  and shuts down on **April 1, 2027**. The examples below cover existing
+  integrations. For new projects, start with
+  [`gpt-6.2-sol`](https://developers.openai.com/api/docs/models/gpt-6.2-sol).
+
 ## Introduction
 
 GPT-5.3-Codex advances the frontier of intelligence and efficiency for agentic coding. Follow this guide closely to ensure you’re getting the best performance possible from this model. This guide is for anyone using the model directly via the API for maximum customizability; we also have the [Codex SDK](https://developers.openai.com/codex/codex-sdk/) for simpler integrations.
@@ -565,6 +571,82 @@ try {
 }
 ```
 
+```csharp
+using System.ClientModel.Primitives;
+using OpenAI.Responses;
+#pragma warning disable OPENAI001
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
+ResponsesClient client = new(key);
+
+const string fileExcerpt = """
+    export default function Page() {
+    return (
+    <div>
+        <p>Page component not implemented</p>
+        <button onClick={() => console.log("clicked")}>Click me</button>
+    </div>
+    );
+    }
+    """;
+List<ResponseItem> input =
+[
+    ResponseItem.CreateUserMessageItem("In app/page.tsx, add a cancel button that logs when clicked."),
+    ResponseItem.CreateFunctionCallItem("call_read_file_1", "read_file",
+        BinaryData.FromString("""{"path":"app/page.tsx"}""")),
+    ResponseItem.CreateFunctionCallOutputItem("call_read_file_1", fileExcerpt)
+];
+CreateResponseOptions options = new("gpt-5.3-codex", input)
+{
+    ToolChoice = ResponseToolChoice.CreateRequiredChoice(),
+    ParallelToolCallsEnabled = false
+};
+options.Tools.Add(new ApplyPatchTool());
+ResponseResult response = await client.CreateResponseAsync(options);
+foreach (ApplyPatchCallItem item in response.OutputItems.OfType<ApplyPatchCallItem>())
+{
+    Console.WriteLine("Responses API apply_patch patch:");
+    Console.WriteLine(ModelReaderWriter.Write(item.Operation));
+}
+const string grammar = """
+    start: begin_patch hunk+ end_patch
+    begin_patch: "*** Begin Patch" LF
+    end_patch: "*** End Patch" LF?
+    
+    hunk: add_hunk | delete_hunk | update_hunk
+    add_hunk: "*** Add File: " filename LF add_line+
+    delete_hunk: "*** Delete File: " filename LF
+    update_hunk: "*** Update File: " filename LF change_move? change?
+    
+    filename: /(.+)/
+    add_line: "+" /(.*)/ LF -> line
+    
+    change_move: "*** Move to: " filename LF
+    change: (change_context | change_line)+ eof_line?
+    change_context: ("@@" | "@@ " /(.+)/) LF
+    change_line: ("+" | "-" | " ") /(.*)/ LF
+    eof_line: "*** End of File" LF
+    
+    %import common.LF
+    """;
+CreateResponseOptions customOptions = new("gpt-5.3-codex", input)
+{
+    ToolChoice = ResponseToolChoice.CreateRequiredChoice(),
+    ParallelToolCallsEnabled = false
+};
+customOptions.Tools.Add(new CustomTool("apply_patch_grammar")
+{
+    ToolDescription = "Use the `apply_patch` tool to edit files. This is a FREEFORM tool, so do not wrap the patch in JSON.",
+    ToolFormat = new CustomToolGrammarFormat(grammar, CustomToolGrammarFormatSyntax.Lark)
+});
+ResponseResult custom = await client.CreateResponseAsync(customOptions);
+foreach (CustomToolCallItem item in custom.OutputItems.OfType<CustomToolCallItem>())
+{
+    Console.WriteLine("Context-free grammar apply_patch patch:");
+    Console.WriteLine(item.Input);
+}
+```
+
 ```ruby
 require "openai"
 
@@ -885,7 +967,7 @@ using System.ClientModel.Primitives;
 using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
-ResponseTool gitTool = ResponseTool.CreateFunctionTool("git", functionDescription:
+        ResponseTool gitTool = ResponseTool.CreateFunctionTool("git", functionDescription:
             """
 Execute a git command in the repository root. Behaves like running git in the terminal; supports any subcommand and flags. The command can be provided as a full git invocation (e.g., `git status -sb`) or just the arguments after git (e.g., `status -sb`).
 """,

@@ -8,18 +8,20 @@ OpenAI manages sessions, orchestration, context compaction, and recovery while y
 
 Agents can operate in a sandbox where they can execute code, edit files, connect to MCP servers, and produce artifacts.
 
-See the [API reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents) for endpoints, request parameters, and response fields.
+Start by [choosing a model](https://developers.openai.com/api/docs/guides/agents-api/configuration.md#choose-a-model) and [running a session](https://developers.openai.com/api/docs/guides/agents-api/sessions.md). For request parameters and response fields, see [Create an agent](https://developers.openai.com/api/reference/resources/beta/subresources/agents/methods/create) and [Create a session](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/create).
+
+**[Start the Agents API training](https://developers.openai.com/api/training/agents-api)** to learn how to run an agent in separate sessions, connect tools, and debug results with traces.
 
 ## Pricing
 
-Model usage is billed at the selected model's [API rates](https://developers.openai.com/api/docs/pricing). OpenAI tools use their [standard rates](https://developers.openai.com/api/docs/pricing#built-in-tools), and OpenAI-hosted sandboxes use standard [container rates](https://developers.openai.com/api/docs/pricing#built-in-tools).
+Model usage is billed at the selected model's [API rates](https://developers.openai.com/api/docs/pricing.md). OpenAI tools use their [standard rates](https://developers.openai.com/api/docs/pricing.md#built-in-tools), and OpenAI-hosted sandboxes use standard [container rates](https://developers.openai.com/api/docs/pricing.md#built-in-tools).
+
+Check [token usage and prompt caching](https://developers.openai.com/api/docs/guides/agents-api/observability.md#model-usage-and-cost) to see how much input a turn reused.
 
 ## Try an example
 
-Try these complete examples:
-
-- [Create and run a directory-tree script](https://developers.openai.com/api/docs/guides/agents-api/quickstart#1-run-a-task) in an OpenAI-hosted sandbox.
-- [Compare release notes with subagents](https://developers.openai.com/api/docs/guides/agents-api/multi-agent#example-compare-release-notes) and combine their findings into one answer.
+- [Create and run a directory-tree script](https://developers.openai.com/api/docs/guides/agents-api/quickstart.md#run-a-script-in-a-sandbox) in an OpenAI-hosted sandbox.
+- [Compare release notes with subagents](https://developers.openai.com/api/docs/guides/agents-api/multi-agent.md#example-compare-release-notes) and combine their findings into one answer.
 
 Explore complete applications:
 
@@ -40,14 +42,14 @@ The Agents API is built around four main concepts:
 
 ### A session from start to finish
 
-Start with an OpenAI-hosted sandbox in the [quickstart](https://developers.openai.com/api/docs/guides/agents-api/quickstart):
+[See an example of running a script in an OpenAI-hosted sandbox](https://developers.openai.com/api/docs/guides/agents-api/quickstart.md#run-a-script-in-a-sandbox).
 
-1. **Create a session.** Configure the agent; OpenAI provisions its environment.
+1. **Create a session.** Choose the model, instructions, tools, and environment.
 2. **Give it a task.** User input starts a turn of work once the environment is ready.
 3. **Follow progress.** Stream output or use webhooks to learn when the agent finishes or needs input.
 4. **Continue or steer.** Send another task to the same session, or guide the agent during its current turn.
 
-With an OpenAI-hosted session, your application sends input and receives events, while OpenAI runs the agent and provisions and manages its sandbox. See [environment options](https://developers.openai.com/api/docs/guides/agents-api/configuration#environment-settings) for setup and limitations.
+With an OpenAI-hosted session, your application sends input and receives events, while OpenAI runs the agent and provisions and manages its sandbox. See [environment options](https://developers.openai.com/api/docs/guides/agents-api/configuration.md#environment-settings) for setup and limitations.
 
 <picture>
   <source
@@ -76,7 +78,7 @@ The managed Codex harness supports:
 - Breaking work into subtasks and delegating to subagents.
 - Resuming a session where it left off.
 
-Check the [quickstart prerequisites](https://developers.openai.com/api/docs/guides/agents-api/quickstart#prerequisites) for API-key permissions and SDK setup. Configure these capabilities when you create a session:
+Check the [quickstart prerequisites](https://developers.openai.com/api/docs/guides/agents-api/quickstart.md#prerequisites) for API-key permissions and SDK setup. Configure these capabilities when you create a session:
 
 Configure managed-harness capabilities
 
@@ -345,16 +347,13 @@ curl -sS -X POST "https://api.openai.com/v1/agents/sessions" \
 
 
 
-For a runtime comparison, see the [Agents overview](https://developers.openai.com/api/docs/guides/agents#compare-agent-runtimes).
+For a runtime comparison, see the [Agents overview](https://developers.openai.com/api/docs/guides/agents.md#compare-agent-runtimes).
 
 For the AWS service built on the Agents API, see
-[Bedrock Managed Agents](https://developers.openai.com/api/docs/guides/agents-api/bedrock-managed-agents).
+[Bedrock Managed Agents](https://developers.openai.com/api/docs/guides/agents-api/bedrock-managed-agents.md).
 
-The Agents API retains session state so you can continue work across turns without
-  rebuilding the conversation context. You can delete sessions and published
-  artifacts when you no longer need them.
-  The Agents API currently supports data residency only in the United States and
-  does not support Zero Data Retention (ZDR). Choosing a self-hosted sandbox does
-  not make the Agents API ZDR-eligible. See [Data controls
-  in the OpenAI platform](https://developers.openai.com/api/docs/guides/your-data#storage-requirements-and-retention-controls-per-endpoint)
-  for details on data residency and retention.
+## Data retention and residency
+
+You can delete sessions and published artifacts when you no longer need them. Use [limited retention](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage.md#limit-session-retention) to expire sessions automatically after a period of inactivity.
+
+The Agents API currently supports data residency only in the United States and does not support Zero Data Retention (ZDR). Choosing a self-hosted sandbox does not make the Agents API ZDR-eligible. See [Data controls in the OpenAI platform](https://developers.openai.com/api/docs/guides/your-data.md#storage-requirements-and-retention-controls-per-endpoint) for details on data residency and retention.
