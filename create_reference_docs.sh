@@ -294,6 +294,7 @@ URL_LIST=(
     # Family guides cover variants together; avoid duplicating the same document.
     "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md | docs/openai/prompt-guidance/gpt-6.md"
     "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md | docs/openai/prompt-guidance/gpt-6.2.md"
+    "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md | docs/openai/prompt-guidance/gpt-6.3.md"
     "https://developers.openai.com/api/docs/guides/latest-model/gpt-5.6.md | docs/openai/prompt-guidance/gpt-5.6.md"
     "https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6.md | docs/openai/prompt-guidance/gpt-5.6-sol.md"
     "https://developers.openai.com/api/docs/guides/latest-model/gpt-5.5.md | docs/openai/prompt-guidance/gpt-5.5.md"
